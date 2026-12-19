@@ -142,6 +142,7 @@ def access():
           "kubernetes":{"role":name,"serviceAccount":"vault-sync","audiences":["vault"],"tokenExpirationSeconds":600}},"secrets.hashicorp.com/v1beta1")
         destination={"create":True,"name":name,"type":kind}
         if name.startswith("db-"): destination["labels"]={"cnpg.io/reload":"true"}
+        elif name.startswith("amqp-"): destination["labels"]={"rabbitmq.com/topology-operator":"true"}
         yield obj("VaultStaticSecret",name,{"type":"kv-v2","mount":"kv","path":"rabbitlab/"+name,"refreshAfter":"60s",
           "vaultAuthRef":name,"destination":destination},"secrets.hashicorp.com/v1beta1")
 

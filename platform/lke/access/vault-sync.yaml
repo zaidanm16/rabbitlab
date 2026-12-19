@@ -99,6 +99,9 @@
   "spec": {
     "destination": {
       "create": true,
+      "labels": {
+        "rabbitmq.com/topology-operator": "true"
+      },
       "name": "amqp-keda",
       "type": "Opaque"
     },
@@ -740,6 +743,9 @@
   "spec": {
     "destination": {
       "create": true,
+      "labels": {
+        "rabbitmq.com/topology-operator": "true"
+      },
       "name": "amqp-order-consumer",
       "type": "Opaque"
     },
@@ -783,6 +789,9 @@
   "spec": {
     "destination": {
       "create": true,
+      "labels": {
+        "rabbitmq.com/topology-operator": "true"
+      },
       "name": "amqp-order-publisher",
       "type": "Opaque"
     },
@@ -826,6 +835,9 @@
   "spec": {
     "destination": {
       "create": true,
+      "labels": {
+        "rabbitmq.com/topology-operator": "true"
+      },
       "name": "amqp-inventory-consumer",
       "type": "Opaque"
     },
@@ -869,6 +881,9 @@
   "spec": {
     "destination": {
       "create": true,
+      "labels": {
+        "rabbitmq.com/topology-operator": "true"
+      },
       "name": "amqp-inventory-publisher",
       "type": "Opaque"
     },
@@ -912,6 +927,9 @@
   "spec": {
     "destination": {
       "create": true,
+      "labels": {
+        "rabbitmq.com/topology-operator": "true"
+      },
       "name": "amqp-payment-consumer",
       "type": "Opaque"
     },
@@ -955,6 +973,9 @@
   "spec": {
     "destination": {
       "create": true,
+      "labels": {
+        "rabbitmq.com/topology-operator": "true"
+      },
       "name": "amqp-payment-publisher",
       "type": "Opaque"
     },
@@ -998,6 +1019,9 @@
   "spec": {
     "destination": {
       "create": true,
+      "labels": {
+        "rabbitmq.com/topology-operator": "true"
+      },
       "name": "amqp-notification-consumer",
       "type": "Opaque"
     },
@@ -1041,6 +1065,9 @@
   "spec": {
     "destination": {
       "create": true,
+      "labels": {
+        "rabbitmq.com/topology-operator": "true"
+      },
       "name": "amqp-notification-publisher",
       "type": "Opaque"
     },
@@ -1084,6 +1111,9 @@
   "spec": {
     "destination": {
       "create": true,
+      "labels": {
+        "rabbitmq.com/topology-operator": "true"
+      },
       "name": "amqp-audit-consumer",
       "type": "Opaque"
     },
@@ -1127,6 +1157,9 @@
   "spec": {
     "destination": {
       "create": true,
+      "labels": {
+        "rabbitmq.com/topology-operator": "true"
+      },
       "name": "amqp-audit-publisher",
       "type": "Opaque"
     },
