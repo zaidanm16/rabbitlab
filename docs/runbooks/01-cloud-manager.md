@@ -2,13 +2,13 @@
 
 Gunakan [bagian 1–5 runbook utama](../../RUNBOOK-LKE.md#3-buat-cluster-dari-cloud-manager) untuk Billing, cluster yang sudah ada, download kubeconfig, UID, CSI, CNI dan kapasitas. Pilih Kubernetes, Create Cluster, label rabbitmq-lab, LKE standar, Jakarta, satu pool 3 Dedicated 8 GB. Cocokkan minor dengan [matriks](../compatibility.md) dan data akun. Tinjau harga dan isi CIDR egress operator di ACL sebelum konfirmasi.
 
-Di Bash dari root repo, isi nilai dari inventaris awal dan jalankan pemeriksaan baca-saja.
+Di zsh dari root repo, isi nilai dari inventaris awal dan jalankan pemeriksaan baca-saja.
 
-~~~bash
+~~~zsh
 export LAB_CONFIG="$HOME/.local/share/rabbitlab/kubeconfig"
-read -r -p 'ID cluster di Cloud Manager: ' LAB_CLUSTER_ID
-read -r -p 'Endpoint API yang dicatat: ' LAB_ENDPOINT
-read -r -p 'UID kube-system yang dicatat: ' LAB_SYSTEM_UID
+read -r 'LAB_CLUSTER_ID?ID cluster di Cloud Manager: '
+read -r 'LAB_ENDPOINT?Endpoint API yang dicatat: '
+read -r 'LAB_SYSTEM_UID?UID kube-system yang dicatat: '
 export LAB_CLUSTER_ID LAB_ENDPOINT LAB_SYSTEM_UID
 task preflight
 ~~~

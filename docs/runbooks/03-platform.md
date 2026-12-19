@@ -1,6 +1,6 @@
 # 03 · Bootstrap platform
 
-Mulai dengan kubeconfig lab, tiga node Ready, CSI sehat, dan hasil render lengkap. Fase ini membuat workload dan PVC bila dijalankan sesudah persetujuan. Semua perintah di Bash dari root repo.
+Mulai dengan kubeconfig lab, tiga node Ready, CSI sehat, dan hasil render lengkap. Fase ini membuat workload dan PVC bila dijalankan sesudah persetujuan. Semua perintah di zsh dari root repo.
 
 ~~~mermaid
 flowchart LR
@@ -18,7 +18,7 @@ flowchart LR
 
 1. Paket upstream dimiliki oleh server-side apply rabbitlab-platform. Argo mengelola AppProject dan fase aplikasi dari Git. Render memakai [pin chart](../../platform/packages.json) dan [lock](../../platform/upstream.lock.json).
 
-   ~~~bash
+   ~~~zsh
    task render-platform
    source scripts/lab-context.sh
    lab_identify
@@ -29,7 +29,7 @@ flowchart LR
 
 2. Siapkan CA sekali. Pada resume gunakan file yang sama dan bandingkan fingerprint. Kunci di luar checkout.
 
-   ~~~bash
+   ~~~zsh
    umask 077
    export LAB_HOME="$HOME/.local/share/rabbitlab"
    install -d -m 700 "$LAB_HOME"
@@ -46,13 +46,13 @@ flowchart LR
 
 3. Inisialisasi hanya vault-0 jika status initialized=false. Terminal A.
 
-   ~~~bash
+   ~~~zsh
    kubectl --kubeconfig="$LAB_CONFIG" -n rabbitlab-vault port-forward --address 127.0.0.1 pod/vault-0 18200:8200
    ~~~
 
    Terminal B. Simpan output init terenkripsi dan distribusikan share di luar cluster. Gunakan pembungkus PGP sesuai kebijakan tim. Jalankan tiga kali unseal dengan share berbeda untuk setiap pod. Ulangi tunnel dan SNI dengan nama vault-1 dan vault-2 untuk follower. Jangan init ulang follower.
 
-   ~~~bash
+   ~~~zsh
    export VAULT_ADDR=https://127.0.0.1:18200 VAULT_CACERT="$LAB_CA_CERT"
    export VAULT_TLS_SERVER_NAME=vault-0.vault-internal.rabbitlab-vault.svc
    vault status
@@ -65,13 +65,13 @@ flowchart LR
 
 4. Buka tunnel ke leader. Muat token bootstrap dengan xtrace mati dan konfigurasi GHCR dari file JSON. Skrip memakai CAS untuk Secret baru, sehingga resume tidak merotasi password secara tidak sengaja. **Output ilustrasi** satu leader, dua follower, dan baris Configured untuk setiap path.
 
-   ~~~bash
+   ~~~zsh
    set +x
-   read -r -s -p 'Vault bootstrap token: ' VAULT_TOKEN
+   read -r -s 'VAULT_TOKEN?Vault bootstrap token: '
    printf '\n'
    export VAULT_TOKEN
    vault operator raft list-peers
-   read -r -p 'Path Docker JSON GHCR read-only: ' LAB_GHCR_CONFIG
+   read -r 'LAB_GHCR_CONFIG?Path Docker JSON GHCR read-only: '
    python3 scripts/vault-configure.py --docker-config "$LAB_GHCR_CONFIG"
    unset VAULT_TOKEN
    task bootstrap -- controllers
@@ -81,9 +81,9 @@ flowchart LR
 
 5. Siapkan akun admin Grafana dari file Secret yang memiliki username dan password, namespace observability, nama grafana-admin. Siapkan Secret repo Argo read-only dengan label argocd.argoproj.io/secret-type=repository, namespace argocd, field type, url, username dan password. Terapkan file tanpa mencetak isinya.
 
-   ~~~bash
-   read -r -p 'Path Secret Grafana: ' LAB_GRAFANA_SECRET
-   read -r -p 'Path Secret repo Argo: ' LAB_ARGO_REPO_SECRET
+   ~~~zsh
+   read -r 'LAB_GRAFANA_SECRET?Path Secret Grafana: '
+   read -r 'LAB_ARGO_REPO_SECRET?Path Secret repo Argo: '
    lab_kubectl apply --server-side --field-manager=rabbitlab-platform -f "$LAB_GRAFANA_SECRET"
    lab_kubectl apply --server-side --field-manager=rabbitlab-platform -f "$LAB_ARGO_REPO_SECRET"
    task bootstrap -- telemetry
@@ -91,7 +91,7 @@ flowchart LR
 
 6. Periksa EndpointSlice dan admission sebelum CR fase berikutnya. Jika penandatanganan webhook belum siap, cek Certificate, cert-manager cainjector dan log controller. Ulangi hanya fase yang tersendat.
 
-   ~~~bash
+   ~~~zsh
    lab_kubectl -n cnpg-system get endpointslice
    lab_kubectl -n keda get endpointslice
    lab_kubectl -n rabbitmq-system get endpointslice,certificate

@@ -1,6 +1,6 @@
 # 07 · Operasi dan diagnosis
 
-Gunakan Bash di root repo dan source scripts/lab-context.sh. Verifikasi identitas sebelum membaca, lalu gunakan guard mutasi untuk perubahan yang disetujui. Simpan output tersanitasi di luar checkout.
+Gunakan zsh di root repo dan source scripts/lab-context.sh. Verifikasi identitas sebelum membaca, lalu gunakan guard mutasi untuk perubahan yang disetujui. Simpan output tersanitasi di luar checkout.
 
 | Gejala | Diagnosis dan bukti | Tindakan, verifikasi, rollback |
 |---|---|---|
@@ -17,7 +17,7 @@ Gunakan Bash di root repo dan source scripts/lab-context.sh. Verifikasi identita
 
 ## Broker
 
-~~~bash
+~~~zsh
 lab_kubectl -n rabbitlab exec broker-server-0 -- rabbitmq-diagnostics alarms
 lab_kubectl -n rabbitlab exec broker-server-0 -- rabbitmqctl list_queues -p commerce name messages_ready messages_unacknowledged policy leader members
 lab_kubectl -n rabbitlab exec broker-server-0 -- rabbitmqctl list_connections name user channels state
@@ -31,12 +31,12 @@ Untuk binding atau jenis queue immutable, buat queue versi baru, buat binding ba
 
 Kenali penyebab dari metadata Audit, health subscriber, log retry dan policy. Buat akun redrive sementara yang hanya read pada DLQ tujuan dan write pada control exchange tujuan. Gunakan AMQPS dengan CA. Catat persetujuan, alasan, ID event dan queue. Dry-run mengambil sampel dari kepala antrean dan requeue tanpa ACK. Operasi tersebut dapat memengaruhi penanda redelivery RabbitMQ. Kehadiran pada sampel tidak menghapus pesan.
 
-~~~bash
+~~~zsh
 set +x
-read -r -s -p 'URI AMQPS redrive: ' AMQP_REDRIVE_URL
+read -r -s 'AMQP_REDRIVE_URL?URI AMQPS redrive: '
 printf '\n'
 export AMQP_REDRIVE_URL AMQP_CA_FILE="$LAB_CA_CERT"
-read -r -p 'Event atau order UUID: ' EVENT_ID
+read -r 'EVENT_ID?Event atau order UUID: '
 task dlq -- --to inventory --id "$EVENT_ID" --scan 25
 ~~~
 

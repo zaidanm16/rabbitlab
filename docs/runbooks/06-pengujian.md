@@ -1,8 +1,8 @@
 # 06 · Pengujian dan demo
 
-Jalankan dari root repo di Bash. Profil disposable menggunakan PostgreSQL serta RabbitMQ, worker nyata, dan browser Chromium. Docker membuat container sementara dan menghapusnya setelah run. Tidak ada akses Kubernetes pada skrip lokal.
+Jalankan dari root repo di zsh. Profil disposable menggunakan PostgreSQL serta RabbitMQ, worker nyata, dan browser Chromium. Docker membuat container sementara dan menghapusnya setelah run. Tidak ada akses Kubernetes pada skrip lokal.
 
-~~~bash
+~~~zsh
 task verify
 task test
 task test-chaos
@@ -25,13 +25,13 @@ Untuk bukti baru, buat direktori privat dan isi RABBITLAB_EVIDENCE. Screenshot d
 
 ## Demo 15–20 menit
 
-1. Menit 0–3. Terminal pertama membuka tunnel NGF sesuai [bab 05](05-aplikasi.md). Jalankan pemeriksaan katalog dari terminal kedua. Pakai Bash dengan set +x dan path CA publik. Untuk demo lokal, terminal pertama menjalankan **task local** dan terminal kedua memakai URL lokal. Bila memakai akun demo, isi OPERATOR_TOKEN minimal 32 byte secara privat dengan nilai sama pada kedua terminal sebelum menjalankan runner.
+1. Menit 0–3. Terminal pertama membuka tunnel NGF sesuai [bab 05](05-aplikasi.md). Jalankan pemeriksaan katalog dari terminal kedua. Pakai zsh dengan set +x dan path CA publik. Untuk demo lokal, terminal pertama menjalankan **task local** dan terminal kedua memakai URL lokal. Bila memakai akun demo, isi OPERATOR_TOKEN minimal 32 byte secara privat dengan nilai sama pada kedua terminal sebelum menjalankan runner.
 2. Menit 3–7. Terminal kedua memakai client HTTP dengan sesi tersimpan di memori dan deadline 75 detik. Untuk melanjutkan setelah interupsi pakai akun demo operator yang sama, lalu **task inspect-order -- UUID**. Muat credential di terminal privat. Gunakan SKU dengan stok tersedia.
 
-   ~~~bash
+   ~~~zsh
    export LAB_URL=https://rabbitlab.test:8443
    set +x
-   read -r -s -p 'Token operator dari Vault: ' OPERATOR_TOKEN
+   read -r -s 'OPERATOR_TOKEN?Token operator dari Vault: '
    printf '\n'
    export OPERATOR_TOKEN
    task demo -- --demo-account 1 --sku KEI-75 --quantity 2
@@ -40,7 +40,7 @@ Untuk bukti baru, buat direktori privat dan isi RABBITLAB_EVIDENCE. Screenshot d
    **Output ilustrasi** baris Pertama 202 dengan Location /api/v1/orders/UUID, Ulang 202 dengan UUID sama, Konflik 409, lalu COMPLETED dan DELIVERED. Gulir ke event pembayaran dan stok. UI React menjalankan aksi setara lewat Produk → Tambah → Keranjang → Buat pesanan. Periksa nilai rupiah dan waktu WIB pada struk.
 3. Menit 7–11. Catat saldo SQL dengan [bab 04](04-data.md), jalankan decline, lalu ulangi query. Saldo harus sama. Jalur respons provider hilang memakai **--mode drop**. Jika status belum pasti, tunggu rekonsiliasi dan gunakan UUID yang sama untuk pemeriksaan.
 
-   ~~~bash
+   ~~~zsh
    task demo -- --demo-account 1 --sku KEI-75 --quantity 2 --mode decline
    unset OPERATOR_TOKEN
    ~~~

@@ -1,11 +1,11 @@
 # 04 · PostgreSQL dan RabbitMQ
 
-Bash di root repo, kubeconfig dan guard dari [bab platform](03-platform.md). Fase ini mengalokasikan PVC. Ambil URL repo Git (public), commit yang telah ditinjau, dan path JSON digest dari pipeline.
+zsh di root repo, kubeconfig dan guard dari [bab platform](03-platform.md). Fase ini mengalokasikan PVC. Ambil URL repo Git (public), commit yang telah ditinjau, dan path JSON digest dari pipeline.
 
-~~~bash
-read -r -p 'URL repo Git berakhiran .git: ' LAB_REPO
-read -r -p 'Commit SHA review: ' LAB_REVISION
-read -r -p 'Path JSON digest GHCR review: ' LAB_IMAGES
+~~~zsh
+read -r 'LAB_REPO?URL repo Git berakhiran .git: '
+read -r 'LAB_REVISION?Commit SHA review: '
+read -r 'LAB_IMAGES?Path JSON digest GHCR review: '
 export LAB_REPO LAB_REVISION LAB_IMAGES
 task deploy -- project
 task deploy -- access
@@ -18,7 +18,7 @@ lab_kubectl -n rabbitlab exec broker-server-0 -- rabbitmqctl cluster_status
 
 **Output ilustrasi** tiga instance PostgreSQL, tiga broker aktif di tiga hostname dan sertifikat broker Ready. Tunggu sebelum deklarasi queue. Cocokkan PodDisruptionBudget buatan operator. Periksa PVC RWO dan volume attach.
 
-~~~bash
+~~~zsh
 task deploy -- topology
 lab_kubectl -n rabbitlab exec broker-server-0 -- rabbitmqctl list_queues -p commerce name type leader members online policy messages_ready messages_unacknowledged
 lab_kubectl -n rabbitlab exec broker-server-0 -- rabbitmqctl list_policies -p commerce
@@ -33,7 +33,7 @@ Migration Job mengambil advisory lock per database dan mengisi tabel schema_migr
 
 Untuk memeriksa saldo dari terminal privat setelah memastikan primary, jalankan berikut.
 
-~~~bash
+~~~zsh
 primary=$(lab_kubectl -n rabbitlab get cluster postgres -o jsonpath='{.status.currentPrimary}')
 lab_kubectl -n rabbitlab exec "$primary" -c postgres -- psql -X -U postgres -d inventory \
   -c 'SELECT sku,on_hand,reserved,on_hand-reserved AS available FROM stock ORDER BY sku'

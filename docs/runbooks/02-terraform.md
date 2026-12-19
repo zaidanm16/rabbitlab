@@ -2,7 +2,7 @@
 
 Gunakan [modul LKE](../../infra/terraform/lke) dengan satu pemilik state. Pilih backend yang terenkripsi dengan locking atau disk lokal privat yang dicadangkan. State dan plan menyimpan data sensitif. [Runbook utama](../../RUNBOOK-LKE.md#7-membuat-ulang-dengan-terraform) mendokumentasikan cabang import dan review biaya.
 
-~~~bash
+~~~zsh
 umask 077
 export LAB_HOME="$HOME/.local/share/rabbitlab"
 install -d -m 700 "$LAB_HOME"
@@ -12,14 +12,14 @@ terraform -chdir=infra/terraform/lke validate
 cp -n infra/terraform/lke/terraform.tfvars.example "$LAB_HOME/lke.tfvars"
 ${EDITOR:-vi} "$LAB_HOME/lke.tfvars"
 set +x
-read -r -s -p 'Token Linode sementara: ' LINODE_TOKEN
+read -r -s 'LINODE_TOKEN?Token Linode sementara: '
 printf '\n'
 export LINODE_TOKEN
 ~~~
 
 Untuk adopsi saja, jalankan **terraform -chdir=infra/terraform/lke import -var-file="$LAB_HOME/lke.tfvars" linode_lke_cluster.rabbitlab "$LAB_CLUSTER_ID"**. Lalu untuk kedua jalur lakukan review berikut.
 
-~~~bash
+~~~zsh
 terraform -chdir=infra/terraform/lke plan -var-file="$LAB_HOME/lke.tfvars" -out="$LAB_HOME/lke.tfplan"
 terraform -chdir=infra/terraform/lke show "$LAB_HOME/lke.tfplan"
 ~~~

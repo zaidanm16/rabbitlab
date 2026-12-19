@@ -38,13 +38,9 @@ Disk lokal 160 GB per worker dipakai OS, image dan data sementara. Jangan menghi
 
 ## 2. Persiapan di WSL Arch Linux
 
-Gunakan terminal WSL baru agar shell kerja tetap terpisah. Dari zsh masuk ke Bash. Jalankan semua blok Bash berikutnya di sesi itu. Jika sebuah pemeriksaan gagal, selesaikan penyebabnya sebelum melanjutkan.
+Gunakan terminal WSL baru agar shell kerja tetap terpisah. Semua blok berikut ditulis untuk zsh. Skrip repo di `scripts/*.sh` tetap dijalankan lewat `task` atau `bash scripts/...` sesuai shebang-nya. Jika sebuah pemeriksaan gagal, selesaikan penyebabnya sebelum melanjutkan.
 
-```bash
-bash --noprofile --norc
-```
-
-```bash
+```zsh
 umask 077
 set -o pipefail
 export LAB_HOME="$HOME/.local/share/rabbitlab"
@@ -56,7 +52,7 @@ done
 
 Jika paket dasar belum ada dan database paket sistem sudah mutakhir, jalankan perintah berikut di Arch WSL. Ini memasang perangkat lunak pada workstation. Tinjau transaksi pacman sebelum mengonfirmasi. Bila mirror tidak sinkron, perbarui Arch sesuai prosedur upgrade sistem penuh. Hindari partial upgrade.
 
-```bash
+```zsh
 sudo pacman -S --needed bash curl jq kubectl helm git openssl
 kubectl version --client --output=yaml
 helm version --short
@@ -69,7 +65,7 @@ Bandingkan versi client dengan [kebijakan version skew](https://kubernetes.io/re
 
 Perintah berikut menggunakan [API publik tipe Linode](https://techdocs.akamai.com/linode-api/reference/get-linode-types). Ia tidak memerlukan token. Hasil katalog tidak menjamin stok atau kuota akun.
 
-```bash
+```zsh
 curl --fail --silent --show-error --max-time 30 \
   'https://api.linode.com/v4/linode/types?page_size=500' \
   -o "$LAB_HOME/types.json" &&
@@ -114,11 +110,11 @@ Pada detail cluster klik **Download kubeconfig**. Alternatifnya gunakan menu tig
 
 Di WSL, masukkan path Linux untuk file yang baru diunduh. Contoh formatnya `/mnt/c/Users/jei/Downloads/rabbitmq-lab-kubeconfig.yaml`. Sesuaikan dengan nama aktual. Pastikan bagian 2 sudah menyiapkan direktori lab. Perintah berikut menyimpan salinan khusus dengan izin terbatas dan tidak mengganti file lab lama secara otomatis.
 
-```bash
+```zsh
 umask 077
 export LAB_HOME="$HOME/.local/share/rabbitlab"
 install -d -m 700 "$LAB_HOME" "$LAB_HOME/evidence"
-read -r -p 'Path kubeconfig dari Download di WSL: ' DOWNLOAD_PATH
+read -r 'DOWNLOAD_PATH?Path kubeconfig dari Download di WSL: '
 export LAB_CONFIG="$LAB_HOME/kubeconfig"
 if [[ ! -f "$DOWNLOAD_PATH" ]]; then
   printf 'File tidak ditemukan. Periksa path.\n' >&2
@@ -131,9 +127,9 @@ fi
 
 Jika cluster dibuat ulang, pindahkan salinan lab lama ke lokasi aman terpisah dan ulangi import. Setelah akses teruji, amankan atau hapus duplikat unduhan Windows sesuai kebutuhan. Izin Linux tidak otomatis melindungi salinan di folder Windows.
 
-Definisikan fungsi yang selalu memakai satu file. Jangan jalankan `kubectl config use-context` pada konfigurasi global. Saat membuka terminal baru, masuk kembali ke Bash, set `LAB_HOME` dan `LAB_CONFIG` lalu ulangi blok ini.
+Definisikan fungsi yang selalu memakai satu file. Jangan jalankan `kubectl config use-context` pada konfigurasi global. Saat membuka terminal baru, set `LAB_HOME` dan `LAB_CONFIG` lalu ulangi blok ini (zsh menyimpan variabel dan fungsi hanya di sesi terminal itu).
 
-```bash
+```zsh
 export LAB_HOME="$HOME/.local/share/rabbitlab"
 export LAB_CONFIG="$LAB_HOME/kubeconfig"
 rabbitlab_kubectl() {
@@ -146,7 +142,7 @@ rabbitlab_kubectl config view --minify -o jsonpath='{.clusters[0].cluster.server
 
 **Berhenti bila endpoint berbeda dari cluster yang dipilih.** Cocokkan dengan data dari halaman cluster atau kubeconfig yang baru diunduh. Jangan mempercayai label saja. Perintah selanjutnya mengakses API dan tidak mengubah workload.
 
-```bash
+```zsh
 rabbitlab_kubectl version
 rabbitlab_kubectl cluster-info
 rabbitlab_kubectl auth can-i list nodes
@@ -161,13 +157,13 @@ rabbitlab_kubectl get nodes -o json | jq -e '
 
 Hasil yang dicari adalah API merespons, izin baca tersedia dan ekspresi terakhir menghasilkan `true`. Cocokkan nama serta provider ID ketiga worker dengan halaman node pool. Simpan ID cluster, endpoint dan UID `kube-system` sebagai identitas run ini. Simpan UID namespace eksperimen setelah namespace dibuat. Cek ulang sebelum uji gangguan dan cleanup. Setelah cluster dibuat ulang, UID baru harus dicatat kembali.
 
-Untuk operasi Helm atau tugas repo di sesi ini, teruskan file yang sama secara eksplisit, misalnya `helm list --all-namespaces --kubeconfig "$LAB_CONFIG"`. Setelah identitas terverifikasi, gunakan `export KUBECONFIG="$LAB_CONFIG"` hanya dalam sesi Bash lab supaya tool yang membaca variabel ini tidak memakai konfigurasi biasa. Periksa lagi bila suatu tool mempunyai argumen context sendiri. Keluar dari sesi Bash dengan `exit` untuk kembali ke zsh semula.
+Untuk operasi Helm atau tugas repo di sesi ini, teruskan file yang sama secara eksplisit, misalnya `helm list --all-namespaces --kubeconfig "$LAB_CONFIG"`. Setelah identitas terverifikasi, gunakan `export KUBECONFIG="$LAB_CONFIG"` hanya dalam sesi terminal lab supaya tool yang membaca variabel ini tidak memakai konfigurasi biasa. Periksa lagi bila suatu tool mempunyai argumen context sendiri. Tutup terminal lab setelah selesai agar variabel tersebut tidak terbawa ke sesi kerja lain.
 
 ## 5. Uji kelayakan platform sebelum bootstrap
 
 ### Worker, DNS, CNI dan penyimpanan
 
-```bash
+```zsh
 rabbitlab_kubectl get nodes -o custom-columns='NODE:.metadata.name,CPU:.status.allocatable.cpu,RAM:.status.allocatable.memory,ARCH:.status.nodeInfo.architecture,PROVIDER:.spec.providerID'
 rabbitlab_kubectl get pods -A -o wide
 rabbitlab_kubectl get daemonsets -A
@@ -191,7 +187,7 @@ rabbitlab_kubectl get events -A --field-selector type=Warning --sort-by=.lastTim
 
 Untuk penyimpanan, periksa nilai efektif dengan perintah berikut.
 
-```bash
+```zsh
 rabbitlab_kubectl get storageclass -o custom-columns='NAME:.metadata.name,DRIVER:.provisioner,RECLAIM:.reclaimPolicy,BINDING:.volumeBindingMode,EXPAND:.allowVolumeExpansion'
 rabbitlab_kubectl get pv -o custom-columns='PV:.metadata.name,SC:.spec.storageClassName,RECLAIM:.spec.persistentVolumeReclaimPolicy,HANDLE:.spec.csi.volumeHandle'
 rabbitlab_kubectl get volumeattachment
@@ -214,7 +210,7 @@ Pemeriksaan ini menunjukkan kesiapan dasar. Uji DNS dari pod, provisioning dan r
 
 Bagian ini berlaku saat manifest GitOps sudah terpasang. Pastikan service yang dituju adalah **data plane NGF** yang terkait dengan Gateway. Gunakan nama aktual hasil rekonsiliasi. Jangan mem-forward controller NGF, Kong Admin atau broker.
 
-```bash
+```zsh
 rabbitlab_kubectl get gatewayclasses
 rabbitlab_kubectl get gateways.gateway.networking.k8s.io -A
 rabbitlab_kubectl get httproutes.gateway.networking.k8s.io -A
@@ -227,18 +223,18 @@ rabbitlab_kubectl get svc -A -o json | jq -r '
 
 Inventaris terakhir tidak seharusnya menampilkan Service publik milik RabbitLab dalam profil privat. Jika ada, cek chart dan pemiliknya terlebih dahulu. Cek juga NodeBalancers di Cloud Manager. Uji route dan sertifikat setelah konfirmasi Service memiliki port TLS 443. Terminal pertama menjalankan tunnel.
 
-```bash
-read -r -p 'Namespace data plane NGF: ' NGF_NS
-read -r -p 'Nama Service data plane NGF: ' NGF_SVC
+```zsh
+read -r 'NGF_NS?Namespace data plane NGF: '
+read -r 'NGF_SVC?Nama Service data plane NGF: '
 rabbitlab_kubectl -n "$NGF_NS" get service "$NGF_SVC" -o json |
   jq -e '.spec.type == "ClusterIP" and any(.spec.ports[]; .port == 443)' &&
 rabbitlab_kubectl -n "$NGF_NS" port-forward --address 127.0.0.1 "service/$NGF_SVC" 8443:443
 ```
 
-Di terminal kedua, gunakan Bash dan sertifikat CA publik milik lab. Contoh mengasumsikan hostname `rabbitlab.test` dan alamat bind localhost. Nama harus cocok dengan listener dan SAN. Opsi `--resolve` menjaga hostname dan SNI tanpa mengedit hosts.
+Di terminal kedua (zsh), gunakan sertifikat CA publik milik lab. Contoh mengasumsikan hostname `rabbitlab.test` dan alamat bind localhost. Nama harus cocok dengan listener dan SAN. Opsi `--resolve` menjaga hostname dan SNI tanpa mengedit hosts.
 
-```bash
-read -r -p 'Path file sertifikat CA publik lab: ' LAB_CA
+```zsh
+read -r 'LAB_CA?Path file sertifikat CA publik lab: '
 curl --noproxy rabbitlab.test --fail --show-error --silent \
   --resolve rabbitlab.test:8443:127.0.0.1 --cacert "$LAB_CA" \
   -o /dev/null -w 'UI HTTP %{http_code}\n' https://rabbitlab.test:8443/
@@ -255,9 +251,9 @@ Gunakan [modul Terraform](infra/terraform/lke) dan [panduan Terraform](docs/runb
 1. Tentukan pemilik cluster. Bila cluster manual masih aktif dan hanya dipakai sehari, kelola dan tutup lewat Cloud Manager. Gunakan Terraform pada sesi baru setelah memastikan cluster lama dan resource turunannya sudah tidak ada. Untuk mengambil alih cluster lama, gunakan prosedur import di bawah.
 2. Siapkan backend state terproteksi, enkripsi, kontrol akses dan locking yang sesuai. State dan file plan dapat memuat data sensitif termasuk kubeconfig. Jauhkan `*.tfstate*`, file plan, credential dan tfvars privat dari Git. Simpan lockfile provider yang telah ditinjau di Git.
 3. Periksa contoh variabel dari repo. Isi region, label, minor versi, ID SKU yang cocok dengan layar, jumlah worker dan CIDR egress. Jangan menggunakan IP contoh sebagai satu-satunya entri ACL. Pastikan terraform tidak mengaktifkan add-on HA atau autoscaler tanpa disengaja.
-4. Buat token berumur terbatas melalui pengaturan API akun. Beri scope minimum sesuai operasi modul. Baca token secara lokal dengan xtrace mati. Hapus dari environment segera setelah selesai. Contoh berikut dijalankan dari root repo yang benar menggunakan Bash.
+4. Buat token berumur terbatas melalui pengaturan API akun. Beri scope minimum sesuai operasi modul. Baca token secara lokal dengan xtrace mati. Hapus dari environment segera setelah selesai. Contoh berikut dijalankan dari root repo yang benar menggunakan zsh.
 
-```bash
+```zsh
 umask 077
 set +x
 export LAB_TF="$PWD/infra/terraform/lke"
@@ -268,15 +264,15 @@ test -d "$LAB_TF" && terraform -chdir="$LAB_TF" fmt -check -recursive
 terraform -chdir="$LAB_TF" init
 terraform -chdir="$LAB_TF" validate
 terraform -chdir="$LAB_TF" workspace show
-read -r -s -p 'Token API sementara untuk Terraform: ' LINODE_TOKEN
+read -r -s 'LINODE_TOKEN?Token API sementara untuk Terraform: '
 printf '\n'
 export LINODE_TOKEN
 ```
 
 **Cabang adopsi saja.** Cocokkan pengaturan modul dengan objek nyata termasuk urutan node pool. Pastikan state yang dipilih belum mengelola cluster tersebut dan tidak ada state lain yang memilikinya. Cadangkan state secara aman sebelum import. Periksa [format import dari provider](https://registry.terraform.io/providers/linode/linode/latest/docs/resources/lke_cluster).
 
-```bash
-read -r -p 'ID numerik cluster manual yang sudah diverifikasi: ' LAB_CLUSTER_ID
+```zsh
+read -r 'LAB_CLUSTER_ID?ID numerik cluster manual yang sudah diverifikasi: '
 if [[ "$LAB_CLUSTER_ID" =~ ^[0-9]+$ ]]; then
   terraform -chdir="$LAB_TF" import -var-file="$LAB_VAR_FILE" linode_lke_cluster.rabbitlab "$LAB_CLUSTER_ID"
 fi
@@ -284,7 +280,7 @@ fi
 
 **Untuk kedua jalur**, jalankan plan lalu review di terminal privat. Jangan bagikan output mentah.
 
-```bash
+```zsh
 terraform -chdir="$LAB_TF" plan -var-file="$LAB_VAR_FILE" -out="$LAB_HOME/lke.tfplan" &&
 terraform -chdir="$LAB_TF" show "$LAB_HOME/lke.tfplan"
 ```
@@ -314,7 +310,7 @@ Setelah import, targetnya tidak ada perubahan. Jika plan ingin membuat pool baru
 2. Kumpulkan bukti uji dan backup yang dibutuhkan. Verifikasi restore data uji terisolasi. Ekspor definisi broker untuk topology, simpan backup PostgreSQL dan snapshot Vault beserta prosedur pemulihan kunci secara aman di luar cluster. Ekspor definitions tidak menyimpan isi message. Jangan menyimpan satu-satunya backup di PVC yang akan dihapus.
 3. Ambil inventaris terakhir melalui CLI dan cocokkan dengan ID di Cloud Manager. Jangan gabungkan dua run di satu direktori.
 
-```bash
+```zsh
 umask 077
 install -d -m 700 "${LAB_HOME:?Ulangi bagian 4}/evidence"
 RUN_DIR="$(mktemp -d "$LAB_HOME/evidence/closing.XXXXXXXX")"

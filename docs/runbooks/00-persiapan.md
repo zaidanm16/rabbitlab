@@ -1,13 +1,13 @@
 # 00 · Persiapan
 
-Siapkan WSL Arch, repo GitHub (public) dan akses baca GHCR. Mulai di root repo. Jalankan Bash dari zsh dengan **bash --noprofile --norc**. Simpan file kubeconfig, token, state, dan arsip di luar checkout.
+Siapkan WSL Arch, repo GitHub (public) dan akses baca GHCR. Mulai di root repo. Jalankan semua perintah di zsh dari root repo. Simpan file kubeconfig, token, state, dan arsip di luar checkout.
 
-1. Siapkan Bash, curl, jq, Git, OpenSSL, Python, uv, Docker, kubectl, Helm, Node, Go, Rust, Task dan Terraform. Cocokkan pin di [matriks](../compatibility.md). Pasang paket Arch setelah sinkronisasi penuh.
+1. Siapkan Bash (dipakai skrip repo), curl, jq, Git, OpenSSL, Python, uv, Docker, kubectl, Helm, Node, Go, Rust, Task dan Terraform. Cocokkan pin di [matriks](../compatibility.md). Pasang paket Arch setelah sinkronisasi penuh.
 2. Bandingkan checksum atau tanda tangan publisher untuk arsip [Task](https://github.com/go-task/task/releases), [Helm](https://github.com/helm/helm/releases) dan [Terraform](https://releases.hashicorp.com/terraform/1.14.7/). Contoh cek SHA Terraform ada di [pipeline](../../.github/workflows/check.yml).
 3. Lihat Billing, SKU Dedicated 8 GB Jakarta, IP, dan quota storage. [Runbook biaya](../../RUNBOOK-LKE.md#1-tentukan-kondisi-awal) memuat ilustrasi 6, 12, 24, dan 48 jam. Harga aktual dipilih dari akun.
 4. Jalankan latihan berikut sebelum provisioning.
 
-~~~bash
+~~~zsh
 task preflight
 task verify
 task render-platform

@@ -1,11 +1,11 @@
 # 08 · Backup, restore dan penutupan
 
-Gunakan Bash di root repo, kubeconfig eksplisit, UID lab dan [langkah teardown lengkap](../../RUNBOOK-LKE.md#9-tutup-lab-tanpa-meninggalkan-resource-yang-tidak-disengaja). Berhenti bila identitas atau keputusan data tidak cocok.
+Gunakan zsh di root repo, kubeconfig eksplisit, UID lab dan [langkah teardown lengkap](../../RUNBOOK-LKE.md#9-tutup-lab-tanpa-meninggalkan-resource-yang-tidak-disengaja). Berhenti bila identitas atau keputusan data tidak cocok.
 
 1. Hentikan k6/PerfTest, blokir checkout baru melalui perubahan GitOps, tunggu ready/unacked dan outbox. Catat saga nonterminal, DLQ, keputusan simpan data dan izin hapus. Koordinasikan shutdown worker agar database dump dan provider result konsisten.
 2. Siapkan direktori privat di luar repo. Backup mengunduh dump PostgreSQL, definitions RabbitMQ, UID sumber dan checksum. Tambahkan LAB_BACKUP_VAULT=1 hanya dengan VAULT_ADDR/TLS yang telah diverifikasi dan token snapshot terpisah. Arsip berisi data backend dan harus dienkripsi.
 
-   ~~~bash
+   ~~~zsh
    umask 077
    export LAB_HOME="$HOME/.local/share/rabbitlab"
    export RABBITLAB_BACKUP="$LAB_HOME/backup-$(date -u +%Y%m%dT%H%M%SZ)"
@@ -16,7 +16,7 @@ Gunakan Bash di root repo, kubeconfig eksplisit, UID lab dan [langkah teardown l
    **Output ilustrasi** enam dump lulus pg_restore -l dan SHA256SUMS tersedia. Vault snapshot menyimpan KV dan Raft, tetapi kunci unseal harus ada di luar cluster. Definitions RabbitMQ berisi permission dan topology tanpa isi queue.
 3. Restore ke cluster disposable lain dengan database kosong dan workload checkout belum dipasang. Set kubeconfig, endpoint, ID/UID tujuan dan guard. Dibutuhkan role migrator yang sama. Task menolak UID sumber.
 
-   ~~~bash
+   ~~~zsh
    export RABBITLAB_RESTORE_ISOLATED="$LAB_SYSTEM_UID:$LAB_NAMESPACE_UID"
    task restore -- "$RABBITLAB_BACKUP"
    ~~~
