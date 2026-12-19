@@ -20,16 +20,28 @@ rk -n rabbitlab exec broker-server-0 -- rabbitmqctl cluster_status
 
 Setiap fase `task deploy -- <fase> --dry-run` mencetak Application/AppProject yang akan di-apply beserta langkah sync dan gerbang readiness tanpa mengubah cluster.
 
-**Output ilustrasi** tiga instance PostgreSQL, tiga broker aktif di tiga hostname dan sertifikat broker Ready. Tunggu sebelum deklarasi queue. Cocokkan PodDisruptionBudget buatan operator. Periksa PVC RWO dan volume attach.
+**Hasil run LKE 776683** tiga instance PostgreSQL CNPG (`postgres-1..3`) Ready 3/3, tiga broker RabbitMQ (`broker-server-0..2`) Ready 3/3, enam Database CNPG dibuat, dan PVC RWO 150 GiB Bound (broker 3×20 GiB, PostgreSQL 3×10 GiB, Vault 3×10 GiB, telemetry 3×10 GiB). Tunggu sebelum deklarasi queue. Cocokkan PodDisruptionBudget buatan operator. Periksa PVC RWO dan volume attach.
+
+Catatan troubleshooting saat run pertama:
+
+- Broker gagal startup probe (`/api/health/checks/reached-target-cluster-size` 404) karena image awal `rabbitmq:4.2.2-management` belum punya endpoint tersebut; `platform/lke/state/broker.yaml` diperbarui ke `rabbitmq:4.4.2-management` dan request/limit memori disamakan 1 Gi dengan watermark 600 MiB.
+- Topology ditolak webhook `vuser.kb.io` karena Secret `amqp-*` belum berlabel `rabbitmq.com/topology-operator=true`; label ditambahkan lewat destination `VaultStaticSecret` di `scripts/render-lke.py`, lalu `task deploy -- access` dan `topology` diulang.
+- Jika manifest access berubah dan Argo CD gagal dengan `dial tcp ...:8081: connection refused`, cek `argo-argocd-repo-server` (pernah Evicted karena limit ephemeral 256 Mi; kini 1Gi).
 
 ~~~zsh
+source scripts/lab-env.sh
+export RABBITLAB_APPLY="$LAB_CLUSTER_ID:$LAB_SYSTEM_UID" LAB_REPO=https://github.com/zaidanm16/rabbitlab.git
+export LAB_REVISION=$(git rev-parse HEAD) LAB_IMAGES="$PWD/gitops/images.json"
 task deploy -- topology
 rk -n rabbitlab exec broker-server-0 -- rabbitmqctl list_queues -p commerce name type leader members online policy messages_ready messages_unacknowledged
 rk -n rabbitlab exec broker-server-0 -- rabbitmqctl list_policies -p commerce
 rk -n rabbitlab exec broker-server-0 -- rabbitmqctl list_permissions -p commerce
 rk -n rabbitlab exec broker-server-0 -- rabbitmq-diagnostics listeners
 task deploy -- migrations
+rk -n rabbitlab get job -o wide
 ~~~
+
+**Hasil run LKE** seluruh CR topologi (`vhost`, `user`, `permission`, `topicpermission`, `exchange`, `queue`, `binding`, `policy`) berstatus Ready, lalu enam Job `migrate-*` Complete.
 
 Buktikan tiap queue quorum punya tiga anggota online, bukan hanya tiga pod broker Ready. Jika anggota kurang, cek disk dan node, lalu tinjau **rabbitmq-queues grow --help** pada versi aktif dan tambahkan hanya node yang sehat setelah persetujuan perubahan. Setiap policy efektif diikat ke satu nama queue. Verifikasi jalur 5671 dan HTTPS 15671 dengan trust CA dari identitas aktual. Uji publish/read yang wajib ditolak menurut [matriks izin](../architecture.md#topologi-dan-izin).
 

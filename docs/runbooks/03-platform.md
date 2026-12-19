@@ -178,6 +178,6 @@ flowchart LR
    rk -n observability get deploy,pod -o wide
    ~~~
 
-   Pod `grafana-test` dan `vault-server-test` adalah test hook Helm yang ikut manifest render; status `Error` bukan workload dan boleh diabaikan atau dihapus.
+   Pod `grafana-test` dan `vault-server-test` adalah test hook Helm yang ikut manifest render; status `Error` bukan workload dan boleh diabaikan atau dihapus. Jika `argo-argocd-repo-server` atau `grafana` sering `Evicted` dengan pesan ephemeral local storage melebihi limit, naikkan default `ephemeral-storage` limit di `scripts/resolve-platform.py` (saat ini 1Gi) lalu `task render-platform` dan ulangi fase terkait. Jika re-apply `base` gagal pada Job `cert-manager-startupapicheck` yang immutable setelah perubahan resource, hapus Job itu lalu ulangi `task bootstrap -- base`.
 
    Vault 503 sealed membutuhkan unseal. Vault 403 membutuhkan perbaikan role, token atau audience. Rollback paket harus mempertimbangkan skema CRD dan format data upstream. Lanjut ke [data](04-data.md) setelah readiness.
