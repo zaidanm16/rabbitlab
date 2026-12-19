@@ -7,9 +7,7 @@ Dari zsh di root repo setelah [migrasi](04-data.md).
 ~~~zsh
 source scripts/lab-env.sh
 export RABBITLAB_APPLY="$LAB_CLUSTER_ID:$LAB_SYSTEM_UID"
-export LAB_REPO=https://github.com/zaidanm16/rabbitlab.git
 export LAB_REVISION=$(git rev-parse HEAD)
-export LAB_IMAGES="$PWD/gitops/images.json"
 lab_identify
 task deploy -- apps --dry-run
 task deploy -- apps
@@ -18,6 +16,8 @@ task deploy -- edge
 task verify-lke
 rk -n rabbitlab get deployment,pod,gateway,httproute,svc -o wide
 ~~~
+
+`gitops/argocd/` berisi AppProject dan enam Application; root Application `rabbitlab-root` menyinkronkan definisi itu dari Git. `rabbitlab-apps` dan `rabbitlab-edge` memakai automated sync + selfHeal, sedangkan `access`, `state`, `topology`, dan `migrations` tetap manual lewat `task deploy -- <fase>`. Promosi image: ubah `gitops/images.json`, jalankan `task render-platform` (menulis digest ke `platform/lke/apps/kustomization.yaml` dan `platform/lke/migrations/kustomization.yaml`), lalu commit/push; aplikasi/edge tersinkron otomatis.
 
 **Hasil run LKE 776683** semua Deployment aplikasi Available (termasuk `rabbitlab-nginx` 2/2), Gateway `rabbitlab` Programmed, HTTPRoute `rabbitlab` dan `rabbitlab-mesh` Accepted/ResolvedRefs, lalu `task verify-lke` lulus. Uji transaksi lewat tunnel HTTPS menghasilkan order `COMPLETED` dengan event `order.created.v1`, `inventory.reserved.v1`, `payment.captured.v1`, `inventory.committed.v1`, `order.completed.v1`.
 

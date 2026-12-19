@@ -1,13 +1,11 @@
 # 04 · PostgreSQL dan RabbitMQ
 
-zsh di root repo, kubeconfig dan guard dari [bab platform](03-platform.md). Fase ini mengalokasikan PVC. Dipakai repo public `https://github.com/zaidanm16/rabbitlab.git`, commit yang telah ditinjau, dan [gitops/images.json](../../gitops/images.json).
+zsh di root repo, kubeconfig dan guard dari [bab platform](03-platform.md). Fase ini mengalokasikan PVC. Definisi Application dan digest image dibaca dari Git (`gitops/argocd/` dan `platform/lke/*/kustomization.yaml`); root Application `rabbitlab-root` dibuat sekali dengan `rk apply -f gitops/bootstrap.yaml`.
 
 ~~~zsh
 source scripts/lab-env.sh
 export RABBITLAB_APPLY="$LAB_CLUSTER_ID:$LAB_SYSTEM_UID"
-export LAB_REPO=https://github.com/zaidanm16/rabbitlab.git
 export LAB_REVISION=$(git rev-parse HEAD)
-export LAB_IMAGES="$PWD/gitops/images.json"
 task deploy -- project --dry-run
 task deploy -- project
 task deploy -- access
@@ -31,8 +29,8 @@ Catatan troubleshooting saat run pertama:
 
 ~~~zsh
 source scripts/lab-env.sh
-export RABBITLAB_APPLY="$LAB_CLUSTER_ID:$LAB_SYSTEM_UID" LAB_REPO=https://github.com/zaidanm16/rabbitlab.git
-export LAB_REVISION=$(git rev-parse HEAD) LAB_IMAGES="$PWD/gitops/images.json"
+export RABBITLAB_APPLY="$LAB_CLUSTER_ID:$LAB_SYSTEM_UID"
+export LAB_REVISION=$(git rev-parse HEAD)
 task deploy -- topology
 rk -n rabbitlab exec broker-server-0 -- rabbitmqctl list_queues -p commerce name type leader members online policy messages_ready messages_unacknowledged
 rk -n rabbitlab exec broker-server-0 -- rabbitmqctl list_policies -p commerce
@@ -42,7 +40,7 @@ task deploy -- migrations
 rk -n rabbitlab get job -o wide
 ~~~
 
-**Hasil run LKE** seluruh CR topologi (`vhost`, `user`, `permission`, `topicpermission`, `exchange`, `queue`, `binding`, `policy`) berstatus Ready, lalu enam Job `migrate-*` Complete.
+**Hasil run LKE** seluruh CR topologi (`vhost`, `user`, `permission`, `topicpermission`, `exchange`, `queue`, `binding`, `policy`) berstatus Ready, lalu enam Job `migrate-<service>-4c254e18` Complete. Nama Job memakai sufiks 8 karakter digest image migrations agar perubahan image tidak tertahan field Job immutable; `task deploy -- migrations` memicu sync Application `rabbitlab-migrations` ke commit yang ditinjau.
 
 Buktikan tiap queue quorum punya tiga anggota online, bukan hanya tiga pod broker Ready. Jika anggota kurang, cek disk dan node, lalu tinjau **rabbitmq-queues grow --help** pada versi aktif dan tambahkan hanya node yang sehat setelah persetujuan perubahan. Setiap policy efektif diikat ke satu nama queue. Verifikasi jalur 5671 dan HTTPS 15671 dengan trust CA dari identitas aktual. Uji publish/read yang wajib ditolak menurut [matriks izin](../architecture.md#topologi-dan-izin).
 

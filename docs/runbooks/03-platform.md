@@ -30,7 +30,7 @@ flowchart LR
      printf 'export LAB_NAMESPACE_UID="%s"\n' "$LAB_NAMESPACE_UID" >> "$LAB_HOME/cluster.env"
    ~~~
 
-   Semua fase `task bootstrap -- <fase> --dry-run` menampilkan namespace dan objek yang akan di-apply tanpa mengubah cluster dan tanpa syarat `RABBITLAB_APPLY`. Fase `base` membuat namespace, Argo CD, dan cert-manager.
+   Semua fase `task bootstrap -- <fase> --dry-run` menampilkan namespace dan objek yang akan di-apply tanpa mengubah cluster dan tanpa syarat `RABBITLAB_APPLY`. Fase `base` membuat namespace, Argo CD, dan cert-manager. Setelah Argo CD sehat, terapkan manifest GitOps root sekali: `rk apply -f gitops/bootstrap.yaml`; root Application `rabbitlab-root` lalu mengelola AppProject `rabbitlab` dan enam Application fase dari `gitops/argocd/`.
 
 2. Siapkan CA sekali. Pada resume gunakan file yang sama dan bandingkan fingerprint. Kunci di luar checkout.
 
