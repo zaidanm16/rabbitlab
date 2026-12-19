@@ -49,8 +49,44 @@ Playwright memakai backend lokal dan data uji. Jalankan `RABBITLAB_BROWSER=1 RAB
 
 ## Technical Field Catalog
 
-Redesign total storefront memakai identitas Technical Field Catalog (kertas hangat, grafit, oranye sinyal; Space Grotesk + Inter; GSAP + ScrollTrigger dengan Lenis sebagai satu-satunya smooth-scroll engine, tanpa Three.js). Build produksi dan `node tests/browser.mjs` lulus pada backend lokal dengan data uji, termasuk empat viewport (320, 390, 768, 1440), kondisi gagal/kosong, galeri, filter aktivitas, urutan, pencarian, keranjang, checkout, idempotensi, reload, isolasi sesi, cetak struk, offline, dan skenario operator. Pemeriksaan terpisah memastikan Lenis/GSAP aktif pada motion normal, berhenti saat dialog terbuka, dan dilewati pada `prefers-reduced-motion: reduce`.
+Arsip desain sebelumnya memakai identitas Technical Field Catalog (kertas hangat, grafit, oranye sinyal; Space Grotesk + Inter; GSAP + ScrollTrigger dengan Lenis sebagai satu-satunya smooth-scroll engine, tanpa Three.js). Build produksi dan `node tests/browser.mjs` lulus pada backend lokal dengan data uji, termasuk empat viewport (320, 390, 768, 1440), kondisi gagal/kosong, galeri, filter aktivitas, urutan, pencarian, keranjang, checkout, idempotensi, reload, isolasi sesi, cetak struk, offline, dan skenario operator. Pemeriksaan terpisah memastikan Lenis/GSAP aktif pada motion normal, berhenti saat dialog terbuka, dan dilewati pada `prefers-reduced-motion: reduce`.
 
 - [Katalog desktop](field-catalog/catalog-1440.png) · [Tablet](field-catalog/catalog-768.png) · [Ponsel](field-catalog/catalog-390.png) · [320 px](field-catalog/catalog-320.png)
 - [Galeri desktop](field-catalog/gallery-1440.png) · [Galeri ponsel](field-catalog/gallery-390.png) · [Halaman produk](field-catalog/product-1440.png)
 - [Keranjang](field-catalog/cart-1440.png) · [Checkout](field-catalog/checkout-1440.png) · [Riwayat ponsel](field-catalog/orders-390.png) · [Detail pesanan](field-catalog/order-1440.png)
+
+## Periferal meja kerja
+
+Build produksi dan [Playwright](../../tests/browser.mjs) lulus pada layanan lokal. Pengujian mencakup navigasi Favorit dan Produk, pencarian lintas halaman, penyimpanan setelah muat ulang, galeri, filter, hover, fokus keyboard, keranjang, checkout, respons 202 terputus, isolasi sesi, cetak struk, beli lagi, penolakan pembayaran, notifikasi tertunda dan kondisi offline. Pemeriksaan otomatis axe lulus pada tujuh tampilan. Pemeriksaan tambahan pada 17 lebar dari 320 hingga 1920 px tidak menemukan luapan horizontal di katalog saat favorit dan keranjang terisi.
+
+| Tampilan | Desktop | Ponsel |
+| --- | --- | --- |
+| Katalog | [1440](desk-store/catalog-1440.png) · [768](desk-store/catalog-768.png) | [390](desk-store/catalog-390.png) · [320](desk-store/catalog-320.png) |
+| Galeri | [1440](desk-store/gallery-1440.png) | [390](desk-store/gallery-390.png) |
+| Produk | [1440](desk-store/product-1440.png) | [390](desk-store/product-390.png) |
+| Keranjang | [1440](desk-store/cart-1440.png) | [390](desk-store/cart-390.png) |
+| Checkout | [1440](desk-store/checkout-1440.png) | [390](desk-store/checkout-390.png) |
+| Pesanan | [1440](desk-store/orders-1440.png) | [390](desk-store/orders-390.png) · [320](desk-store/orders-320.png) |
+| Perjalanan pesanan | [1440](desk-store/order-1440.png) | [390](desk-store/order-390.png) |
+
+## Katalog 50 produk
+
+Pengujian lokal mencakup 17 keyboard dan papan angka, 17 mouse dan trackpad, serta 16 produk audio. Seluruh SKU memiliki gambar berbeda. Uji roda mouse memeriksa posisi antara dan posisi akhir. Pengujian batas checkout memasukkan 21 jenis barang dan memastikan tombol checkout kembali setelah satu jenis dihapus.
+
+[Hover desktop](catalog-50/hover.png) · [Galeri](catalog-50/gallery.png) · [Ponsel](catalog-50/mobile.png)
+
+Build produksi, Playwright pada 320, 390, 768 dan 1440 px, skenario operator serta axe pada tujuh tampilan lulus. Uji pesanan lokal untuk satu YUNZII-AL21 mencapai COMPLETED dan notifikasi DELIVERED.
+
+## Mejamu, ritmemu
+
+- [Karusel desktop](posters/slide0-1440.png) · [Keyboard](posters/slide1-1440.png) · [Mouse](posters/slide2-1440.png) · [Audio](posters/slide3-1440.png)
+- [Karusel ponsel](posters/slide0-390.png) · [Keyboard](posters/slide1-390.png) · [Mouse](posters/slide2-390.png) · [Audio](posters/slide3-390.png)
+- [Kartu desktop](posters/cards-1440.png) · [Kartu ponsel](posters/cards-390.png) · [Layar sempit](posters/cards-320.png) · [Fokus pencarian](posters/orders.png)
+
+Tujuh penambahan daftar di 320, 390, 768 dan 1440 px menghasilkan posisi gulir yang terus meningkat. Kartu sebelumnya muncul kembali saat menggulir balik. Pengujian juga memeriksa tombol kembali ke atas, pergantian poster otomatis serta judul Katalog tanpa angka. Pada lebar 390 px dengan pengurangan gerakan aktif, keempat poster bergeser otomatis hingga kembali ke awal. [Transisi dua slide](posters/transition-390.png). Setelah satu barang dihapus dari kartu, jumlah di header kembali ke nol. Pengujian tata letak di sepuluh lebar layar dari 320 hingga 1800 px tidak menemukan luapan horizontal halaman.
+
+## Produk dalam keranjang
+
+[Desktop](posters/detail-1838.png) · [Ponsel](posters/detail-390.png) · [320 px](posters/detail-320.png)
+
+Glorious Model O Eternal diuji pada enam lebar layar. Halaman menampilkan harga satuan, subtotal produk dan kontrol jumlah. Playwright memeriksa tambah, kurangi, hapus item terakhir, tambah kembali dan navigasi ke keranjang.

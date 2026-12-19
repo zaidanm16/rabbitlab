@@ -1,96 +1,57 @@
 ---
 version: alpha
 name: RabbitLab
-description: Katalog lapangan periferal dengan foto produk asli, alur belanja, dan jejak pesanan.
+description: Toko periferal meja kerja dengan katalog foto dan perjalanan pesanan.
 colors:
-  canvas: "#EFEADF"
-  surface: "#FAF7EF"
-  ink: "#171915"
-  secondary: "#5C5B52"
-  line: "#CFC8B8"
-  signal: "#E4521B"
-  on-signal: "#1A130D"
-  signal-text: "#9C3209"
-  signal-hover: "#F06A35"
-  graphite: "#1D1F1C"
-  graphite-raised: "#2A2D28"
-  graphite-ink: "#FAF7EF"
-  graphite-secondary: "#C8C2B4"
-  graphite-focus: "#FF8A4C"
-  complete: "#166048"
-  pending: "#8A5200"
-  failed: "#A3312A"
-  focus: "#0B5FD7"
-  hover-fill: "#F7E4D8"
+  canvas: "#ffffff"
+  surface: "#f4f6f8"
+  ink: "#101319"
+  secondary: "#5b626e"
+  line: "#dee2e7"
+  accent: "#164aec"
 typography:
-  display:
-    fontFamily: "Space Grotesk"
-    weight: 600
-  body:
-    fontFamily: Inter
-    weights: [400, 600]
-rounded:
-  control: 6px
-  panel: 14px
-  pill: 999px
-spacing:
-  gutter: 24px
-  section: 72px
-motion:
-  feedback:
-    duration: 180ms
-    timingFunction: ease-out
-  scroll:
-    engine: Lenis
-    choreography: "GSAP + ScrollTrigger"
+  body: Inter
+  heading: Bricolage Grotesque
+  display: Big Shoulders
 ---
 
-# RabbitLab · Technical Field Catalog
+# RabbitLab · Mejamu, ritmemu.
 
-RabbitLab memakai identitas **katalog lapangan teknis**: periferal meja kerja diperlakukan sebagai spesimen bernomor di atas kertas hangat, sementara pesanan diperlihatkan sebagai jejak operasi. Sistem ini tidak lagi meminjam bahasa visual putih-biru; warna, tipografi, garis ukur, dan ritme motion berasal dari katalog ini sendiri.
+Pengunjung bisa mengenali perangkat di meja, membandingkan harga dan stok dari katalog, lalu melacak pesanan setelah checkout. Foto, nama produk, dan harga mendapat ruang utama. Gunakan bahasa Indonesia yang ringkas untuk tindakan dan pesan pemulihan.
 
-## Prinsip visual
+## Referensi Awwwards
 
-- **Kertas hangat, tinta arang, oranye sinyal.** Latar `#EFEADF`, permukaan `#FAF7EF`, tinta `#171915`, garis `#CFC8B8`, aksen sinyal `#E4521B`. Bidang grafit `#1D1F1C` dipakai untuk hero spesimen dan pita Jejak pesanan; di sana teks memakai `#FAF7EF` dan aksen `#FF8A4C`.
-- **Tipografi.** Space Grotesk 600 untuk display dan judul; Inter 400/600 untuk body, label, harga, tombol, dan angka tabular. Tidak ada font monospace di UI; nama event dan nomor spesimen memakai Inter dengan jarak huruf dan `font-variant-numeric: tabular-nums`.
-- **Bentuk.** Sudut kontrol 6 px, panel 14 px, garis tipis 1 px, permukaan datar tanpa glass atau gradient dekoratif. Kapsul hanya untuk CTA utama (tambah di hero, tambah di galeri/detail, checkout, buat pesanan).
-- **Garis ukur dan indeks.** Setiap spesimen punya indeks `01–07` dan label `№`; hero memakai garis ukur bertick dan label SKU. Hanya memakai data katalog/API nyata: tidak ada angka, ulasan, testimoni, logo mitra, atau klaim baru.
-- **Aset jujur.** Tujuh foto produk asli berlisensi CC BY di `apps/store/public/assets`, dengan sumber dan lisensi di [kredit aset](apps/store/public/assets/README.txt). Kredit tampil di footer dan file tersebut. Tidak ada ilustrasi produk buatan sendiri.
-- **Ikon.** Ikon garis sederhana bawaan 24 px untuk navigasi, aktivitas, status, dan salin; tidak memakai font ikon atau gambar eksternal.
+Pratinjau situs di Awwwards memberi acuan untuk hierarki judul, kontrol galeri, dan komposisi foto.
 
-## Halaman dan urutan section
+- [Chande Bootcamp](https://www.awwwards.com/sites/chande-bootcamp-2026) memakai huruf kapital padat dan susunan gambar asimetris. Gunakan Big Shoulders untuk judul dua baris dan selingi kartu biasa dengan kartu lebar.
+- [Ross Halfin Photography](https://www.awwwards.com/sites/ross-halfin-photography) menempatkan navigasi urutan foto di bawah gambar. RabbitLab menyediakan empat pratinjau yang bisa dipilih langsung.
+- [Kaat DM](https://www.awwwards.com/sites/kaat-dm) menyatukan judul dan foto dalam satu komposisi. Pertahankan ruang kosong di sekitar judul saat foto berubah ukuran.
 
-- **Header** tipis dan sticky: tanda RabbitLab, tautan Produk/Pesanan, dan tombol keranjang dengan jumlah barang. Latar kanvas, garis bawah 1 px.
-- **Hero (satu layar penuh di 1440×900)** di atas pita grafit: label `Spesimen 01 / 07`, H1 "Periferal meja kerja untuk operator yang teliti.", foto Apple Magic Keyboard utuh sebagai spesimen 01 dengan indeks besar dan garis ukur, nama/kategori/deskripsi/harga/ketersediaan dari API, tombol Tambah, dan tautan indeks ke `#katalog`.
-- **Indeks periferal (`#katalog`)** di kertas hangat: header section bernomor (`02 / Indeks periferal`), pencarian, filter aktivitas (Semua, Mengetik, Navigasi, Audio), urutan (Rekomendasi, Harga terendah, Harga tertinggi), hitungan hasil, grid kartu spesimen bernomor, serta keranjang samping sticky saat area konten mencapai 1052 px. Saat mencari atau mengurutkan harga, semua hasil memakai grid yang sama dan hero tidak ditampilkan; saat kembali ke default, hero dan enam kartu lain tampil.
-- **Jejak pesanan** di pita grafit: heading "Setiap pesanan meninggalkan jejak.", penjelasan alur, tautan ke `/pesanan`, dan rel lima event nyata dari katalog pesan (`order.created.v1`, `inventory.reserved.v1`, `payment.captured.v1`, `order.completed.v1`, `notification.delivered.v1`) plus catatan cabang (`inventory.rejected.v1`, `payment.declined.v1`, `notification.delayed.v1`).
-- **Footer** kertas: identitas, Produk, Keranjang, Pesanan, Kredit foto, dan satu baris keterangan lisensi foto.
-- **Detail produk** (`/produk/:sku`) adalah lembar spesimen: foto berbingkai di kiri, indeks/SKU, judul, deskripsi, harga, stok, tombol Tambah, tautan keranjang, dan dua `<details>` (Informasi produk, Stok dan pembayaran).
-- **Keranjang, checkout, dan pesanan** memakai panel struk/nota: keranjang samping di katalog, halaman `/keranjang`, konfirmasi terpisah `/checkout`, daftar `/pesanan`, dan detail `/pesanan/:id` dengan struk terang di samping timeline arang.
+- [Insta360 X6](https://www.awwwards.com/sites/insta360-x6) menempatkan perangkat di kanan sehingga judul dan tombol di kiri mudah dibaca. Pada ponsel, susun teks di atas perangkat.
+- [HITIQ](https://www.awwwards.com/sites/hitiq) menampilkan perangkat dalam skala besar bersama judul singkat. Di RabbitLab, tiga penanda di meja membuka produk terkait.
+- [Almada Label](https://www.awwwards.com/sites/almada-label) memberi ruang luas untuk fotografi. Gunakan satu bidang foto per produk. Seperti pada kartu Almada, munculkan kontrol tambahan di atas foto saat penunjuk masuk.
+- [OKAPA](https://www.awwwards.com/sites/okapa) memakai transisi tombol 500 ms dalam sampel hover yang diperiksa melalui Awwwards MCP. Di RabbitLab, label Lihat cepat naik selama 500 ms saat foto membesar mengikuti posisi kursor.
 
-## Motion
+## Karusel
 
-- **Engine:** GSAP + ScrollTrigger untuk koreografi; **Lenis** satu-satunya smooth-scroll engine. Tidak ada Locomotive Scroll atau Three.js/WebGL.
-- **Hero:** kata H1 muncul berurutan dari balik mask (nama aksesibel utuh lewat teks `sr-only`, kata visual `aria-hidden`), foto spesimen masuk dari kanan, info produk dan meta menyusul; tombol tetap dapat difokuskan dan diklik selama animasi.
-- **Section:** heading section memakai reveal per kata saat masuk viewport; paragraf pendukung dan tautan memakai `data-reveal`; rel Jejak pesanan mengungkap item berurutan dan garis sinyal tumbuh mengikuti scroll (scrub halus, bukan scroll-jacking).
-- **Micro-interaction CSS 180 ms ease-out:** kartu terangkat 2 px dengan tepi sinyal dan bayangan halus; foto membesar 1.025 di dalam bingkai; kontrol memakai isian `#F7E4D8`, tinta `#171915`, tepi `#E4521B`, dan cincin 1 px; tombol utama menyala ke `#F06A35` dan menekan 1 px saat aktif; opsi menu dan `<details>` memakai garis kiri sinyal.
-- **Reduced motion:** `prefers-reduced-motion: reduce` melewati Lenis, ScrollTrigger, reveal heading, dan entrance hero sehingga state akhir langsung tampil. Animasi CSS langkah timeline pesanan (`step-enter`, `step-mark`, `step-connect`) tetap berjalan sesuai kontrak pengujian. Transisi tombol/tautan/input dinonaktifkan.
-- **Cleanup:** Lenis dihentikan dan dihancurkan, ticker GSAP dilepas, ScrollTrigger dibersihkan, dan `lockScroll` menghentikan Lenis saat drawer/galeri terbuka; frame berhenti saat dokumen tersembunyi.
+Buka dengan “Mejamu, ritmemu.” dan tiga penanda perangkat. Tiga poster berikutnya memperlihatkan Wood68, Model O3, dan Meze 99. Setiap poster produk membuka galeri saat fotonya dipilih. Tombol di bawah judul menampilkan kategori yang sesuai. Poster berganti otomatis setiap enam detik selama karusel terpasang. Slide keluar dan masuk bergeser bersama secara horizontal selama 750 ms. Thumbnail, panah, keyboard dan usapan tetap tersedia untuk navigasi manual. Setiap pilihan manual memulai hitungan enam detik baru.
 
-## Interaksi dan fungsionalitas
+## Katalog
 
-- Pencarian nama/kategori/SKU bekerja bersama filter aktivitas dan urutan harga. Nama produk menuju halaman detail; foto membuka galeri.
-- Filter aktivitas hanya mengubah produk yang tampil; isi dan total keranjang tetap. Keranjang tersedia di setiap halaman dan mempertahankan jumlah hingga 20 unit per SKU.
-- Galeri (`dialog`) mempertahankan filter aktif saat berpindah foto dengan panah/thumbnail; Escape menutup dan mengembalikan fokus ke tombol foto; harga, ketersediaan, dan isi keranjang sama dengan katalog. Opsi lepas dari pilihan sebelumnya tetap fokus keyboard.
-- Dropdown kustom yang sama dipakai untuk Urutkan dan Status: panah/Home/End memindahkan sorotan, Enter/spasi memilih, Escape menutup. Sorotan keyboard dan hover memakai isian/tepi sinyal yang sama.
-- Checkout memakai tinjauan terpisah (`/checkout`), menahan payload dan kunci idempotensi selama respons belum pasti; retry memakai key yang sama; setelah HTTP 202 detail menampilkan bukti backend. Pembayaran disimulasikan dan keterangan tersebut tampil di keranjang/checkout.
-- Tombol Beli lagi menambahkan isi pesanan selesai ke keranjang hingga 20 unit per SKU dengan harga katalog terkini.
+Header putih memuat logo kelinci biru, Produk, Pesanan, pencarian, Favorit, dan keranjang. Pencarian pindah ke baris kedua pada layar kecil. Gunakan seluruh lebar layar untuk ilustrasi pembuka. Pertahankan posisi tombol plus terhadap keyboard, mouse dan headphone saat mengubah potongan gambar. Gambar meja merupakan ilustrasi AI berdasarkan tiga foto berlisensi. Kartu dan galeri memakai [foto produk asli](apps/store/public/assets/README.txt).
 
-## Pesanan, aksesibilitas, dan cetak
+Tampilkan 50 produk dalam dua hingga empat kolom sesuai ruang. Muat delapan gambar pertama segera dan tunda gambar berikutnya sampai mendekati layar. Gunakan satu baris thumbnail yang dapat digulir dalam galeri. Setiap kartu memuat favorit, foto, jenis perangkat, nama, harga rupiah, stok dan tombol tambah. Setelah produk ditambahkan, tampilkan jumlah di kiri atas foto agar harga dan stok tetap sejajar. Tombol minus mengurangi jumlah hingga nol. Klik jumlah untuk memeriksa keranjang, foto untuk melihat galeri, dan nama untuk membuka halaman produk. Filter Keyboard, Mouse (termasuk trackpad), serta Audio dapat digabungkan dengan pencarian dan urutan harga. Saat hasil kosong, sediakan jalan kembali ke seluruh katalog. Tampilkan tombol coba lagi jika permintaan gagal.
 
-- Detail pesanan menempatkan struk (status, nomor salin, baris harga, total, notifikasi/inbox) di samping timeline arang saat lebar cukup; pada layar lebih sempit menjadi satu kolom. Timeline memakai event aktual, waktu kejadian dan waktu diterima bila berbeda, serta tetap mempertahankan langkah lama saat polling.
-- Daftar pesanan mendukung pencarian nomor, filter status, paginasi, keadaan kosong/gagal, dan isolasi sesi; detail dapat dimuat ulang dan sesi lain mendapat pesan generik.
-- Fokus terlihat 3 px (`#0B5FD7` di terang, `#FF8A4C` di grafit), target sentuh minimal 44 px, feedback memakai `aria-live`/`role=status`, drawer dan galeri mendukung Escape serta pengembalian fokus. Kontras teks memenuhi WCAG AA pada palet di atas.
-- Pada layar kecil, kartu, detail produk, keranjang, checkout, dan timeline disusun satu kolom tanpa overflow horizontal; gutter menyusut dari 24 px ke 14 px.
-- `@media print` menyembunyikan header, footer, aksi, notifikasi, dan timeline; hanya struk yang tampil dengan judul "RabbitLab · Struk simulasi".
-- Bukti Playwright disimpan untuk viewport 320, 390, 768, dan 1440 px, termasuk aset termuat, fokus keyboard, hover, galeri, filter, urutan, pencarian, keranjang, checkout, idempotensi, reload, isolasi sesi, dan mode cetak.
+## Belanja dan pesanan
+
+Galeri mendukung panah keyboard dan Escape. Halaman produk memiliki URL sendiri. Keranjang samping memudahkan perubahan jumlah selama belanja. Halaman keranjang dan checkout menampilkan rincian biaya sebelum konfirmasi. Riwayat pesanan menyediakan pencarian, filter status dan akses ke detail. Tampilkan status, waktu dan rincian langkah di perjalanan pesanan. Pertahankan akses ke cetak struk dan beli lagi.
+
+## Interaksi
+
+Gunakan Inter lokal untuk seluruh label, harga, nomor pesanan dan waktu. Biru menandai fokus, pilihan dan respons saat penunjuk berada di atas kontrol. Saat penunjuk berada di atas tombol atau opsi, gunakan latar #164aec dan teks putih. Kolom nomor pesanan memakai satu garis fokus biru setebal 2 px. Kartu naik 2 px dan foto membesar 9% selama 550 ms. Penunjuk menggeser foto maksimal 3,5% dari pusat. Tombol dan tautan berubah warna dalam 180 ms. Gunakan [combobox](apps/store/src/Dropdown.tsx) kustom untuk urutan dan status. Pastikan fokus keyboard terlihat dan kembali ke pemicu setelah dialog ditutup.
+
+Katalog utama dan kategori mengulang 50 SKU atau bagian yang sesuai dengan filter. [CatalogFeed](apps/store/src/CatalogFeed.tsx) menambah konten ke bawah tanpa mengatur ulang posisi gulir. Ruang untuk bagian di luar layar dipertahankan sesuai tinggi kartu. Judul Katalog tidak memuat angka. Pencarian dan favorit memiliki batas. Tombol kembali ke atas muncul setelah melewati satu tinggi layar.
+
+Lenis memperhalus roda mouse. Tombol Jelajahi produk mengarahkan pengunjung ke katalog dengan percepatan dan perlambatan selama 1,05 detik. Sentuhan memakai gulir bawaan. Lenis dilepas selama dialog terbuka agar gulir di dalam dialog tetap berfungsi. Animasi karusel, galeri, panel keranjang, dropdown, langkah pesanan dan gulir halus tetap berjalan saat pengaturan pengurangan gerakan perangkat aktif. Karusel tidak memiliki kontrol jeda. Keputusan ini mengurangi kendali pengunjung yang sensitif terhadap gerakan.
+
+Lihat [aturan CSS](apps/store/src/styles.css) dan [bukti pengujian lokal](evidence/local/README.md#mejamu-ritmemu).

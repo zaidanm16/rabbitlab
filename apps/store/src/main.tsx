@@ -1,21 +1,25 @@
-import React,{useEffect,useLayoutEffect,useRef,useState} from 'react';
+import React,{useEffect,useRef,useState} from 'react';
 import {createRoot} from 'react-dom/client';
 import {ApiError,dateWib,ensureSession,messages,productImage,request,rupiah,statuses,timeWib} from './api';
 import type {Order,Product,Summary} from './api';
+import {CatalogFeed,TopButton} from './CatalogFeed';
 import {Dropdown} from './Dropdown';
-import {animateHero,animateReveals,gsap,initMotion,lockScroll,reducedMotion,ScrollTrigger} from './motion';
+import Lenis from 'lenis';
+import 'lenis/dist/lenis.css';
 import './styles.css';
 
 type Cart=Record<string,number>;
 type Attempt={key:string; items:{sku:string;quantity:number}[]};
-type IconName='cart'|'arrow'|'plus'|'minus'|'close'|'check'|'time'|'box'|'copy'|'back'|'headset'|'expand'|'keyboard'|'mouse'|'grid';
+type IconName='cart'|'arrow'|'plus'|'minus'|'close'|'check'|'time'|'box'|'copy'|'back'|'headset'|'expand'|'keyboard'|'mouse'|'grid'|'heart'|'search';
 function Icon({name,size=20}:{name:IconName;size?:number}) {
   const paths:Record<IconName,string>={
     expand:'M4 10V4h6m4 0h6v6m0 4v6h-6m-4 0H4v-6',
     grid:'M3 3h7v7H3zM14 3h7v7h-7zM3 14h7v7H3zM14 14h7v7h-7z',
     keyboard:'M2 5h20v14H2zM6 9h.2m3.8 0h.2m3.8 0h.2m3.8 0h.2M6 12h.2m3.8 0h.2m3.8 0h.2m3.8 0h.2M8 15h8',
+    heart:'M20 5.8a5.4 5.4 0 0 0-7.6 0l-.4.5-.5-.5A5.4 5.4 0 0 0 4 13.5l8 7.3 8-7.3a5.4 5.4 0 0 0 0-7.7Z',
+    search:'M17 10.5a6.5 6.5 0 1 1-13 0 6.5 6.5 0 1 1 13 0ZM15.5 15.5l5 5',
+    cart:'M4 7h16l1 14H3L4 7Zm4 1V6a4 4 0 1 1 8 0v2',arrow:'M4 12h15m-6-6 6 6-6 6',
     mouse:'M5 9a7 7 0 0 1 14 0v6a7 7 0 0 1-14 0ZM12 6v4',
-    cart:'M3 4h2l2 11h11l3-8H6m2 13h.01m9 0h.01',arrow:'M4 12h15m-6-6 6 6-6 6',
     plus:'M12 5v14M5 12h14',minus:'M5 12h14',close:'m6 6 12 12M18 6 6 18',check:'m5 12 4 4L19 6',
     time:'M12 7v6l3 2m6-3a9 9 0 1 1-18 0 9 9 0 0 1 18 0',box:'M4 8l8-4 8 4v8l-8 4-8-4Zm0 0 8 4 8-4m-8 4v8',
     copy:'M9 9h11v11H9zm6-3V4H4v11h2',back:'M20 12H5m6 6-6-6 6-6',headset:'M4 14v-2a8 8 0 0 1 16 0v2m-16-1h4v7H4zm12 0h4v7h-4z'
@@ -25,24 +29,13 @@ function Icon({name,size=20}:{name:IconName;size?:number}) {
 function stored<T,>(key:string, fallback:T):T {
   try {return JSON.parse(localStorage.getItem(key) ?? 'null') as T ?? fallback;} catch {return fallback;}
 }
-function Brand(){return <a className="brand" href="/"><svg width="30" height="28" viewBox="0 0 32 30" aria-hidden="true"><path d="M12 16 8 3M17 16l8-10" fill="none" stroke="#E4521B" strokeWidth="4.5" strokeLinecap="round"/><path d="M5 18c0-2 2-4 4-4h15a4 4 0 0 1 4 4v4a5 5 0 0 1-5 5H10a5 5 0 0 1-5-5Z" fill="currentColor"/><circle cx="12" cy="20" r="1.2" fill="#EFEADF"/><circle cx="21" cy="20" r="1.2" fill="#EFEADF"/></svg><span>RabbitLab</span></a>;}
-function SplitHeading({as='h2',text,className,id,mode='scroll'}:{as?:'h1'|'h2';text:string;className?:string;id?:string;mode?:'load'|'scroll'}){
-  const ref=useRef<HTMLHeadingElement>(null);
-  const words=text.split(' ');
-  useLayoutEffect(()=>{
-    if(reducedMotion()||!ref.current)return;
-    const targets=ref.current.querySelectorAll<HTMLElement>('[data-word]');
-    if(!targets.length)return;
-    const tween=mode==='load'
-      ? gsap.from(targets,{yPercent:110,opacity:0,duration:.75,ease:'power3.out',stagger:.045,delay:.05})
-      : gsap.from(targets,{yPercent:110,opacity:0,duration:.65,ease:'power3.out',stagger:.04,scrollTrigger:{trigger:ref.current,start:'top 86%',once:true}});
-    return ()=>{tween.scrollTrigger?.kill();tween.kill();gsap.set(targets,{clearProps:'transform,opacity'});};
-  },[text,mode]);
-  const content=<>
-    <span className="sr-only">{text}</span>
-    <span aria-hidden="true">{words.map((word,i)=><React.Fragment key={i}><span className="word-mask"><span data-word className="word">{word}</span></span>{i<words.length-1?' ':''}</React.Fragment>)}</span>
-  </>;
-  return as==='h1'?<h1 ref={ref} id={id} className={className}>{content}</h1>:<h2 ref={ref} id={id} className={className}>{content}</h2>;
+function Brand(){
+  return <a className="brand" href="/">
+    <svg viewBox="0 0 42 40" width="38" height="36" aria-hidden="true">
+      <path fill="currentColor" d="M16 16C9 12 3 5 5 2c2-3 11 2 17 12C20 5 23-1 26 0c4 1 5 10 2 16 6 2 11 9 11 13 0 6-8 9-17 9C11 38 4 34 4 27c0-5 5-10 12-11Z"/>
+      <circle cx="29" cy="25" r="2.1" fill="white"/>
+    </svg>RabbitLab
+  </a>;
 }
 function Status({status,reason}:{status:string;reason?:string|null}){
   return <span className={'status '+(status==='COMPLETED'?'complete':status==='CANCELLED'||status==='COMPENSATING'?'failed':'pending')}>
@@ -56,43 +49,116 @@ function Failure({retry,text='Data belum bisa dimuat.'}:{retry:()=>void;text?:st
 function Loading({label}:{label:string}){
   return <div role="status" className="loading">{label}…</div>;
 }
-const activities:Record<string,string>={'KEI-75':'Mengetik','ORBIT-MINI':'Navigasi','LOOP-STUDIO':'Audio','PODS-PRO':'Audio','MAGIC-MOUSE':'Navigasi','MAGIC-PAD':'Navigasi','MODEL-M':'Mengetik'};
-const activityIcons:Record<string,IconName>={Semua:'grid',Mengetik:'keyboard',Navigasi:'mouse',Audio:'headset'};
-const trailEvents=['order.created.v1','inventory.reserved.v1','payment.captured.v1','order.completed.v1','notification.delivered.v1'];
-const trailBranches=['inventory.rejected.v1','payment.declined.v1','notification.delayed.v1'];
-function TrailSection(){
-  return <section className="trail-section" aria-labelledby="trail-title">
-    <div className="trail-grid">
-      <div className="trail-copy">
-        <p className="section-index">03 / Jejak pesanan</p>
-        <SplitHeading as="h2" id="trail-title" text="Setiap pesanan meninggalkan jejak."/>
-        <p data-reveal>Order, stok, pembayaran, dan notifikasi mencatat langkahnya sendiri. Perjalanan yang sama dapat diperiksa di halaman Pesanan.</p>
-        <a className="secondary" href="/pesanan" data-reveal>Buka riwayat pesanan <Icon name="arrow" size={16}/></a>
+const groups:Record<string,IconName>={Semua:'grid',Keyboard:'keyboard',Mouse:'mouse',Audio:'headset'};
+function category(p:Product){
+  if(p.category.startsWith('Keyboard'))return 'Keyboard';
+  if(/^(Mouse|Trackpad)/.test(p.category))return 'Mouse';
+  return 'Audio';
+}
+const spots=['KEI-75','ORBIT-MINI','LOOP-STUDIO'];
+const originalPhotos=new Set([...spots,'MAGIC-MOUSE','PODS-PRO','MODEL-M','MAGIC-PAD']);
+const slides=[
+  {label:'Semua',title:['Mejamu,','ritmemu'],sku:'',accent:'#cbdcf1',number:''},
+  {label:'Keyboard',title:['68 tombol,','lebih lega'],sku:'YUNZII-WOOD68',accent:'#f5d4b3',number:'68'},
+  {label:'Mouse',title:['Geser,','bidik, klik'],sku:'GLORIOUS-MODEL-O3',accent:'#cde8ce',number:'O3'},
+  {label:'Audio',title:['Dengar tiap','lapisan'],sku:'MEZE-99-CLASSICS-V2',accent:'#ded5fa',number:'99'}
+];
+function Hero({catalog,open,explore}:{catalog:Product[];open:(p:Product)=>void;explore:(category:string)=>void}){
+  const [{position,previous,direction},setSlide]=useState({position:0,previous:-1,direction:1});
+  const start=useRef<number|null>(null);
+  function move(step:number){
+    if(!step)return;
+    setSlide(({position})=>({
+      position:(position+slides.length+step)%slides.length,
+      previous:position,
+      direction:Math.sign(step)
+    }));
+  }
+  useEffect(()=>{
+    const timer=window.setTimeout(()=>move(1),6000);
+    return ()=>window.clearTimeout(timer);
+  },[position]);
+  return <section className="featured" aria-label="Pilihan RabbitLab" aria-roledescription="karusel"
+    style={{backgroundColor:slides[position].accent}}
+    onKeyDown={e=>{
+      if(e.key==='ArrowRight'||e.key==='ArrowLeft'){
+        e.preventDefault();move(e.key==='ArrowRight'?1:-1);
+      }
+    }}
+    onTouchStart={e=>{start.current=e.touches[0].clientX;}}
+    onTouchCancel={()=>{start.current=null;}}
+    onTouchEnd={e=>{
+      if(start.current===null)return;
+      const dx=e.changedTouches[0].clientX-start.current;
+      if(Math.abs(dx)>55)move(dx<0?1:-1);
+      start.current=null;
+    }}>
+    {[previous,position].map(index=>{
+      if(index<0)return null;
+      const slide=slides[index];
+      const highlight=catalog.find(p=>p.sku===slide.sku);
+      const outgoing=index===previous;
+      return <div key={index} className="hero-slide" inert={outgoing}
+        data-motion={outgoing?'exit':previous>=0?'enter':undefined}
+        style={{backgroundColor:slide.accent,'--shift':direction*100+'%'} as React.CSSProperties}
+        onAnimationEnd={event=>{
+          if(outgoing&&event.target===event.currentTarget)setSlide(state=>({...state,previous:-1}));
+        }}>
+          <div className="poster">
+            {slide.sku?<div className="solo" data-category={slide.label}>
+              <span aria-hidden="true">{slide.number}</span>
+              {highlight&&<button onClick={()=>open(highlight)} aria-haspopup="dialog" aria-label={'Lihat '+highlight.name}>
+                <img src={productImage(highlight.sku)} alt={highlight.name} draggable={false}/>
+                <span>{highlight.name} <Icon name="plus" size={16}/></span>
+              </button>}
+            </div>:<div className="desk">
+              <img fetchPriority="high" src="/assets/desk.webp" alt="Keyboard, mouse dan headphone di atas meja biru muda" draggable={false}/>
+              {spots.map(sku=>{
+                const product=catalog.find(p=>p.sku===sku);
+                return product&&<button key={sku} data-sku={sku} className="spot" aria-haspopup="dialog" aria-label={'Lihat '+product.name} onClick={()=>open(product)}>
+                  <Icon name="plus" size={18}/><span>{product.name}</span>
+                </button>;
+              })}
+            </div>}
+          </div>
+          <div className="intro">
+            <h1 aria-live="off"><span>{slide.title[0]}<br/>{slide.title[1]}<b>.</b></span></h1>
+            <a href="#katalog" className="primary" onClick={e=>{
+              if(e.metaKey||e.ctrlKey||e.shiftKey||e.altKey)return;
+              e.preventDefault();explore(slide.label);
+            }}>{index?'Lihat '+slide.label.toLowerCase():'Jelajahi produk'} <Icon name="arrow" size={18}/></a>
+          </div>
+      </div>;
+    })}
+    <div className="reel">
+      <button aria-label="Slide sebelumnya" onClick={()=>move(-1)}><Icon name="back" size={18}/></button>
+      <div className="frames">
+        {slides.map((s,i)=><button key={s.label} aria-label={'Slide '+(i+1)+', '+s.label} aria-pressed={position===i}
+          onClick={()=>move(i-position)}><span style={{backgroundColor:s.accent}}>
+          <img src={s.sku?productImage(s.sku):'/assets/desk.webp'} alt=""/>
+        </span></button>)}
       </div>
-      <div>
-        <ol className="trail-list">
-          <span className="trail-rail" aria-hidden="true"/>
-          {trailEvents.map((event,index)=><li key={event}>
-            <span className="trail-no" aria-hidden="true">{String(index+1).padStart(2,'0')}</span>
-            <div><strong>{messages[event]}</strong><span className="trail-event">{event}</span></div>
-          </li>)}
-        </ol>
-        <p className="trail-foot" data-reveal>Cabang yang juga mungkin tercatat:
-          {trailBranches.map(event=><span key={event}>{event} · {messages[event]}</span>)}
-        </p>
-      </div>
+      <button aria-label="Slide berikutnya" onClick={()=>move(1)}><Icon name="arrow" size={18}/></button>
     </div>
   </section>;
 }
 function App(){
+  const engine=useRef<Lenis|null>(null);
   const gallery=useRef<HTMLDialogElement>(null);
-  const mainRef=useRef<HTMLElement>(null);
-  const heroRef=useRef<HTMLElement>(null);
+  const search=useRef<HTMLInputElement>(null);
+  const [saved,setSaved]=useState<string[]>(()=>stored('rabbitlab.saved',[]));
+  const [savedOnly,setSavedOnly]=useState(location.hash==='#favorit');
+  useEffect(()=>{localStorage.setItem('rabbitlab.saved',JSON.stringify(saved));},[saved]);
   const [preview,setPreview]=useState<Product|null>(null);
   useEffect(()=>{
-    if(preview && !gallery.current?.open)gallery.current?.showModal();
+    if(!preview)return;
+    const modal=gallery.current;
+    if(!modal?.open)modal?.showModal();
+    const thumb=modal?.querySelector<HTMLElement>('.thumbnails [aria-pressed=true]');
+    const strip=thumb?.parentElement;
+    if(thumb&&strip)strip.scrollLeft=thumb.offsetLeft+(thumb.offsetWidth-strip.clientWidth)/2;
   },[preview]);
-  const [term,setTerm]=useState('');
+  const [term,setTerm]=useState(()=>new URLSearchParams(location.search).get('q')??'');
   const [sort,setSort]=useState('featured');
   const [activity,setActivity]=useState('Semua');
   const path=location.pathname.replace(/\/$/,'')||'/';
@@ -105,6 +171,7 @@ function App(){
   const dialog=useRef<HTMLDialogElement>(null);
   const headerCart=useRef<HTMLButtonElement>(null);
   const count=Object.values(cart).reduce((total,q)=>total+q,0);
+  const tooMany=Object.keys(cart).length>20;
   const [catalog,setCatalog]=useState<Product[]>([]);
   const [load,setLoad]=useState<'loading'|'ready'|'error'>('loading');
   const [refresh,setRefresh]=useState(0);
@@ -112,6 +179,14 @@ function App(){
   const [busy,setBusy]=useState(false);
   const busyRef=useRef(false);
   const [submitError,setSubmitError]=useState('');
+  useEffect(()=>{
+    if(drawer||preview)return;
+    const scroll=new Lenis({
+      autoRaf:true,respectReducedMotion:false,lerp:0.13,prevent:node=>node.matches('[role=listbox],dialog')
+    });
+    engine.current=scroll;
+    return ()=>{scroll.destroy();engine.current=null;};
+  },[drawer,!!preview,catalog.length]);
   const [hint,setHint]=useState('');
 
   useEffect(()=>{
@@ -119,16 +194,16 @@ function App(){
     window.addEventListener('pageshow',restore);
     return ()=>window.removeEventListener('pageshow',restore);
   },[]);
-  useEffect(()=>initMotion(),[]);
-  useEffect(()=>{lockScroll(drawer||!!preview);},[drawer,preview]);
   useEffect(()=>{
-    const node=mainRef.current;
-    if(!node)return;
-    return animateReveals(node);
+    function shortcut(event:KeyboardEvent){
+      if(event.key==='/'&&!event.ctrlKey&&!event.metaKey&&!event.altKey&&search.current&&document.activeElement!==search.current&&!document.querySelector('dialog[open]')){
+        event.preventDefault();
+        search.current.focus();
+      }
+    }
+    window.addEventListener('keydown',shortcut);
+    return ()=>window.removeEventListener('keydown',shortcut);
   },[]);
-  useEffect(()=>{
-    if(load==='ready'&&!reducedMotion())ScrollTrigger.refresh();
-  },[load,activity,sort,term]);
   useEffect(()=>{
     if (!(shop||productPage||reviewing||drawer) || (catalog.length && load==='ready')) return;
     let alive=true;
@@ -159,7 +234,7 @@ function App(){
     });
   }
   async function checkout(){
-    if(busyRef.current || (!attempt && (!count || load!=='ready')))return;
+    if(busyRef.current || (!attempt && (tooMany || !count || load!=='ready')))return;
     busyRef.current=true;
     setBusy(true);
     setSubmitError('');
@@ -191,34 +266,116 @@ function App(){
     location.assign('/keranjang');
   }
   const total=catalog.reduce((sum,p)=>sum+p.price*(cart[p.sku]??0),0);
-  const visible=catalog.filter(p=>(activity==='Semua'||activities[p.sku]===activity)
+  const visible=catalog.filter(p=>(!savedOnly||saved.includes(p.sku))&&(activity==='Semua'||category(p)===activity)
     && (p.name+' '+p.category+' '+p.sku).toLowerCase().includes(term.trim().toLowerCase()));
   if(sort!=='featured')visible.sort((a,b)=>sort==='asc'?a.price-b.price:b.price-a.price);
-  const hero=sort==='featured'&&!term&&activity==='Semua'?visible.find(p=>p.sku==='KEI-75'):undefined;
-  useEffect(()=>{
-    if(load!=='ready'||!hero||!heroRef.current)return;
-    return animateHero(heroRef.current);
-  },[load,hero?.sku]);
+  const featured=shop&&!term&&!savedOnly&&activity==='Semua'&&sort==='featured';
+  const catalogHeading=savedOnly?'Favorit':term?'Hasil pencarian':'Katalog';
   const current=catalog.find(p=>path==='/produk/'+p.sku);
-  const productUrl=(sku:string)=>'/produk/'+sku;
-  const specimenNo=(product:Product)=>String(Math.max(1,catalog.findIndex(p=>p.sku===product.sku)+1)).padStart(2,'0');
-  function productInfo(product:Product,inGallery=false){
-    return <div className="product-info"><p className="overline">{product.category}</p> {productPage&&!inGallery?<h1>{product.name}</h1>:<h2><a href={productUrl(product.sku)}>{product.name}</a></h2>}<p className="description">{product.description}</p>
-              <div className="product-bottom"><div><div className="price">{rupiah.format(product.price)}</div><small className={product.available===0?'error':'availability'}>{product.available===null?'Stok belum diketahui':product.available===0?'Stok habis':product.available+' tersedia'}</small></div>
-              <button className={inGallery?"primary":"secondary"} disabled={!!attempt||product.available===0||(cart[product.sku]??0)>=20} onClick={()=>{adjust(product.sku,1);setHint(product.name+' ditambah ke keranjang. Jumlah '+((cart[product.sku]??0)+1));}}><Icon name="plus" size={17}/> Tambah</button></div>
-              {cart[product.sku]>0&&<button className="in-cart" onClick={()=>{gallery.current?.close();setDrawer(true);}}>
-                <Icon name="check" size={16}/>{cart[product.sku]} di keranjang
-              </button>}
-            </div>;
+  const Title=featured?'h2':'h1';
+  useEffect(()=>{
+    const title=shop?(featured?'Mejamu, ritmemu':catalogHeading)
+      :productPage?current?.name:confirming?'Checkout':reviewing?'Keranjang':path==='/pesanan'?'Pesanan saya':'Detail pesanan';
+    document.title=title?title+' · RabbitLab':'RabbitLab';
+  },[shop,featured,catalogHeading,productPage,confirming,reviewing,path,current?.name]);
+  function glide(top:number){
+    if(engine.current){
+      engine.current.resize();
+      engine.current.scrollTo(top,{duration:1.05,easing:t=>t<.5?4*t*t*t:1-Math.pow(-2*t+2,3)/2});
+    }else window.scrollTo({top,behavior:'instant'});
   }
-  function card(product:Product,featured:boolean){
-    return <article className={featured?'product featured':'product'} key={product.sku}>
-            <button className="photo" aria-label={'Perbesar foto '+product.name} aria-haspopup="dialog" onClick={()=>setPreview(product)}>
-              <span className="specimen-tag" aria-hidden="true">№ {specimenNo(product)}</span>
-              <img src={productImage(product.sku)} alt={product.name} fetchPriority={featured?'high':'auto'}/>
-              <span className="expand"><Icon name="expand"/></span>
-            </button>
-            {productInfo(product)}
+  function showCatalog(){
+    requestAnimationFrame(()=>{
+      const section=document.getElementById('katalog');
+      if(!section)return;
+      const header=document.querySelector('header')!.offsetHeight;
+      glide(Math.max(0,section.getBoundingClientRect().top+scrollY-header));
+      section.focus({preventScroll:true});
+    });
+  }
+  function updateSearch(value:string){
+    setTerm(value);
+    if(!shop)return;
+    const query=value?'?q='+encodeURIComponent(value):'';
+    history.replaceState(null,'','/'+query+(savedOnly?'#favorit':''));
+    window.scrollTo({top:0,behavior:'instant'});
+  }
+  function resetFilters(favorites=false){
+    setTerm('');setActivity('Semua');setSort('featured');setSavedOnly(favorites);
+    history.replaceState(null,'',favorites?'/#favorit':'/');
+    window.scrollTo(0,0);
+  }
+  function favorite(p:Product){
+    const active=saved.includes(p.sku);
+    return <button className="save" aria-pressed={active} aria-label={'Favorit '+p.name} onClick={()=>{
+      setSaved(list=>active?list.filter(key=>key!==p.sku):[...list,p.sku]);
+      setHint(p.name+(active?' dihapus dari favorit.':' disimpan ke favorit.'));
+    }}><Icon name="heart"/></button>;
+  }
+  const productUrl=(sku:string)=>'/produk/'+sku;
+  function productInfo(product:Product,inGallery=false){
+    const qty=cart[product.sku]??0;
+    const detail=productPage&&!inGallery;
+    const compact=shop&&!inGallery;
+    return <div className="product-info">
+      {detail?<div className="detail-meta"><span>{product.category}</span>{favorite(product)}</div>
+        :<p className="overline">{product.category}</p>}
+      {detail?<h1>{product.name}</h1>:<h2><a href={productUrl(product.sku)}>{product.name}</a></h2>}
+      <p className="description">{product.description}</p>
+      <div className="product-bottom">
+        <div><strong className="price">{rupiah.format(product.price)}</strong>
+          <small className={product.available===0?'error':'availability'}>{product.available===null?'Stok belum diketahui':product.available===0?'Stok habis':product.available+' tersedia'}</small>
+        </div>
+        {detail&&qty>0?<div className="detail-cart">
+          <div className="item-summary">
+            <div><small>Subtotal di keranjang</small>
+              <strong aria-live="polite">{rupiah.format(qty*product.price)}</strong>
+            </div>
+            <div className="quantity" role="group" aria-label="Jumlah di keranjang">
+              <button disabled={!!attempt} aria-label={qty===1?'Hapus dari keranjang':'Kurangi jumlah'}
+                onClick={()=>{
+                  adjust(product.sku,-1);
+                  if(qty===1){
+                    setHint(product.name+' dihapus dari keranjang.');
+                    requestAnimationFrame(()=>document.querySelector<HTMLButtonElement>('.product-detail .primary')?.focus({preventScroll:true}));
+                  }
+                }}><Icon name="minus" size={17}/></button>
+              <output aria-label="Jumlah barang">{qty}</output>
+              <button disabled={!!attempt||product.available===0||qty>=20} aria-label="Tambah jumlah"
+                onClick={()=>adjust(product.sku,1)}><Icon name="plus" size={17}/></button>
+            </div>
+          </div>
+          <a className="primary" href="/keranjang"><Icon name="cart" size={19}/>Lihat keranjang<Icon name="arrow" size={18}/></a>
+        </div>:<button className={compact?'quick-add':'primary'} aria-label="Tambah" title={'Tambah '+product.name}
+          disabled={!!attempt||product.available===0||qty>=20}
+          onClick={()=>{adjust(product.sku,1);setHint(product.name+' ditambah ke keranjang. Jumlah '+(qty+1));
+            if(detail)requestAnimationFrame(()=>document.querySelector<HTMLAnchorElement>('.detail-cart a')?.focus({preventScroll:true}));
+          }}>
+          <Icon name={compact?'plus':'cart'} size={20}/>{!compact&&'Tambah ke keranjang'}
+        </button>}
+      </div>
+      {!detail&&qty>0&&<div className="cart-marker">
+        {compact&&<button className="subtract" disabled={!!attempt} aria-label={'Kurangi '+product.name} onClick={()=>{
+          adjust(product.sku,-1);setHint(product.name+' di keranjang, '+(qty-1));
+        }}><Icon name="minus" size={16}/></button>}
+        <button className="in-cart" aria-haspopup="dialog" onClick={()=>{gallery.current?.close();setDrawer(true);}}>
+        <Icon name={compact?'cart':'check'} size={16}/><span>{qty}<span className={compact?'sr-only':undefined}> di keranjang</span></span>
+      </button></div>}
+    </div>;
+  }
+  function card(product:Product,index:number){
+    return <article className="product" data-category={category(product)} data-studio={!originalPhotos.has(product.sku)||undefined} key={product.sku} data-sku={product.sku}>
+      <button className="photo" onPointerMove={e=>{
+        if(e.pointerType!=='mouse')return;
+        const frame=e.currentTarget.getBoundingClientRect();
+        e.currentTarget.style.setProperty('--pan-x',((.5-(e.clientX-frame.left)/frame.width)*7)+'%');
+        e.currentTarget.style.setProperty('--pan-y',((.5-(e.clientY-frame.top)/frame.height)*7)+'%');
+      }} aria-label={'Perbesar foto '+product.name} aria-haspopup="dialog" onClick={()=>setPreview(product)}>
+        <img loading={index<8?'eager':'lazy'} decoding="async" src={productImage(product.sku)} alt={product.name}/>
+        <span className="expand" aria-hidden="true"><Icon name="expand" size={16}/>Lihat cepat</span>
+      </button>
+      {favorite(product)}
+      {productInfo(product)}
     </article>;
   }
   function stepPhoto(direction:number){
@@ -231,8 +388,7 @@ function App(){
     <p>Tambahkan produk untuk melihat total belanja.</p>
     {shop?<button className="secondary" onClick={()=>{
       setDrawer(false);
-      setTerm('');
-      setActivity('Semua');
+      resetFilters();
       requestAnimationFrame(()=>document.querySelector<HTMLAnchorElement>('.product h2 a')?.focus());
     }}>Pilih produk</button>:<a href="/" className="secondary">Mulai belanja</a>}
   </div>;
@@ -255,7 +411,7 @@ function App(){
   })}</ul>;
   const summary=(confirm=false)=><>
     <div className="total" aria-live="polite"><span>Total ({count} barang)</span><strong>{rupiah.format(total)}</strong></div>
-    {confirm?<button className="primary checkout" disabled={busy||!count||load!=='ready'} onClick={()=>void checkout()}>
+    {tooMany&&!attempt?<p className="error" role="alert">Maksimal 20 jenis produk per pesanan. Kurangi {Object.keys(cart).length-20} jenis produk di keranjang.</p>:confirm?<button className="primary checkout" disabled={busy||!count||load!=='ready'} onClick={()=>void checkout()}>
       {busy?'Mengirim pesanan…':attempt?'Coba lagi':'Buat pesanan'}
     </button>:<a className="primary checkout" href="/checkout">{attempt?'Periksa pengiriman pesanan':'Lanjut ke checkout'}<Icon name="arrow" size={18}/></a>}
     {!confirm&&<p className="payment-note">Pembayaran disimulasikan. Tidak ada uang yang ditarik.</p>}
@@ -280,15 +436,12 @@ function App(){
   const related=catalog.filter(p=>!cart[p.sku]&&p!==current&&p.available!==0);
   const productDetail=fallback??(current?<div className="product-page">
     <div className="detail-heading page-title"><a href="/"><Icon name="back" size={17}/> Semua produk</a></div>
-    <p className="section-index specimen-line">Spesimen {specimenNo(current)} / {String(catalog.length).padStart(2,'0')} · {current.sku}</p>
-    <article className="product-detail">
+    <article className="product-detail" data-sku={current.sku}>
       <button className="photo" aria-label={'Perbesar foto '+current.name} onClick={()=>setPreview(current)}>
-        <span className="specimen-tag" aria-hidden="true">№ {specimenNo(current)}</span>
         <img src={productImage(current.sku)} alt={current.name}/><span className="expand"><Icon name="expand"/></span>
       </button>
       <div>{productInfo(current)}
         <div className="product-extras">
-          {cart[current.sku]>0&&<a className="primary checkout" href="/keranjang">Lihat keranjang</a>}
           <details><summary>Informasi produk</summary><p>{current.category} · SKU {current.sku}</p></details>
           <details><summary>Stok dan pembayaran</summary><p>Stok diperiksa saat pesanan dibuat. Pembayaran disimulasikan tanpa penagihan atau pengiriman barang.</p></details>
         </div>
@@ -317,81 +470,65 @@ function App(){
     </div>)}
     {!confirming&&suggestions(related.slice(0,3))}
   </>;
-  const heroNode=hero?<article ref={heroRef} className="product featured hero-specimen" key={hero.sku}>
-    <div className="hero-head">
-      <p className="hero-kicker"><span>Spesimen 01 / {String(catalog.length).padStart(2,'0')}</span><span>Katalog lapangan</span></p>
-      <SplitHeading as="h1" mode="load" text="Periferal meja kerja untuk operator yang teliti."/>
-    </div>
-    <div className="hero-visual">
-      <span className="hero-index" aria-hidden="true">01</span>
-      <button className="photo" aria-label={'Perbesar foto '+hero.name} aria-haspopup="dialog" onClick={()=>setPreview(hero)}>
-        <img src={productImage(hero.sku)} alt={hero.name} fetchPriority="high"/>
-        <span className="expand"><Icon name="expand"/></span>
-      </button>
-      <div className="hero-measure" aria-hidden="true"><span>{hero.sku}</span><span>RBL — FC / 01</span></div>
-    </div>
-    {productInfo(hero)}
-    <div className="hero-meta">
-      <span>{catalog.length} periferal · satu alur pesanan</span>
-      <a href="#katalog">Lihat indeks periferal <Icon name="arrow" size={16}/></a>
-    </div>
-  </article>:null;
+  const searchBox=<form className="search-field" action="/" role="search" onSubmit={e=>{
+    if(shop){e.preventDefault();document.querySelector('#katalog')?.scrollIntoView();}
+  }}>
+    <Icon name="search"/>
+    <input ref={search} name="q" aria-label="Cari produk" placeholder="Cari produk" value={term} onChange={e=>updateSearch(e.target.value)}/>
+    {term?<button type="button" aria-label="Hapus pencarian" onClick={()=>{updateSearch('');search.current?.focus();}}><Icon name="close" size={17}/></button>:<kbd aria-hidden="true">/</kbd>}
+  </form>;
   return <>
     <a className="skip" href="#main">Langsung ke konten</a>
-    <header><div className="header-inner"><Brand/><nav aria-label="Navigasi utama"><a href="/" aria-current={shop||productPage?'page':undefined}>Produk</a><a href="/pesanan" aria-current={path.startsWith('/pesanan')?'page':undefined}>Pesanan</a></nav>
-      <div className="actions"><button ref={headerCart} aria-label={`Keranjang (${count})`} className="cart-toggle secondary" onClick={()=>setDrawer(true)}><Icon name="cart" size={18}/><span>Keranjang</span> ({count})</button></div>
-    </div></header>
-    <main id="main" tabIndex={-1} ref={mainRef}>
+    <header>
+      <Brand/>
+      <nav aria-label="Navigasi utama">
+        <a href="/#katalog" aria-current={shop&&!savedOnly||productPage?'page':undefined} onClick={e=>{
+          if(!shop||e.ctrlKey||e.metaKey||e.shiftKey||e.altKey)return;
+          e.preventDefault();resetFilters();showCatalog();
+        }}>Produk</a>
+        <a href="/pesanan" aria-current={path.startsWith('/pesanan')?'page':undefined}>Pesanan</a>
+      </nav>
+      {searchBox}
+      <div className="actions">
+        <button aria-label="Favorit" aria-pressed={shop&&savedOnly} onClick={()=>shop?resetFilters(!savedOnly):location.assign('/#favorit')}>
+          <Icon name="heart" size={23}/>{saved.length>0&&<span>{saved.length}</span>}
+        </button>
+        <button ref={headerCart} aria-label={`Keranjang (${count})`} className="cart-toggle" onClick={()=>setDrawer(true)}>
+          <Icon name="cart" size={23}/><span>({count})</span>
+        </button>
+      </div>
+    </header>
+    <main id="main" tabIndex={-1} className={shop?'store':'inner'}>
       {productPage?productDetail:reviewing?review:shop?<>
-        {load==='loading'&&<div className="hero-placeholder" aria-hidden="true"><span>Memuat spesimen…</span></div>}
-        {heroNode}
-        <section className="catalog-section" id="katalog" aria-labelledby="katalog-title">
-          <div className="section-head">
-            <div>
-              <p className="section-index">02 / Indeks periferal</p>
-              <SplitHeading as="h2" id="katalog-title" text="Pilih berdasarkan aktivitas meja kerja."/>
+        {featured&&<Hero catalog={catalog} open={setPreview} explore={label=>{
+          if(label!=='Semua')setActivity(label);
+          showCatalog();
+        }}/>}
+        <section id="katalog" tabIndex={-1} aria-label="Katalog produk">
+          <div className="tools">
+            <Title>{catalogHeading}</Title>
+            <div role="group" aria-label="Kategori" className="categories">
+              {Object.entries(groups).map(([label,icon])=>
+                <button key={label} aria-pressed={activity===label} onClick={()=>{setActivity(label);showCatalog();}}><Icon name={icon} size={18}/>{label}</button>)}
             </div>
-            <p className="section-note" data-reveal>Tujuh periferal untuk mengetik, navigasi, dan audio. Harga dan stok mengikuti katalog lab.</p>
+            <Dropdown label="Urutkan" value={sort} options={{featured:'Rekomendasi',asc:'Harga terendah',desc:'Harga tertinggi'}} onChange={value=>{setSort(value);showCatalog();}}/>
           </div>
-          <div className="shop-heading">
-            <div className="product-search">
-              <label className="search-field">
-                <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" aria-hidden="true"><circle cx="10" cy="10" r="7"/><path d="m15 15 6 6"/></svg>
-                <input aria-label="Cari produk" placeholder="Cari produk atau merek" value={term} onChange={e=>setTerm(e.target.value)}/>
-              </label>
-              {term&&<button className="clear-search" aria-label="Hapus pencarian" onClick={e=>{
-                e.currentTarget.parentElement?.querySelector('input')?.focus();
-                setTerm('');
-              }}><Icon name="close"/></button>}
-            </div>
-          </div>
-          <div className="browse-tools">
-          <div role="group" aria-label="Pilih aktivitas" className="activities">
-            {Object.keys(activityIcons).map(label=>
-              <button key={label} aria-pressed={activity===label} onClick={()=>setActivity(label)}><Icon name={activityIcons[label]} size={18}/>{label}</button>)}
-          </div>
-            <span role="status">{load==='ready'&&visible.length+' produk'}</span>
-            <Dropdown label="Urutkan" value={sort} options={{featured:'Rekomendasi',asc:'Harga terendah',desc:'Harga tertinggi'}} onChange={setSort}/>
-          </div>
-          <section className="shop-grid" aria-label="Katalog produk">
-            <div className="product-grid">
-              {fallback}
-              {load==='ready'&&!visible.length&&<div className="empty-cart"><h2>Produk tidak ditemukan</h2>
-                <p>Coba kata lain atau tampilkan semua kategori.</p>
-                <button className="secondary" onClick={()=>{setTerm('');setActivity('Semua');}}>Lihat semua produk</button></div>}
-              {visible.filter(p=>p!==hero).map(p=>card(p,false))}
-            </div>
-            {load==='ready'&&<aside className="basket desktop-basket">{basket}</aside>}
-            {load==='ready'&&<p className="stock-note">Stok diperiksa kembali setelah pesanan dibuat.</p>}
-          </section>
+          {fallback}
+          {load==='ready'&&!visible.length&&<div className="empty-cart">
+            {savedOnly&&!saved.length?<><h2>Belum ada favorit</h2><p>Tekan ikon hati pada produk yang ingin disimpan.</p></>:<><h2>Produk tidak ditemukan</h2><p>Coba kata lain atau tampilkan semua kategori.</p></>}
+            <button className="secondary" onClick={()=>resetFilters()}>Lihat semua produk</button>
+          </div>}
+          <CatalogFeed key={JSON.stringify([activity,term,sort,savedOnly])} engine={engine}
+            repeat={!term&&!savedOnly&&visible.length>0}>{visible.map(card)}</CatalogFeed>
         </section>
-        <TrailSection/>
       </>:path==='/pesanan'?<OrderList/>:path.startsWith('/pesanan/')?<OrderDetail id={path.split('/')[2]} onBuyAgain={attempt?undefined:buyAgain}/>:<div className="empty-cart"><Icon name="box" size={36}/><h1>Halaman tidak ditemukan</h1><a className="primary" href="/">Kembali ke produk</a></div>}
       <span role="status" className="sr-only">{hint}</span>
     </main>
-    <footer><span>RabbitLab</span><a href="/">Produk</a><a href="/keranjang">Keranjang</a><a href="/pesanan">Pesanan</a><a href="/assets/README.txt">Kredit foto</a>
-      <p className="footer-note">Katalog lapangan periferal · foto produk berlisensi CC BY, lisensi lengkap di tautan kredit.</p>
-    </footer>
+    <TopButton onReturn={()=>{
+      glide(0);
+      document.querySelector<HTMLElement>('header .brand')?.focus({preventScroll:true});
+    }}/>
+    <footer><Brand/><a href="/">Produk</a><a href="/keranjang">Keranjang</a><a href="/pesanan">Pesanan</a></footer>
     <dialog className="gallery" ref={gallery} aria-label="Galeri produk"
       onClose={()=>setPreview(null)}
       onClick={e=>{if(e.target===e.currentTarget)gallery.current?.close();}}
@@ -440,7 +577,7 @@ function OrderList(){
     }).catch(()=>{if(active)setState('error');});
     return ()=>{active=false;};
   },[query,status,cursor,retry]);
-  return <><div className="page-title"><p className="section-index">Arsip sesi / Pesanan</p><h1>Pesanan saya</h1><p>Riwayat pembelian di sesi ini, dari yang terbaru.</p></div>
+  return <><div className="page-title"><h1>Pesanan saya</h1><p>Riwayat pembelian di sesi ini, dari yang terbaru.</p></div>
     <form className="filters" onSubmit={e=>{e.preventDefault();setCursor('');setQuery(search.trim().toLowerCase());}}>
       <label>Nomor pesanan<input value={search} onChange={e=>setSearch(e.target.value)} placeholder="Cari nomor pesanan" maxLength={36} pattern="[a-fA-F0-9\-]{0,36}"/></label>
       <Dropdown label="Status" value={status} options={{'':'Semua status',...statuses}} onChange={value=>{setCursor('');setStatus(value);}}/>
@@ -509,7 +646,7 @@ function OrderDetail({id,onBuyAgain}:{id:string;onBuyAgain?:(lines:Order['lines'
     try {await navigator.clipboard.writeText(id);setCopy('Nomor disalin.');}
     catch {setCopy('Penyalinan gagal. Nomor dapat dipilih dari struk.');}
   }
-  return <><div className="page-title detail-heading"><a href="/pesanan"><Icon name="back" size={17}/> Semua pesanan</a><p className="section-index">Struk / Jejak operasi</p><h1>Detail pesanan</h1>
+  return <><div className="page-title detail-heading"><a href="/pesanan"><Icon name="back" size={17}/> Semua pesanan</a><h1>Detail pesanan</h1>
     {accepted&&(!order||order.status==='RECEIVED')&&state!=='denied'&&<p>Pesanan diterima. Stok sedang diperiksa.</p>}
   </div>
     {state==='denied'&&<div className="feedback" role="status"><p>Pesanan tidak tersedia untuk sesi ini.</p><a href="/pesanan">Buka daftar pesanan</a></div>}
