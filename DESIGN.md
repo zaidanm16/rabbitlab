@@ -40,6 +40,8 @@ Acuan visual adalah [Apple DESIGN.md dari VoltAgent](https://github.com/VoltAgen
 ## Katalog dan checkout
 
 - Gunakan header tipis dengan identitas RabbitLab, Produk, Pesanan, status Mode simulasi, dan jumlah barang di keranjang.
+- Adaptasi referensi Awwwards menggunakan galeri sederhana dari Almada Label, fokus pada satu produk dan aksi langsung dari OKAPA, serta pengelompokan berdasarkan aktivitas dari Logitech G The 360° Racing Studio.
+- Filter Semua, Mengetik, Navigasi, dan Audio hanya mengubah produk yang ditampilkan. Pertahankan isi dan total keranjang saat beralih filter. Header tetap terlihat saat menggulir. Saat area konten mencapai 1052 px, tampilkan keranjang di kolom kanan di samping produk sekunder.
 - Tampilkan Apple Magic Keyboard pada panel arang. Tampilkan Logitech MX Master 3S dan Audio-Technica ATH-M50 pada kartu putih. Foto dipertahankan utuh di bidang gambar, dengan sumber dan lisensi di [kredit aset](apps/store/public/assets/README.txt).
 - Judul memakai font sistem atau Inter lokal. IBM Plex Mono lokal dipakai untuk ID dan waktu. Pertahankan bidang foto yang lapang. Gunakan biru untuk aksi, tautan, dan fokus. Hijau, amber dan merah memberi informasi status bersama teks dan ikon.
 - Harga dan jumlah tersedia berasal dari API lab. SKU internal, harga simulasi, dan stok awal tetap memakai identitas dataset yang sama. Keranjang menampilkan thumbnail, kuantitas, subtotal, dan total. Aksi checkout menampilkan bahwa pembayaran disimulasikan dan tidak ada uang yang ditarik.

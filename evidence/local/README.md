@@ -32,3 +32,9 @@ Simpan output dan screenshot privat melalui RABBITLAB_EVIDENCE dan RABBITLAB_BRO
 Versi [DESIGN.md terbaru](../../DESIGN.md) diterapkan pada katalog Apple Magic Keyboard, Logitech MX Master 3S, dan Audio-Technica ATH-M50. Build, tes integrasi lokal, serta Playwright pada empat viewport lulus.
 
 [Katalog desktop](apple-catalog/catalog-1440.png) · [Katalog tablet](apple-catalog/catalog-768.png) · [Katalog ponsel](apple-catalog/catalog-390.png) · [Katalog 320 px](apple-catalog/catalog-320.png) · [Detail desktop](apple-catalog/order-1440.png) · [Detail ponsel](apple-catalog/order-390.png).
+
+## Katalog dengan filter aktivitas
+
+Uji lokal menggunakan `python3 scripts/local.py test` untuk integrasi dan `python3 scripts/local.py serve` untuk pengujian browser terpisah. Jalankan `LAB_URL=http://127.0.0.1:54173 RABBITLAB_BROWSER_EVIDENCE=evidence/local/awwwards node tests/browser.mjs` dengan `OPERATOR_TOKEN` yang sama di kedua proses untuk menyertakan skenario operator. Gunakan `CHROMIUM_EXECUTABLE` jika lokasi Chromium berbeda dari bawaan Playwright.
+
+[Katalog desktop](awwwards/catalog-1440.png) · [Tablet](awwwards/catalog-768.png) · [Ponsel](awwwards/catalog-390.png) · [Layar 320 px](awwwards/catalog-320.png) · [Detail desktop](awwwards/order-1440.png) · [Detail ponsel](awwwards/order-390.png).

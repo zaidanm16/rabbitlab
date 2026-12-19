@@ -51,4 +51,4 @@ terraform -chdir=infra/terraform/lke apply "$LAB_HOME/terraform/destroy.tfplan"
 unset LINODE_TOKEN
 ~~~
 
-Setelah destroy, hapus volume Retain `backup-data` di Cloud Manager → Volumes, verifikasi Linodes/Volumes/NodeBalancers kosong, dan hentikan billing. Jika nanti membuat cluster baru lewat Terraform, state sudah bersih; siapkan `lke.tfvars` baru (opsional aktifkan ACL dengan IP saat itu), lalu `plan`/`apply`.
+Setelah destroy, hapus volume Retain `backup-data` di Cloud Manager → Volumes, verifikasi Linodes/Volumes/NodeBalancers kosong, dan hentikan billing. Jika nanti membuat cluster baru lewat Terraform, state sudah bersih; siapkan `lke.tfvars` baru (opsional aktifkan ACL dengan IP saat itu), lalu `plan`/`apply`. Urutan lengkap destroy lalu rebuild ada di [bab 12](12-destroy-rebuild.md).

@@ -11,6 +11,7 @@ const browser=await chromium.launch({headless:true,executablePath});
 const operator=process.env.OPERATOR_TOKEN;
 async function bounded(page){
   assert.equal(await page.evaluate(()=>document.documentElement.scrollWidth>innerWidth),false,'horizontal overflow');
+  assert.ok(await page.locator('.product h2').evaluateAll(titles=>titles.every(title=>title.scrollWidth<=title.clientWidth+1)), 'product title overflow');
   await page.locator('.product .photo img').evaluateAll(images=>Promise.all(images.map(image=>image.decode())));
   assert.equal(await page.locator('img').evaluateAll(images=>images.every(image=>image.complete&&image.naturalWidth>0)),true,'asset missing');
 }
@@ -31,6 +32,14 @@ try {
     await page.keyboard.press('Escape');
     await page.getByRole('dialog').waitFor({state:'hidden'});
     assert.match(await page.evaluate(()=>document.activeElement?.textContent??''),/Keranjang|\(0\)/);
+    const filters=page.getByRole('group',{name:'Pilih aktivitas'});
+    for(const [label,name] of [['Mengetik','Apple Magic Keyboard'],['Navigasi','Logitech MX Master 3S'],['Audio','Audio-Technica ATH-M50']]){
+      await filters.getByRole('button',{name:label}).click();
+      assert.equal(await page.locator('article h2').textContent(),name);
+      await bounded(page);
+    }
+    await filters.getByRole('button',{name:'Semua'}).click();
+    assert.equal(await page.getByRole('article').count(),3);
     if(width===1440){
       const zoom=await page.addStyleTag({content:'html { zoom: 2; }'});
       await bounded(page);
@@ -42,6 +51,7 @@ try {
   const page=await context.newPage();
   await page.goto(url);
   await page.getByRole('article').filter({has:page.getByRole('heading',{name:'Apple Magic Keyboard'})}).getByRole('button',{name:'Tambah',exact:true}).click();
+  await page.getByRole('button',{name:'Audio',exact:true}).click();
   const desktop=page.locator('.desktop-basket');
   await desktop.getByRole('button',{name:'Tambah Apple Magic Keyboard'}).click();
   assert.match(await desktop.locator('.total').textContent(),/1\.598\.000/);
@@ -104,5 +114,5 @@ try {
     await page.getByRole('button',{name:'Coba lagi'}).click();
     await page.getByText('Koneksi terputus.',{exact:false}).waitFor({state:'hidden'});
   }
-  console.log('LULUS Playwright: empat viewport, fokus drawer, respons 202 putus, key tetap, reload, isolasi, decline, notifikasi tertunda, offline, salin nomor');
+  console.log('LULUS Playwright: empat viewport, filter aktivitas, fokus drawer, respons 202 putus, key tetap, reload, isolasi, decline, notifikasi tertunda, offline, salin nomor');
 } finally { await browser.close(); }

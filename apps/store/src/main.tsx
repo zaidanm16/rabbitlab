@@ -30,7 +30,9 @@ function Failure({retry,text='Data belum bisa dimuat.'}:{retry:()=>void;text?:st
   return <div className="feedback"><p>{text}</p><button className="secondary" onClick={retry}>Coba lagi</button></div>;
 }
 function Skeleton(){return <div role="status" className="skeleton" aria-label="Memuat data"><span/></div>;}
+const activities:Record<string,string>={'KEI-75':'Mengetik','ORBIT-MINI':'Navigasi','LOOP-STUDIO':'Audio'};
 function App(){
+  const [activity,setActivity]=useState('Semua');
   const path=location.pathname.replace(/\/$/,'')||'/';
   const shop=path==='/';
   const [cart,setCart]=useState<Cart>(()=>stored('rabbitlab.cart',{}));
@@ -102,8 +104,9 @@ function App(){
     } finally {setBusy(false);busyRef.current=false;}
   }
   const total=catalog.reduce((sum,p)=>sum+p.price*(cart[p.sku]??0),0);
+  const visible=activity==='Semua'?catalog:catalog.filter(p=>activities[p.sku]===activity);
   const basket=<>
-    <div className="basket-title"><div><p className="overline">Ringkasan belanja</p><h2>Keranjang</h2></div><Icon name="cart" size={22}/></div>
+    <div className="basket-title"><h2>Keranjang</h2><span>{count} barang</span></div>
     {count===0?<div className="empty-cart"><Icon name="box" size={27}/><p>Keranjang masih kosong.</p><small>Pilih produk untuk mulai belanja.</small></div>:
       <ul className="cart-lines">{catalog.filter(p=>cart[p.sku]).map(p=><li key={p.sku}>
         <img src={productImage(p.sku)} alt="" width="58" height="52"/>
@@ -123,20 +126,26 @@ function App(){
       <div className="actions"><span className="simulation"><i/>Mode simulasi</span><button ref={headerCart} aria-label={`Keranjang (${count})`} className="cart-toggle secondary" onClick={()=>setDrawer(true)}><Icon name="cart" size={18}/><span>Keranjang</span> ({count})</button></div>
     </div></header>
     <main id="main" tabIndex={-1}>
-      {shop?<><div className="page-title shop-heading"><h1>Periferal meja kerja.</h1><p>Keyboard, mouse, dan headphone pilihan.</p></div>
-        <div className="shop-grid"><section aria-label="Katalog produk">
+      {shop?<><div className="page-title shop-heading"><h1>Periferal meja kerja.</h1>
+        <div role="group" aria-label="Pilih aktivitas" className="activities">
+          {['Semua',...Object.values(activities)].map(label=>
+            <button key={label} aria-pressed={activity===label} onClick={()=>setActivity(label)}>{label}</button>)}
+        </div></div>
+        <section className="shop-grid" aria-label="Katalog produk">
           {load==='loading'&&<Skeleton/>}
           {load==='error'&&<Failure retry={()=>setRefresh(refresh+1)} text="Katalog belum bisa dimuat."/>}
-          <div className="products">{catalog.map((product,index)=><article className={'product '+(index===0?'featured':'')} key={product.sku}>
+          {visible.map((product,index)=><article className={'product '+(product.sku==='KEI-75'?'featured':visible.length===1?'single':'')} key={product.sku}>
             <div className="photo"><img src={productImage(product.sku)} alt={product.name} fetchPriority={index===0?'high':'auto'}/></div>
             <div className="product-info"><p className="overline">{product.category}</p><h2>{product.name}</h2><p className="description">{product.description}</p>
               <div className="product-bottom"><div><div className="price">{rupiah.format(product.price)}</div><small className={product.available===0?'error':'availability'}>{product.available===null?'Stok belum diketahui':product.available===0?'Stok habis':product.available+' tersedia'}</small></div>
-              <button className="secondary" disabled={!!attempt||product.available===0||(cart[product.sku]??0)>=20} onClick={()=>{adjust(product.sku,1);setHint(product.name+' ditambah ke keranjang.');}}><Icon name="plus" size={17}/> Tambah</button></div>
+              <button className="secondary" disabled={!!attempt||product.available===0||(cart[product.sku]??0)>=20} onClick={()=>{adjust(product.sku,1);setHint(product.name+' ditambah ke keranjang. Jumlah '+((cart[product.sku]??0)+1));}}><Icon name="plus" size={17}/> Tambah</button></div>
             </div>
-          </article>)}</div>
+          </article>)}
+          <aside className="basket desktop-basket">{basket}</aside>
+          <span className="sr-only" role="status">{activity}, {visible.length} produk</span>
           {load==='ready'&&<p className="stock-note">Jumlah stok bersifat indikatif. Stok diamankan setelah pesanan diterima.</p>}
           <span role="status" className="sr-only">{hint}</span>
-        </section><aside className="basket desktop-basket">{basket}</aside></div>
+        </section>
       </>:path==='/pesanan'?<OrderList/>:path.startsWith('/pesanan/')?<OrderDetail id={path.split('/')[2]}/>:<div className="page-title"><h1>Halaman tidak ditemukan</h1><a href="/">Kembali ke produk</a></div>}
     </main>
     <footer><span>RabbitLab</span><a href="/assets/README.txt">Kredit foto</a></footer>
