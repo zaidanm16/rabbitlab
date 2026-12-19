@@ -8,6 +8,7 @@ else
   _lab_env_dir="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
 fi
 export LAB_HOME="${LAB_HOME:-$HOME/.local/share/rabbitlab}"
+export PATH="$LAB_HOME/bin:$PATH"
 if [[ ! -f "$LAB_HOME/cluster.env" ]]; then
   printf '%s\n' "File $LAB_HOME/cluster.env belum ada. Isi export LAB_ENDPOINT, LAB_CLUSTER_ID, LAB_SYSTEM_UID." >&2
   unset _lab_env_dir
