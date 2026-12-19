@@ -28,6 +28,7 @@ PUBLISHERS={"order-relay","inventory","payment","audit","notification-worker"}
 HTTP={"order-api","inventory","payment","provider","audit","notification-api","store","kong"}
 APP_PORT=8080
 SEC={"allowPrivilegeEscalation":False,"readOnlyRootFilesystem":True,"capabilities":{"drop":["ALL"]}}
+IMAGES=json.loads((ROOT/"gitops/images.json").read_text())
 
 def obj(kind,name,spec=None,api="v1",namespace=NS,**other):
     metadata={"name":name}
@@ -151,7 +152,7 @@ def migrations():
     for svc in SERVICES:
         variables=[env("PGHOST","postgres-rw.rabbitlab.svc"),env("PGUSER",svc+"_migration"),env("PGDATABASE",svc),env("PGSSLMODE","verify-full"),env("PGSSLROOTCERT","/db-ca/ca.crt"),
                    env("RUNTIME_ROLE",svc+"_runtime"),secret("PGPASSWORD",f"db-{svc}-migration","password")]
-        yield obj("Job",f"migrate-{svc}",{
+        job=obj("Job",f"migrate-{svc}",{
           "backoffLimit":4,"activeDeadlineSeconds":400,
           "template":{"metadata":{"labels":selector("migration")},"spec":{
             "automountServiceAccountToken":False,"serviceAccountName":"migration","restartPolicy":"Never",
@@ -162,6 +163,8 @@ def migrations():
               "args":[svc],"env":variables,"securityContext":SEC,"resources":{"requests":{"cpu":"50m","memory":"48Mi"},"limits":{"cpu":"300m","memory":"128Mi"}}}]
           }}
         },"batch/v1")
+        job["metadata"]["annotations"]={"argocd.argoproj.io/hook":"Sync","argocd.argoproj.io/hook-delete-policy":"BeforeHookCreation"}
+        yield job
 
 def policy(name,pods,ingress=None,egress=None):
     spec={"podSelector":{"matchLabels":pods},"policyTypes":[]}
@@ -220,6 +223,18 @@ def write(folder,name,content,check):
     else: path.write_text(content)
 def serial(documents):
     return "".join("---\n"+json.dumps(doc,sort_keys=True,indent=2)+"\n" for doc in documents)
+def kustomization(files,folder):
+    text="apiVersion: kustomize.config.k8s.io/v1beta1\nkind: Kustomization\nresources:\n"+"".join("  - "+file+"\n" for file in files)
+    targets={"apps":("node","go","payment","store"),"migrations":("migrations",)}.get(folder,())
+    if targets:
+        text+="images:\n"
+        for key in targets:
+            ref=IMAGES[key]
+            repo,digest=ref.split("@sha256:",1)
+            if not repo.startswith("ghcr.io/") or len(digest)!=64:
+                raise SystemExit(f"Image pin invalid: {key}")
+            text+=f"  - name: rabbitlab.local/{key}\n    newName: {repo}\n    digest: sha256:{digest}\n"
+    return text
 def main():
     parser=argparse.ArgumentParser()
     parser.add_argument("--check",action="store_true")
@@ -237,5 +252,5 @@ def main():
     for folder,files in resources.items():
         for file,content in files.items():
             if content is not None:write(folder,file,content,check)
-        write(folder,"kustomization.yaml","apiVersion: kustomize.config.k8s.io/v1beta1\nkind: Kustomization\nresources:\n"+"".join("  - "+file+"\n" for file in files),check)
+        write(folder,"kustomization.yaml",kustomization(list(files),folder),check)
 if __name__=="__main__":main()

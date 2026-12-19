@@ -1,0 +1,142 @@
+apiVersion: argoproj.io/v1alpha1
+kind: Application
+metadata:
+  name: rabbitlab-access
+  namespace: argocd
+  labels:
+    app.kubernetes.io/part-of: rabbitlab
+spec:
+  project: rabbitlab
+  source:
+    repoURL: https://github.com/zaidanm16/rabbitlab.git
+    targetRevision: main
+    path: platform/lke/access
+  destination:
+    server: https://kubernetes.default.svc
+    namespace: rabbitlab
+  syncPolicy:
+    retry:
+      limit: 4
+      backoff: {duration: 5s, factor: 2, maxDuration: 60s}
+    syncOptions: [ServerSideApply=true, RespectIgnoreDifferences=true, PruneLast=true]
+---
+apiVersion: argoproj.io/v1alpha1
+kind: Application
+metadata:
+  name: rabbitlab-state
+  namespace: argocd
+  labels:
+    app.kubernetes.io/part-of: rabbitlab
+spec:
+  project: rabbitlab
+  source:
+    repoURL: https://github.com/zaidanm16/rabbitlab.git
+    targetRevision: main
+    path: platform/lke/state
+  destination:
+    server: https://kubernetes.default.svc
+    namespace: rabbitlab
+  syncPolicy:
+    retry:
+      limit: 4
+      backoff: {duration: 5s, factor: 2, maxDuration: 60s}
+    syncOptions: [ServerSideApply=true, RespectIgnoreDifferences=true, PruneLast=true]
+---
+apiVersion: argoproj.io/v1alpha1
+kind: Application
+metadata:
+  name: rabbitlab-topology
+  namespace: argocd
+  labels:
+    app.kubernetes.io/part-of: rabbitlab
+spec:
+  project: rabbitlab
+  source:
+    repoURL: https://github.com/zaidanm16/rabbitlab.git
+    targetRevision: main
+    path: platform/lke/topology
+  destination:
+    server: https://kubernetes.default.svc
+    namespace: rabbitlab
+  syncPolicy:
+    retry:
+      limit: 4
+      backoff: {duration: 5s, factor: 2, maxDuration: 60s}
+    syncOptions: [ServerSideApply=true, RespectIgnoreDifferences=true, PruneLast=true]
+---
+apiVersion: argoproj.io/v1alpha1
+kind: Application
+metadata:
+  name: rabbitlab-migrations
+  namespace: argocd
+  labels:
+    app.kubernetes.io/part-of: rabbitlab
+spec:
+  project: rabbitlab
+  source:
+    repoURL: https://github.com/zaidanm16/rabbitlab.git
+    targetRevision: main
+    path: platform/lke/migrations
+  destination:
+    server: https://kubernetes.default.svc
+    namespace: rabbitlab
+  syncPolicy:
+    retry:
+      limit: 4
+      backoff: {duration: 5s, factor: 2, maxDuration: 60s}
+    syncOptions: [ServerSideApply=true, RespectIgnoreDifferences=true, PruneLast=true]
+---
+apiVersion: argoproj.io/v1alpha1
+kind: Application
+metadata:
+  name: rabbitlab-apps
+  namespace: argocd
+  labels:
+    app.kubernetes.io/part-of: rabbitlab
+spec:
+  project: rabbitlab
+  source:
+    repoURL: https://github.com/zaidanm16/rabbitlab.git
+    targetRevision: main
+    path: platform/lke/apps
+  destination:
+    server: https://kubernetes.default.svc
+    namespace: rabbitlab
+  ignoreDifferences:
+    - group: apps
+      kind: Deployment
+      name: inventory
+      jsonPointers: [/spec/replicas]
+  syncPolicy:
+    automated:
+      selfHeal: true
+      prune: false
+    retry:
+      limit: 4
+      backoff: {duration: 5s, factor: 2, maxDuration: 60s}
+    syncOptions: [ServerSideApply=true, RespectIgnoreDifferences=true, PruneLast=true]
+---
+apiVersion: argoproj.io/v1alpha1
+kind: Application
+metadata:
+  name: rabbitlab-edge
+  namespace: argocd
+  labels:
+    app.kubernetes.io/part-of: rabbitlab
+spec:
+  project: rabbitlab
+  source:
+    repoURL: https://github.com/zaidanm16/rabbitlab.git
+    targetRevision: main
+    path: platform/lke/edge
+  destination:
+    server: https://kubernetes.default.svc
+    namespace: rabbitlab
+  syncPolicy:
+    automated:
+      selfHeal: true
+      prune: false
+    retry:
+      limit: 4
+      backoff: {duration: 5s, factor: 2, maxDuration: 60s}
+    syncOptions: [ServerSideApply=true, RespectIgnoreDifferences=true, PruneLast=true]

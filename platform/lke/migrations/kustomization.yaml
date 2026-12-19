@@ -2,3 +2,7 @@ apiVersion: kustomize.config.k8s.io/v1beta1
 kind: Kustomization
 resources:
   - jobs.yaml
+images:
+  - name: rabbitlab.local/migrations
+    newName: ghcr.io/zaidanm16/rabbitlab-migrations
+    digest: sha256:4c254e18b68c9b04e41a865a8867b89de4d76e0c88c0a19f45fddbe0dd0e8a97

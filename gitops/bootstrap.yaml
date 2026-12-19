@@ -1,0 +1,38 @@
+apiVersion: argoproj.io/v1alpha1
+kind: AppProject
+metadata:
+  name: rabbitlab-gitops
+  namespace: argocd
+spec:
+  sourceRepos:
+    - https://github.com/zaidanm16/rabbitlab.git
+  destinations:
+    - server: https://kubernetes.default.svc
+      namespace: argocd
+  clusterResourceWhitelist: []
+  namespaceResourceWhitelist:
+    - {group: argoproj.io, kind: Application}
+    - {group: argoproj.io, kind: AppProject}
+---
+apiVersion: argoproj.io/v1alpha1
+kind: Application
+metadata:
+  name: rabbitlab-root
+  namespace: argocd
+spec:
+  project: rabbitlab-gitops
+  source:
+    repoURL: https://github.com/zaidanm16/rabbitlab.git
+    targetRevision: main
+    path: gitops/argocd
+  destination:
+    server: https://kubernetes.default.svc
+    namespace: argocd
+  syncPolicy:
+    automated:
+      selfHeal: true
+      prune: false
+    retry:
+      limit: 4
+      backoff: {duration: 5s, factor: 2, maxDuration: 60s}
+    syncOptions: [ServerSideApply=true, RespectIgnoreDifferences=true, PruneLast=true]

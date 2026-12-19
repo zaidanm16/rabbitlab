@@ -5,3 +5,16 @@ resources:
   - network.yaml
   - kong-config.yaml
   - keda.yaml
+images:
+  - name: rabbitlab.local/node
+    newName: ghcr.io/zaidanm16/rabbitlab-node
+    digest: sha256:f50e8da542351d8d54f63676155efe8cf08ad6f76cd9823ad00762d13607ea42
+  - name: rabbitlab.local/go
+    newName: ghcr.io/zaidanm16/rabbitlab-go
+    digest: sha256:5615e085b6a973cf0c1ea687cf32b2acacf3fe184737eb6bc7f9938b1991f39e
+  - name: rabbitlab.local/payment
+    newName: ghcr.io/zaidanm16/rabbitlab-payment
+    digest: sha256:d8c5f898d7bd2a72f6c49ba94bb83130cba7262e1a396e6916f6cb53a643b60b
+  - name: rabbitlab.local/store
+    newName: ghcr.io/zaidanm16/rabbitlab-store
+    digest: sha256:6e575ae93e7d366203d3b13bddf88101ad4a1beab4fb2f6b339a68d8e031cc48

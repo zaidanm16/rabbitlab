@@ -13,6 +13,10 @@
   "apiVersion": "batch/v1",
   "kind": "Job",
   "metadata": {
+    "annotations": {
+      "argocd.argoproj.io/hook": "Sync",
+      "argocd.argoproj.io/hook-delete-policy": "BeforeHookCreation"
+    },
     "name": "migrate-order",
     "namespace": "rabbitlab"
   },
@@ -129,6 +133,10 @@
   "apiVersion": "batch/v1",
   "kind": "Job",
   "metadata": {
+    "annotations": {
+      "argocd.argoproj.io/hook": "Sync",
+      "argocd.argoproj.io/hook-delete-policy": "BeforeHookCreation"
+    },
     "name": "migrate-inventory",
     "namespace": "rabbitlab"
   },
@@ -245,6 +253,10 @@
   "apiVersion": "batch/v1",
   "kind": "Job",
   "metadata": {
+    "annotations": {
+      "argocd.argoproj.io/hook": "Sync",
+      "argocd.argoproj.io/hook-delete-policy": "BeforeHookCreation"
+    },
     "name": "migrate-payment",
     "namespace": "rabbitlab"
   },
@@ -361,6 +373,10 @@
   "apiVersion": "batch/v1",
   "kind": "Job",
   "metadata": {
+    "annotations": {
+      "argocd.argoproj.io/hook": "Sync",
+      "argocd.argoproj.io/hook-delete-policy": "BeforeHookCreation"
+    },
     "name": "migrate-provider",
     "namespace": "rabbitlab"
   },
@@ -477,6 +493,10 @@
   "apiVersion": "batch/v1",
   "kind": "Job",
   "metadata": {
+    "annotations": {
+      "argocd.argoproj.io/hook": "Sync",
+      "argocd.argoproj.io/hook-delete-policy": "BeforeHookCreation"
+    },
     "name": "migrate-notification",
     "namespace": "rabbitlab"
   },
@@ -593,6 +613,10 @@
   "apiVersion": "batch/v1",
   "kind": "Job",
   "metadata": {
+    "annotations": {
+      "argocd.argoproj.io/hook": "Sync",
+      "argocd.argoproj.io/hook-delete-policy": "BeforeHookCreation"
+    },
     "name": "migrate-audit",
     "namespace": "rabbitlab"
   },

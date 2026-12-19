@@ -1,0 +1,39 @@
+apiVersion: argoproj.io/v1alpha1
+kind: AppProject
+metadata:
+  name: rabbitlab
+  namespace: argocd
+spec:
+  sourceRepos:
+    - https://github.com/zaidanm16/rabbitlab.git
+  destinations:
+    - server: https://kubernetes.default.svc
+      namespace: rabbitlab
+  clusterResourceWhitelist: []
+  namespaceResourceWhitelist:
+    - {group: "", kind: ConfigMap}
+    - {group: "", kind: ServiceAccount}
+    - {group: "", kind: Service}
+    - {group: apps, kind: Deployment}
+    - {group: batch, kind: Job}
+    - {group: policy, kind: PodDisruptionBudget}
+    - {group: networking.k8s.io, kind: NetworkPolicy}
+    - {group: rabbitmq.com, kind: RabbitmqCluster}
+    - {group: rabbitmq.com, kind: Vhost}
+    - {group: rabbitmq.com, kind: User}
+    - {group: rabbitmq.com, kind: Permission}
+    - {group: rabbitmq.com, kind: TopicPermission}
+    - {group: rabbitmq.com, kind: Exchange}
+    - {group: rabbitmq.com, kind: Queue}
+    - {group: rabbitmq.com, kind: Binding}
+    - {group: rabbitmq.com, kind: Policy}
+    - {group: postgresql.cnpg.io, kind: Cluster}
+    - {group: postgresql.cnpg.io, kind: Database}
+    - {group: secrets.hashicorp.com, kind: VaultConnection}
+    - {group: secrets.hashicorp.com, kind: VaultAuth}
+    - {group: secrets.hashicorp.com, kind: VaultStaticSecret}
+    - {group: keda.sh, kind: ScaledObject}
+    - {group: keda.sh, kind: TriggerAuthentication}
+    - {group: gateway.nginx.org, kind: NginxProxy}
+    - {group: gateway.networking.k8s.io, kind: Gateway}
+    - {group: gateway.networking.k8s.io, kind: HTTPRoute}
