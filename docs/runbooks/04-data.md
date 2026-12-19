@@ -7,6 +7,7 @@ read -r 'LAB_REPO?URL repo Git berakhiran .git: '
 read -r 'LAB_REVISION?Commit SHA review: '
 read -r 'LAB_IMAGES?Path JSON digest GHCR review: '
 export LAB_REPO LAB_REVISION LAB_IMAGES
+task deploy -- project --dry-run
 task deploy -- project
 task deploy -- access
 task deploy -- state
@@ -15,6 +16,8 @@ lab_kubectl -n rabbitlab get cluster postgres -o jsonpath='{.status.readyInstanc
 lab_kubectl -n rabbitlab get database
 lab_kubectl -n rabbitlab exec broker-server-0 -- rabbitmqctl cluster_status
 ~~~
+
+Setiap fase `task deploy -- <fase> --dry-run` mencetak Application/AppProject yang akan di-apply beserta langkah sync dan gerbang readiness tanpa mengubah cluster.
 
 **Output ilustrasi** tiga instance PostgreSQL, tiga broker aktif di tiga hostname dan sertifikat broker Ready. Tunggu sebelum deklarasi queue. Cocokkan PodDisruptionBudget buatan operator. Periksa PVC RWO dan volume attach.
 

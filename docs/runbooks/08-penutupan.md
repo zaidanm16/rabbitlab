@@ -9,7 +9,9 @@ Gunakan zsh di root repo, kubeconfig eksplisit, UID lab dan [langkah teardown le
    umask 077
    export LAB_HOME="$HOME/.local/share/rabbitlab"
    export RABBITLAB_BACKUP="$LAB_HOME/backup-$(date -u +%Y%m%dT%H%M%SZ)"
+   task backup -- "$RABBITLAB_BACKUP" --dry-run
    task backup -- "$RABBITLAB_BACKUP"
+   task cost -- "$LAB_HOME/inventory-$(date -u +%Y%m%dT%H%M%SZ)" --dry-run
    task cost -- "$LAB_HOME/inventory-$(date -u +%Y%m%dT%H%M%SZ)"
    ~~~
 

@@ -23,9 +23,12 @@ flowchart LR
    source scripts/lab-env.sh
    lab_identify
    export RABBITLAB_APPLY="$LAB_CLUSTER_ID:$LAB_SYSTEM_UID"
+   task bootstrap -- base --dry-run
    task bootstrap -- base
    export LAB_NAMESPACE_UID=$(lab_kubectl get namespace rabbitlab -o jsonpath='{.metadata.uid}')
    ~~~
+
+   Semua fase `task bootstrap -- <fase> --dry-run` menampilkan namespace dan objek yang akan di-apply tanpa mengubah cluster dan tanpa syarat `RABBITLAB_APPLY`.
 
 2. Siapkan CA sekali. Pada resume gunakan file yang sama dan bandingkan fingerprint. Kunci di luar checkout.
 

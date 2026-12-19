@@ -2,15 +2,65 @@
 set -euo pipefail
 cd "$(dirname "${BASH_SOURCE[0]}")/.."
 source scripts/lab-context.sh
-lab_mutation
+dry=0
+args=()
+for arg in "$@"; do
+  case "$arg" in
+    --dry-run) dry=1 ;;
+    -*) printf 'Opsi tidak dikenal: %s\n' "$arg" >&2; exit 2 ;;
+    *) args+=("$arg") ;;
+  esac
+done
+set -- "${args[@]}"
+if ((dry)); then lab_identify; else lab_mutation; fi
 render=.versions/rendered
 phase=${1:?Pilih base, vault, controllers atau telemetry}
-apply() { test -s "$render/$1.yaml"; lab_kubectl apply --server-side --field-manager=rabbitlab-platform -f "$render/$1.yaml"; }
-wait_crd() { lab_kubectl wait --timeout=180s --for=condition=Established "crd/$1"; }
-deploy() { lab_kubectl -n "$1" rollout status "deployment/$2" --timeout=300s; }
+if ((dry)); then printf 'DRY-RUN bootstrap fase %s (tidak mengubah cluster)\n' "$phase"; fi
+
+preview() {
+  printf '  apply %s\n' "$1"
+  if out=$(lab_kubectl apply --dry-run=client --output=name -f "$1" 2>/dev/null); then
+    printf '%s\n' "$out" | sed 's/^/    /'
+  else
+    printf '    (rincian objek butuh CRD terkait; file akan di-apply)\n'
+  fi
+}
+apply_file() {
+  if ((dry)); then preview "$1"; else lab_kubectl apply --server-side --field-manager=rabbitlab-platform -f "$1"; fi
+}
+apply() {
+  test -s "$render/$1.yaml"
+  apply_file "$render/$1.yaml"
+}
+apply_k() {
+  if ((dry)); then
+    printf '  apply -k %s\n' "$1"
+    if out=$(lab_kubectl apply --dry-run=client --output=name -k "$1" 2>/dev/null); then
+      printf '%s\n' "$out" | sed 's/^/    /'
+    else
+      printf '    (rincian objek butuh CRD terkait; file akan di-apply)\n'
+    fi
+  else
+    lab_kubectl apply --server-side --field-manager=rabbitlab-platform -k "$1"
+  fi
+}
+wait_crd() {
+  if ((dry)); then printf '  wait crd/%s Established\n' "$1"; else lab_kubectl wait --timeout=180s --for=condition=Established "crd/$1"; fi
+}
+deploy() {
+  if ((dry)); then printf '  wait deployment/%s di %s Available\n' "$2" "$1"; else lab_kubectl -n "$1" rollout status "deployment/$2" --timeout=300s; fi
+}
+wait_all() {
+  if ((dry)); then printf '  wait deployment --all di %s Available\n' "$1"; else lab_kubectl -n "$1" wait --for=condition=Available deployment --all --timeout=300s; fi
+}
 namespaces() {
+  local name
   for name in argocd cert-manager rabbitlab rabbitlab-vault cnpg-system rabbitmq-system vault-secrets-operator-system nginx-gateway keda observability; do
-    lab_kubectl create namespace "$name" --dry-run=client -o yaml | lab_kubectl apply --server-side --field-manager=rabbitlab-platform -f -
+    if ((dry)); then
+      printf '  namespace/%s\n' "$name"
+    else
+      lab_kubectl create namespace "$name" --dry-run=client -o yaml | lab_kubectl apply --server-side --field-manager=rabbitlab-platform -f -
+    fi
   done
 }
 case "$phase" in
@@ -21,23 +71,36 @@ case "$phase" in
     apply cert-manager
     wait_crd certificates.cert-manager.io
     deploy cert-manager cert-manager-webhook
-    lab_kubectl -n cert-manager get endpointslice -l kubernetes.io/service-name=cert-manager-webhook -o json |
-      jq -e 'any(.items[].endpoints[]?; .conditions.ready == true)' >/dev/null
+    if ((dry)); then
+      printf '  cek EndpointSlice cert-manager-webhook ready\n'
+    else
+      lab_kubectl -n cert-manager get endpointslice -l kubernetes.io/service-name=cert-manager-webhook -o json |
+        jq -e 'any(.items[].endpoints[]?; .conditions.ready == true)' >/dev/null
+    fi
     ;;
   vault)
-    lab_kubectl apply --dry-run=server -k platform/lke/certificates
-    lab_kubectl apply --server-side --field-manager=rabbitlab-platform -k platform/lke/certificates
-    lab_kubectl -n rabbitlab-vault wait certificate/vault --for=condition=Ready --timeout=180s
+    if ((dry)); then
+      apply_k platform/lke/certificates
+      printf '  wait certificate/vault Ready\n'
+    else
+      lab_kubectl apply --dry-run=server -k platform/lke/certificates
+      lab_kubectl apply --server-side --field-manager=rabbitlab-platform -k platform/lke/certificates
+      lab_kubectl -n rabbitlab-vault wait certificate/vault --for=condition=Ready --timeout=180s
+    fi
     apply vault
-    lab_kubectl apply --server-side --field-manager=rabbitlab-platform -f platform/policies/runtime.yaml
-    lab_kubectl -n rabbitlab-vault wait --for=condition=PodScheduled pod/vault-0 pod/vault-1 pod/vault-2 --timeout=300s
+    apply_file platform/policies/runtime.yaml
+    if ((dry)); then
+      printf '  wait pod/vault-0 vault-1 vault-2 PodScheduled\n'
+    else
+      lab_kubectl -n rabbitlab-vault wait --for=condition=PodScheduled pod/vault-0 pod/vault-1 pod/vault-2 --timeout=300s
+    fi
     ;;
   controllers)
     apply gateway-api
     wait_crd gateways.gateway.networking.k8s.io
     apply ngf
     wait_crd nginxproxies.gateway.nginx.org
-    lab_kubectl -n nginx-gateway wait --for=condition=Available deployment --all --timeout=300s
+    wait_all nginx-gateway
     apply rabbitmq-cluster
     wait_crd rabbitmqclusters.rabbitmq.com
     deploy rabbitmq-system rabbitmq-cluster-operator
@@ -47,21 +110,26 @@ case "$phase" in
     apply cnpg
     wait_crd clusters.postgresql.cnpg.io
     wait_crd databases.postgresql.cnpg.io
-    lab_kubectl -n cnpg-system wait --for=condition=Available deployment --all --timeout=300s
+    wait_all cnpg-system
     apply keda
     wait_crd scaledobjects.keda.sh
-    lab_kubectl -n keda wait --for=condition=Available deployment --all --timeout=300s
+    wait_all keda
     apply vso
     wait_crd vaultstaticsecrets.secrets.hashicorp.com
-    lab_kubectl -n vault-secrets-operator-system wait --for=condition=Available deployment --all --timeout=300s
+    wait_all vault-secrets-operator-system
     ;;
   telemetry)
-    lab_kubectl -n observability create configmap rabbitlab-alloy --from-file=config.alloy=observability/alloy.alloy --dry-run=client -o yaml |
-      lab_kubectl apply --server-side --field-manager=rabbitlab-platform -f -
-    lab_kubectl -n observability create configmap rabbitlab-dashboard --from-file=rabbitlab.json=observability/dashboard.json --dry-run=client -o yaml |
-      lab_kubectl apply --server-side --field-manager=rabbitlab-platform -f -
+    if ((dry)); then
+      printf '  configmap/rabbitlab-alloy <- observability/alloy.alloy\n'
+      printf '  configmap/rabbitlab-dashboard <- observability/dashboard.json\n'
+    else
+      lab_kubectl -n observability create configmap rabbitlab-alloy --from-file=config.alloy=observability/alloy.alloy --dry-run=client -o yaml |
+        lab_kubectl apply --server-side --field-manager=rabbitlab-platform -f -
+      lab_kubectl -n observability create configmap rabbitlab-dashboard --from-file=rabbitlab.json=observability/dashboard.json --dry-run=client -o yaml |
+        lab_kubectl apply --server-side --field-manager=rabbitlab-platform -f -
+    fi
     for package in victoria-metrics victoria-logs tempo alloy kube-state-metrics alerts grafana; do apply "$package"; done
-    lab_kubectl -n observability wait --for=condition=Available deployment --all --timeout=300s
+    wait_all observability
     ;;
   *) printf 'Fase tidak dikenal %s\n' "$phase" >&2; exit 2 ;;
 esac
