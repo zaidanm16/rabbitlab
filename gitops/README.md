@@ -10,6 +10,7 @@ Sumber kebenaran ada di Git. `gitops/bootstrap.yaml` membuat AppProject `rabbitl
 | rabbitlab-migrations | platform/lke/migrations | manual; nama Job berversi dari digest image | Job Complete |
 | rabbitlab-apps | platform/lke/apps | automated + selfHeal | Deployment Available |
 | rabbitlab-edge | platform/lke/edge | automated + selfHeal | Gateway Programmed dan HTTPRoute Accepted |
+| rabbitlab-backup | platform/lke/backup | automated + selfHeal | CronJob dan PVC backup siap |
 
 Digest image aplikasi dicatat di [images.json](images.json). `scripts/render-lke.py` menulis override image ke `kustomization.yaml` fase `apps` dan `migrations`, sehingga `task render-platform`/`task verify` gagal jika digest di kustomization tidak sesuai dengan `images.json`. Promosi:
 

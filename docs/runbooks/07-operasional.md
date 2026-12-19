@@ -17,6 +17,8 @@ Gunakan zsh di root repo dan `source scripts/lab-env.sh`. Verifikasi identitas s
 | `rabbitlab-nginx` 0/2 | Log agent `i/o timeout` ke Service NGF; NetworkPolicy `ngf-data-plane` | Izinkan egress ke namespace `nginx-gateway` port target 8443 lalu sync ulang `apps` |
 | Audit 503 `database unavailable` | Log Postgres `permission denied for table audit_events`; `audit_runtime` hanya INSERT | Readiness check audit harus membaca tabel yang boleh diakses runtime (`outbox`), lalu deploy image Go terbaru |
 | `rabbitmqctl list_queues` timeout | RabbitMQ 4.4.2 agregasi cluster-wide timeout walau queue sehat | Jalankan `list_queues --local` per pod broker atau pakai `scripts/verify-lke.sh` |
+| Backup gagal / perlu cek | Job `backup-*` gagal, PVC `backup-data`, log job, CA/role Vault | Cek `platform/lke/backup/backup.yaml`, jalankan ulang Job; detail dan batasan di [bab 10](10-hardening.md) |
+| Alert tidak muncul | Metrics target di VictoriaMetrics, configmap Alloy, rule vmalert | Cek scrape `prometheus.scrape.*` di Alloy dan log vmalert; daftar metrics di [bab 10](10-hardening.md) |
 
 ## Broker
 
