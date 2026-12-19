@@ -1,0 +1,9 @@
+groupName: acme.jai-dev.work
+replicaCount: 2
+podDisruptionBudget:
+  enabled: true
+  minAvailable: 1
+rbac:
+  secretAccess:
+    scope: Namespaced
+    secretNames: ["porkbun-api-credentials"]

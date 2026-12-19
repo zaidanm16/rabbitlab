@@ -11,6 +11,7 @@
     "keda": "29e054e2e65804f60c2dc988c0f0f3963217f36785051d558ef7933b806cb622",
     "kube-state-metrics": "d20822510b6199301adee2687163e22e7e81f68b845289ccb11f66a296e43a78",
     "ngf": "ad01fb4ee38819ac9e69a2b5aac04e33852b9f2166614fcfb4cccc37e64d7029",
+    "porkbun-webhook": "4d75bfe5eecb9ac8063fc33291454ea831f5cf8f9c5bdd0b13be2abde92676e4",
     "rabbitmq-cluster": "3ccd8a7c8a7f319ff21c444f3599829242f3cc1c18ae2dedea170cfcefeb8681",
     "rabbitmq-topology": "1c58de4f838fe49a156cd67b3c6f00ecb2782eef4f6fa9cf95f664fc19f4164f",
     "tempo": "88ee1ed73b6b660b65ea22ad30085b139988ae96c75d03892d053b8c9dc6c0e7",
@@ -20,7 +21,6 @@
     "vso": "727352e3f1356212d235528979d8deebb1614ebbc5730c62bccb1094feef8bf1"
   },
   "images": {
-    "docker.io/bats/bats:1.14.0": "sha256:89937522414867f16858f25197f4220b306b81699a82ad5062ccdeb3be214882",
     "docker.io/grafana/alloy:v1.23.0": "sha256:482fa9d30ae826d1ad5379d9ce4977776f3189b3b1f8375586baa0aa540255c4",
     "docker.io/grafana/grafana:13.4.0-distroless": "sha256:6adc6755112249d661f174a9f584cde6043e61b0d74243bbeeb0aa1d09ae9f7d",
     "docker.io/grafana/tempo:3.1.2": "sha256:0bbb23581e6fae1f08479ecf5cca5de12d516570e27947f6b785eb8c077f2c2d",
@@ -31,9 +31,9 @@
     "ghcr.io/kedacore/keda-metrics-apiserver:2.21.2": "sha256:8b2d9e2cdae599f00e6e6c9f866514cc721f0c98ebb46885a64147c67b9bb250",
     "ghcr.io/kedacore/keda:2.21.2": "sha256:c0ffb0566417cd90175a4004b57f02c3ee52796e3bdf2a31b86b6bd1aaa2f063",
     "ghcr.io/nginx/nginx-gateway-fabric:2.9.2": "sha256:7733ffb07291b3b8f138694d54f8d445ba4b9be4b803ac17dd2f31a6a31283aa",
+    "ghcr.io/octabits-io/cert-manager-webhook-porkbun:2.0.12": "sha256:5f29d5c70fc311819d20c720e48d12765af70cf31155b5b2af0503a92e6966f1",
     "ghcr.io/rabbitmq/cluster-operator:2.23.3": "sha256:5cac214757e11d4bcf9780760d51e01581e363b7aa818f564cf254573ef306bd",
     "ghcr.io/rabbitmq/messaging-topology-operator:1.20.6": "sha256:c765f522ec5fea4cfcd46abf04e0b5d5969a7df58b7f6368a49bbcb893f370fd",
-    "hashicorp/vault-secrets-operator": "sha256:5067f53efadcde1a0d380641b190548595d21b895cb2c28f2c800aa744613513",
     "hashicorp/vault-secrets-operator:2.0.0": "sha256:fa933256c1d36f75927bc725dc51b52c8e4f4edfb2d6f512233015df2e0519dc",
     "hashicorp/vault:2.2.2": "sha256:18c03dcc5589b1a67eb3c7bd74d6982747f0d835a285516b87e3992f085de5a4",
     "quay.io/argoproj/argocd:v3.6.6": "sha256:e352a6f0c412cf3ab4cf094abf2f0587aebc944929270d57ada16c8e33465552",

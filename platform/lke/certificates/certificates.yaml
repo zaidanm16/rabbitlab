@@ -13,8 +13,8 @@ metadata:
   namespace: rabbitlab
 spec:
   secretName: rabbitlab-edge-tls
-  issuerRef: {name: rabbitlab-ca, kind: ClusterIssuer}
-  dnsNames: [rabbitlab.test]
+  issuerRef: {name: letsencrypt-production, kind: ClusterIssuer}
+  dnsNames: [lab.jai-dev.work]
   duration: 720h
   renewBefore: 168h
 ---

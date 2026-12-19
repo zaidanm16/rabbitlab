@@ -42,7 +42,7 @@ spec:
       name: private-data-plane
   listeners:
     - name: https
-      hostname: rabbitlab.test
+      hostname: lab.jai-dev.work
       protocol: HTTPS
       port: 443
       tls:
@@ -63,7 +63,7 @@ metadata:
   namespace: rabbitlab
 spec:
   parentRefs: [{name: rabbitlab, sectionName: https}]
-  hostnames: [rabbitlab.test]
+  hostnames: [lab.jai-dev.work]
   rules:
     - matches: [{path: {type: PathPrefix, value: /api}}]
       backendRefs: [{name: kong, port: 8080}]

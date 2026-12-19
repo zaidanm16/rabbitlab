@@ -123,9 +123,13 @@ case "$phase" in
     deploy cert-manager cert-manager-webhook
     if ((dry)); then
       printf '  cek EndpointSlice cert-manager-webhook ready\n'
+      apply porkbun-webhook
+      deploy cert-manager porkbun-webhook-cert-manager-webhook-porkbun
     else
       lab_kubectl -n cert-manager get endpointslice -l kubernetes.io/service-name=cert-manager-webhook -o json |
         jq -e 'any(.items[].endpoints[]?; .conditions.ready == true)' >/dev/null
+      apply porkbun-webhook
+      deploy cert-manager porkbun-webhook-cert-manager-webhook-porkbun
     fi
     ;;
   vault)

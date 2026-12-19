@@ -82,7 +82,7 @@
               },
               {
                 "name": "PUBLIC_ORIGIN",
-                "value": "https://rabbitlab.test:8443"
+                "value": "https://lab.jai-dev.work:8443"
               },
               {
                 "name": "OUTBOX_MAX_PENDING",

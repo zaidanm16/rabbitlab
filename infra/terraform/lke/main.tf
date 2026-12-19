@@ -1,5 +1,6 @@
 terraform {
   required_version = "= 1.14.7"
+  backend "local" {}
   required_providers {
     linode = {
       source  = "linode/linode"
@@ -21,10 +22,10 @@ variable "kubernetes_minor" {
 
 variable "worker_type" {
   type        = string
-  description = "ID SKU Dedicated 8 GB Jakarta yang sudah diverifikasi."
+  description = "ID SKU dedicated 4 vCPU/8 GB Jakarta yang sudah diverifikasi (mis. g6-dedicated-4)."
   validation {
-    condition     = can(regex("^g[0-9]+-dedicated-8$", var.worker_type))
-    error_message = "Pilih SKU Dedicated 8 GB yang tersedia."
+    condition     = can(regex("^g[0-9]+-dedicated-[0-9]+$", var.worker_type))
+    error_message = "Pilih SKU dedicated yang tersedia dan sudah diverifikasi di akun."
   }
 }
 
@@ -45,16 +46,27 @@ variable "operator_ipv6" {
   }
 }
 
+variable "acl_enabled" {
+  type        = bool
+  default     = true
+  description = "Aktifkan Control Plane ACL. Jika false, operator_ipv4/ipv6 boleh kosong."
+}
+
+variable "cluster_tags" {
+  type    = set(string)
+  default = ["rabbitlab"]
+}
+
 resource "linode_lke_cluster" "rabbitlab" {
   label       = "rabbitmq-lab"
   region      = "id-cgk"
   k8s_version = var.kubernetes_minor
-  tags        = ["rabbitlab"]
+  tags        = var.cluster_tags
 
   control_plane {
     high_availability = false
     acl {
-      enabled = true
+      enabled = var.acl_enabled
       addresses {
         ipv4 = var.operator_ipv4
         ipv6 = var.operator_ipv6
@@ -69,7 +81,7 @@ resource "linode_lke_cluster" "rabbitlab" {
 
   lifecycle {
     precondition {
-      condition     = length(var.operator_ipv4) + length(var.operator_ipv6) > 0
+      condition     = !var.acl_enabled || length(var.operator_ipv4) + length(var.operator_ipv6) > 0
       error_message = "ACL memerlukan minimal satu jaringan operator yang bisa menjangkau API."
     }
   }

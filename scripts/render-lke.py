@@ -80,7 +80,7 @@ def deployment(name, image, db, bus):
         container["env"] += [env("AMQP_CA_FILE","/trust/ca.crt"),env("SSL_CERT_FILE","/trust/ca.crt")]
     if name=="order-api":
         container["env"] += [secret("SESSION_SECRET","order-auth","session"),secret("OPERATOR_TOKEN","order-auth","operator"),
-          env("PUBLIC_ORIGIN","https://rabbitlab.test:8443"),env("OUTBOX_MAX_PENDING","1000"),env("OUTBOX_MAX_AGE_SECONDS","120"),env("ORDER_DB_MAX_BYTES","1073741824"),env("INVENTORY_URL","http://rabbitlab-nginx.rabbitlab.svc:80"),
+          env("PUBLIC_ORIGIN","https://lab.jai-dev.work:8443"),env("OUTBOX_MAX_PENDING","1000"),env("OUTBOX_MAX_AGE_SECONDS","120"),env("ORDER_DB_MAX_BYTES","1073741824"),env("INVENTORY_URL","http://rabbitlab-nginx.rabbitlab.svc:80"),
           env("NOTIFICATION_URL","http://rabbitlab-nginx.rabbitlab.svc:80")]
     if name=="audit":
         container["env"] += [secret("AUDIT_READ_DATABASE_URL","db-audit-read","url"),secret("OPERATOR_TOKEN","order-auth","operator")]
@@ -242,7 +242,7 @@ def main():
     parser.add_argument("--check",action="store_true")
     check=parser.parse_args().check
     resources={
-      "certificates":{"certificates.yaml":None},
+      "certificates":{"certificates.yaml":None,"issuers.yaml":None},
       "access":{"vault-sync.yaml":serial(access())},
       "state":{"broker.yaml":None,"broker-pdb.yaml":None,"postgres.yaml":serial(database())},
       "topology":{"rabbitmq.yaml":subprocess.check_output(["python3",str(ROOT/"scripts/topology.py"),"lke"],text=True)},
