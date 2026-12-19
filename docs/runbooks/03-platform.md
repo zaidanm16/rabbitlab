@@ -63,7 +63,7 @@ flowchart LR
    for share in 1 2 3; do vault operator unseal; done
    ~~~
 
-4. Buka tunnel ke leader. Muat token bootstrap dengan xtrace mati dan konfigurasi GHCR read-only dari file JSON privat. Skrip memakai CAS untuk Secret baru, sehingga resume tidak merotasi password secara tidak sengaja. **Output ilustrasi** satu leader, dua follower, dan baris Configured untuk setiap path.
+4. Buka tunnel ke leader. Muat token bootstrap dengan xtrace mati dan konfigurasi GHCR dari file JSON. Skrip memakai CAS untuk Secret baru, sehingga resume tidak merotasi password secara tidak sengaja. **Output ilustrasi** satu leader, dua follower, dan baris Configured untuk setiap path.
 
    ~~~bash
    set +x
@@ -79,11 +79,11 @@ flowchart LR
 
    ServiceAccount Vault memanggil TokenReview lewat authDelegator. VSO meminta token pendek dengan audience vault untuk vault-sync. Role Vault membatasi satu KV path per policy. Runtime tidak melakukan automount. Hak membaca Secret Kubernetes setara dengan membaca credential backend. Rujuk [Kubernetes auth Vault](https://developer.hashicorp.com/vault/docs/auth/kubernetes) dan [pemetaan VSO](https://developer.hashicorp.com/vault/docs/deploy/kubernetes/vso/sources/vault).
 
-5. Siapkan akun admin Grafana dari file Secret privat yang memiliki username dan password, namespace observability, nama grafana-admin. Siapkan Secret repo Argo read-only dengan label argocd.argoproj.io/secret-type=repository, namespace argocd, field type, url, username dan password. Terapkan file tanpa mencetak isinya.
+5. Siapkan akun admin Grafana dari file Secret yang memiliki username dan password, namespace observability, nama grafana-admin. Siapkan Secret repo Argo read-only dengan label argocd.argoproj.io/secret-type=repository, namespace argocd, field type, url, username dan password. Terapkan file tanpa mencetak isinya.
 
    ~~~bash
-   read -r -p 'Path Secret Grafana privat: ' LAB_GRAFANA_SECRET
-   read -r -p 'Path Secret repo Argo privat: ' LAB_ARGO_REPO_SECRET
+   read -r -p 'Path Secret Grafana: ' LAB_GRAFANA_SECRET
+   read -r -p 'Path Secret repo Argo: ' LAB_ARGO_REPO_SECRET
    lab_kubectl apply --server-side --field-manager=rabbitlab-platform -f "$LAB_GRAFANA_SECRET"
    lab_kubectl apply --server-side --field-manager=rabbitlab-platform -f "$LAB_ARGO_REPO_SECRET"
    task bootstrap -- telemetry

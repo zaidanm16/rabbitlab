@@ -108,7 +108,7 @@ Pisahkan liveness dari dependensi eksternal. Ketika RabbitMQ down tetapi DB seha
 
 ### Urutan bootstrap yang dapat dijalankan ulang
 
-Buat diagram dependensi, satu sumber kebenaran untuk setiap resource, serta cek readiness dan timeout per gelombang. Bedakan bootstrap manual yang minimal dari semua resource yang kemudian direkonsiliasi Argo CD. Jelaskan bootstrap repo privat Argo CD agar sumber Git bisa dibaca sebelum Vault berjalan. Jangan buat siklus antara TLS, admission webhook, Vault, VSO, registry dan operator.
+Buat diagram dependensi, satu sumber kebenaran untuk setiap resource, serta cek readiness dan timeout per gelombang. Bedakan bootstrap manual yang minimal dari semua resource yang kemudian direkonsiliasi Argo CD. Jelaskan bootstrap repo Argo CD (public) agar sumber Git bisa dibaca sebelum Vault berjalan. Jangan buat siklus antara TLS, admission webhook, Vault, VSO, registry dan operator.
 
 1. Inventaris LKE, RBAC, namespace, kebijakan keamanan Pod, DNS, CSI, CNI, akses registry, kapasitas, baseline traffic dan firewall. Periksa CRD yang sudah ada dan siapa pemiliknya.
 2. Bootstrap Argo CD dengan konfigurasi admin privat, hak repo read-only, AppProject yang membatasi source, target dan resource cluster. Tetapkan kebijakan sync, health check, retry dan prune yang melindungi data. Gunakan gate readiness nyata antar-Application. Bila memakai sync wave, jelaskan apa yang menjamin dependensi child benar-benar Healthy.
@@ -151,7 +151,7 @@ Sediakan monorepo dengan minimal `apps/`, `contracts/`, `infra/terraform/lke/`, 
 
 - Pipeline pull request menjalankan lint, type checking, contract compatibility, tes, scan dependency dan image, pemeriksaan secret, render chart, Kustomize, validasi CRD, Terraform fmt/validate, dan smoke test yang sesuai kemampuan runner. Jangan memberikan akses publish kepada PR tidak tepercaya.
 - Pipeline rilis membangun image Linux untuk arsitektur node yang terdeteksi, menghasilkan SBOM dan provenance, memindai kerentanan, lalu push ke GHCR dengan izin minimal dan tag commit. Pin action pihak ketiga dengan commit SHA tervalidasi. Promosikan digest yang sama lewat PR GitOps. Cegah workflow loop serta tag mengambang. Tunjukkan pemulihan digest sebelumnya lewat Git.
-- Dokumentasikan pembuatan repo dan package privat, izin baca, secret bootstrap, GHCR pull, path filter per service, Argo CD sync, migration job, rollback dan penanganan image yang tak bisa di-pull. CI tidak membutuhkan kubeconfig admin LKE.
+- Dokumentasikan pembuatan repo (public) dan package GHCR (public), secret bootstrap, GHCR pull, path filter per service, Argo CD sync, migration job, rollback dan penanganan image yang tak bisa di-pull. CI tidak membutuhkan kubeconfig admin LKE.
 
 ## 7. Runbook yang wajib diserahkan
 

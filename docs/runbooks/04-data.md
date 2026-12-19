@@ -1,6 +1,6 @@
 # 04 · PostgreSQL dan RabbitMQ
 
-Bash di root repo, kubeconfig dan guard dari [bab platform](03-platform.md). Fase ini mengalokasikan PVC. Ambil URL repo privat, commit yang telah ditinjau, dan path JSON digest dari pipeline.
+Bash di root repo, kubeconfig dan guard dari [bab platform](03-platform.md). Fase ini mengalokasikan PVC. Ambil URL repo Git (public), commit yang telah ditinjau, dan path JSON digest dari pipeline.
 
 ~~~bash
 read -r -p 'URL repo Git berakhiran .git: ' LAB_REPO

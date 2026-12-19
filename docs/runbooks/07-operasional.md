@@ -7,7 +7,7 @@ Gunakan Bash di root repo dan source scripts/lab-context.sh. Verifikasi identita
 | API timeout / 403 | lab_identify, lab_kubectl auth can-i list nodes, cocokkan endpoint, egress ACL | Pulihkan file khusus lab atau ACL terbatas, ulangi preflight, batalkan entri sementara setelah tes |
 | Pending | lab_kubectl -n rabbitlab describe pod; events, PVC binding, taint, requests dan anti-affinity | Pulihkan node atau quota attach. Tunggu schedulable, pulihkan perubahan placement jika sebaran salah |
 | Webhook gagal | EndpointSlice di namespace operator, kondisi CRD dan Certificate | Pulihkan pod webhook/CA, ulangi dry-run server, pertahankan CRD saat ada CR |
-| ImagePullBackOff | Describe pod dan digest spec, package privat dan Secret sinkron | Pulihkan hak baca atau digest sebelumnya. Tunggu rollout, cek event |
+| ImagePullBackOff | Describe pod dan digest spec, package public dan Secret sinkron | Pulihkan hak baca atau digest sebelumnya. Tunggu rollout, cek event |
 | Vault sealed | vault status pada pod, vault operator raft list-peers pada leader | Unseal anggota dengan share. Jika kehilangan anggota, verifikasi mayoritas lalu pemulihan anggota satu per satu |
 | Vault 403 | VaultAuth role, audience, TokenReview, metadata VaultStaticSecret | Pulihkan binding dari [bab 03](03-platform.md) dan cek kondisi SecretSynced |
 | NGF 404 / Kong 502 | Gateway Programmed, HTTPRoute Accepted/ResolvedRefs, EndpointSlice Order, log Kong | Cek Host/SNI, prefix dan policy. Gunakan curl katalog, lalu tes 401/202. Rollback Git ke konfigurasi terakhir |
