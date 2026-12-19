@@ -67,6 +67,7 @@ jobs:
           node-version: 26.13.1
           cache: npm
           cache-dependency-path: apps/store/package-lock.json
+      - run: npm --prefix apps/store ci --ignore-scripts
       - run: npm --prefix apps/store exec -- playwright install --with-deps chromium
       - run: RABBITLAB_BROWSER=1 RABBITLAB_CHAOS=1 RABBITLAB_BROWSER_EVIDENCE="$RUNNER_TEMP/rabbitlab-browser" python3 scripts/local.py test
       - uses: aquasecurity/trivy-action@ed142fd0673e97e23eac54620cfb913e5ce36c25
