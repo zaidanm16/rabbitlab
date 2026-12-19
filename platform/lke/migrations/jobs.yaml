@@ -13,11 +13,7 @@
   "apiVersion": "batch/v1",
   "kind": "Job",
   "metadata": {
-    "annotations": {
-      "argocd.argoproj.io/hook": "Sync",
-      "argocd.argoproj.io/hook-delete-policy": "BeforeHookCreation"
-    },
-    "name": "migrate-order",
+    "name": "migrate-order-4c254e18",
     "namespace": "rabbitlab"
   },
   "spec": {
@@ -133,11 +129,7 @@
   "apiVersion": "batch/v1",
   "kind": "Job",
   "metadata": {
-    "annotations": {
-      "argocd.argoproj.io/hook": "Sync",
-      "argocd.argoproj.io/hook-delete-policy": "BeforeHookCreation"
-    },
-    "name": "migrate-inventory",
+    "name": "migrate-inventory-4c254e18",
     "namespace": "rabbitlab"
   },
   "spec": {
@@ -253,11 +245,7 @@
   "apiVersion": "batch/v1",
   "kind": "Job",
   "metadata": {
-    "annotations": {
-      "argocd.argoproj.io/hook": "Sync",
-      "argocd.argoproj.io/hook-delete-policy": "BeforeHookCreation"
-    },
-    "name": "migrate-payment",
+    "name": "migrate-payment-4c254e18",
     "namespace": "rabbitlab"
   },
   "spec": {
@@ -373,11 +361,7 @@
   "apiVersion": "batch/v1",
   "kind": "Job",
   "metadata": {
-    "annotations": {
-      "argocd.argoproj.io/hook": "Sync",
-      "argocd.argoproj.io/hook-delete-policy": "BeforeHookCreation"
-    },
-    "name": "migrate-provider",
+    "name": "migrate-provider-4c254e18",
     "namespace": "rabbitlab"
   },
   "spec": {
@@ -493,11 +477,7 @@
   "apiVersion": "batch/v1",
   "kind": "Job",
   "metadata": {
-    "annotations": {
-      "argocd.argoproj.io/hook": "Sync",
-      "argocd.argoproj.io/hook-delete-policy": "BeforeHookCreation"
-    },
-    "name": "migrate-notification",
+    "name": "migrate-notification-4c254e18",
     "namespace": "rabbitlab"
   },
   "spec": {
@@ -613,11 +593,7 @@
   "apiVersion": "batch/v1",
   "kind": "Job",
   "metadata": {
-    "annotations": {
-      "argocd.argoproj.io/hook": "Sync",
-      "argocd.argoproj.io/hook-delete-policy": "BeforeHookCreation"
-    },
-    "name": "migrate-audit",
+    "name": "migrate-audit-4c254e18",
     "namespace": "rabbitlab"
   },
   "spec": {

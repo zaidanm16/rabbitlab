@@ -148,11 +148,12 @@ def access():
           "vaultAuthRef":name,"destination":destination},"secrets.hashicorp.com/v1beta1")
 
 def migrations():
+    version=IMAGES["migrations"].split("@sha256:",1)[1][:8]
     yield obj("ServiceAccount","migration",automountServiceAccountToken=False)
     for svc in SERVICES:
         variables=[env("PGHOST","postgres-rw.rabbitlab.svc"),env("PGUSER",svc+"_migration"),env("PGDATABASE",svc),env("PGSSLMODE","verify-full"),env("PGSSLROOTCERT","/db-ca/ca.crt"),
                    env("RUNTIME_ROLE",svc+"_runtime"),secret("PGPASSWORD",f"db-{svc}-migration","password")]
-        job=obj("Job",f"migrate-{svc}",{
+        yield obj("Job",f"migrate-{svc}-{version}",{
           "backoffLimit":4,"activeDeadlineSeconds":400,
           "template":{"metadata":{"labels":selector("migration")},"spec":{
             "automountServiceAccountToken":False,"serviceAccountName":"migration","restartPolicy":"Never",
@@ -163,8 +164,6 @@ def migrations():
               "args":[svc],"env":variables,"securityContext":SEC,"resources":{"requests":{"cpu":"50m","memory":"48Mi"},"limits":{"cpu":"300m","memory":"128Mi"}}}]
           }}
         },"batch/v1")
-        job["metadata"]["annotations"]={"argocd.argoproj.io/hook":"Sync","argocd.argoproj.io/hook-delete-policy":"BeforeHookCreation"}
-        yield job
 
 def policy(name,pods,ingress=None,egress=None):
     spec={"podSelector":{"matchLabels":pods},"policyTypes":[]}

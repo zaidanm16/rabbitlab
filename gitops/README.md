@@ -7,7 +7,7 @@ Sumber kebenaran ada di Git. `gitops/bootstrap.yaml` membuat AppProject `rabbitl
 | rabbitlab-access | platform/lke/access | manual via `task deploy -- access` | SecretSynced per VaultStaticSecret |
 | rabbitlab-state | platform/lke/state | manual | RabbitMQ AllReplicasReady serta CNPG Ready |
 | rabbitlab-topology | platform/lke/topology | manual | Kondisi Ready tiap CR, lalu inspeksi anggota queue |
-| rabbitlab-migrations | platform/lke/migrations | manual; Job bertanda Argo Sync hook | Hook Job Complete |
+| rabbitlab-migrations | platform/lke/migrations | manual; nama Job berversi dari digest image | Job Complete |
 | rabbitlab-apps | platform/lke/apps | automated + selfHeal | Deployment Available |
 | rabbitlab-edge | platform/lke/edge | automated + selfHeal | Gateway Programmed dan HTTPRoute Accepted |
 
@@ -30,4 +30,4 @@ source scripts/lab-env.sh
 rk apply -f gitops/bootstrap.yaml
 ```
 
-`scripts/sync-lke.sh` tidak lagi membuat Application dari skrip; ia hanya memicu sync Application yang sudah ada ke commit yang ditinjau dan menunggu gerbang readiness. Prune otomatis mati. Inventory replicas milik HPA diabaikan lewat `ignoreDifferences`. Job migrasi memakai hook `Sync` + `BeforeHookCreation` agar perubahan image tidak gagal karena field Job immutable. Hapus hanya Application/CR yang pemilik dan dampaknya sudah diperiksa dalam [prosedur penutupan](../docs/runbooks/08-penutupan.md).
+`scripts/sync-lke.sh` tidak lagi membuat Application dari skrip; ia hanya memicu sync Application yang sudah ada ke commit yang ditinjau dan menunggu gerbang readiness. Prune otomatis mati. Inventory replicas milik HPA diabaikan lewat `ignoreDifferences`. Nama Job migrasi memakai sufiks 8 karakter digest image migrations (`migrate-<service>-<suffix>`) agar perubahan image membuat Job baru dan tidak gagal karena field Job immutable. Hapus hanya Application/CR yang pemilik dan dampaknya sudah diperiksa dalam [prosedur penutupan](../docs/runbooks/08-penutupan.md).
