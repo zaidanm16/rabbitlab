@@ -110,7 +110,7 @@
       {
         "ports": [
           {
-            "port": 8080,
+            "port": 80,
             "protocol": "TCP"
           }
         ],
@@ -118,14 +118,7 @@
           {
             "podSelector": {
               "matchLabels": {
-                "app.kubernetes.io/name": "inventory"
-              }
-            }
-          },
-          {
-            "podSelector": {
-              "matchLabels": {
-                "app.kubernetes.io/name": "notification-api"
+                "gateway.networking.k8s.io/gateway-name": "rabbitlab"
               }
             }
           }
@@ -155,7 +148,7 @@
           {
             "podSelector": {
               "matchLabels": {
-                "app.kubernetes.io/name": "kong"
+                "gateway.networking.k8s.io/gateway-name": "rabbitlab"
               }
             }
           }
@@ -448,7 +441,7 @@
           {
             "podSelector": {
               "matchLabels": {
-                "app.kubernetes.io/name": "order-api"
+                "gateway.networking.k8s.io/gateway-name": "rabbitlab"
               }
             }
           }
@@ -536,7 +529,7 @@
       {
         "ports": [
           {
-            "port": 8080,
+            "port": 80,
             "protocol": "TCP"
           }
         ],
@@ -544,7 +537,7 @@
           {
             "podSelector": {
               "matchLabels": {
-                "app.kubernetes.io/name": "provider"
+                "gateway.networking.k8s.io/gateway-name": "rabbitlab"
               }
             }
           }
@@ -649,7 +642,7 @@
           {
             "podSelector": {
               "matchLabels": {
-                "app.kubernetes.io/name": "payment"
+                "gateway.networking.k8s.io/gateway-name": "rabbitlab"
               }
             }
           }
@@ -850,7 +843,7 @@
           {
             "podSelector": {
               "matchLabels": {
-                "app.kubernetes.io/name": "order-api"
+                "gateway.networking.k8s.io/gateway-name": "rabbitlab"
               }
             }
           }
@@ -1019,7 +1012,7 @@
       {
         "ports": [
           {
-            "port": 8080,
+            "port": 80,
             "protocol": "TCP"
           }
         ],
@@ -1027,7 +1020,7 @@
           {
             "podSelector": {
               "matchLabels": {
-                "app.kubernetes.io/name": "order-api"
+                "gateway.networking.k8s.io/gateway-name": "rabbitlab"
               }
             }
           }
@@ -1095,6 +1088,34 @@
                 "app.kubernetes.io/name": "kong"
               }
             }
+          },
+          {
+            "podSelector": {
+              "matchLabels": {
+                "app.kubernetes.io/name": "order-api"
+              }
+            }
+          },
+          {
+            "podSelector": {
+              "matchLabels": {
+                "app.kubernetes.io/name": "inventory"
+              }
+            }
+          },
+          {
+            "podSelector": {
+              "matchLabels": {
+                "app.kubernetes.io/name": "notification-api"
+              }
+            }
+          },
+          {
+            "podSelector": {
+              "matchLabels": {
+                "app.kubernetes.io/name": "provider"
+              }
+            }
           }
         ]
       },
@@ -1102,6 +1123,10 @@
         "ports": [
           {
             "port": 443,
+            "protocol": "TCP"
+          },
+          {
+            "port": 8443,
             "protocol": "TCP"
           }
         ],
@@ -1130,6 +1155,23 @@
         "ports": [
           {
             "port": 443,
+            "protocol": "TCP"
+          }
+        ]
+      },
+      {
+        "from": [
+          {
+            "namespaceSelector": {
+              "matchLabels": {
+                "kubernetes.io/metadata.name": "rabbitlab"
+              }
+            }
+          }
+        ],
+        "ports": [
+          {
+            "port": 80,
             "protocol": "TCP"
           }
         ]

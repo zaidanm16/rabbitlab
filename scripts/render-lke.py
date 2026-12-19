@@ -79,11 +79,11 @@ def deployment(name, image, db, bus):
         container["env"] += [env("AMQP_CA_FILE","/trust/ca.crt"),env("SSL_CERT_FILE","/trust/ca.crt")]
     if name=="order-api":
         container["env"] += [secret("SESSION_SECRET","order-auth","session"),secret("OPERATOR_TOKEN","order-auth","operator"),
-          env("PUBLIC_ORIGIN","https://rabbitlab.test:8443"),env("OUTBOX_MAX_PENDING","1000"),env("OUTBOX_MAX_AGE_SECONDS","120"),env("ORDER_DB_MAX_BYTES","1073741824"),env("INVENTORY_URL","http://inventory:8080"),
-          env("NOTIFICATION_URL","http://notification-api:8080")]
+          env("PUBLIC_ORIGIN","https://rabbitlab.test:8443"),env("OUTBOX_MAX_PENDING","1000"),env("OUTBOX_MAX_AGE_SECONDS","120"),env("ORDER_DB_MAX_BYTES","1073741824"),env("INVENTORY_URL","http://rabbitlab-nginx.rabbitlab.svc:80"),
+          env("NOTIFICATION_URL","http://rabbitlab-nginx.rabbitlab.svc:80")]
     if name=="audit":
         container["env"] += [secret("AUDIT_READ_DATABASE_URL","db-audit-read","url"),secret("OPERATOR_TOKEN","order-auth","operator")]
-    if name=="payment": container["env"] += [env("PROVIDER_URL","http://provider:8080")]
+    if name=="payment": container["env"] += [env("PROVIDER_URL","http://rabbitlab-nginx.rabbitlab.svc:80")]
     if name=="kong":
         container["image"]="kong:3.9.1@sha256:9f749b03265c67476119cbaae3966bb61beb3c1e474d9ba5aa2c1d6d4c28a66f"
         container["env"] += [env("KONG_DATABASE","off"),env("KONG_DECLARATIVE_CONFIG","/config/kong.yml"),env("KONG_PREFIX","/tmp/kong"),
@@ -191,19 +191,17 @@ def network():
         if database_name:egress.append(outbound([db],5432))
         if name not in ("kong","store"): egress.append(outbound([peer(namespace="observability")],4318))
         if bus:egress.append(outbound([broker],5671))
-        if name in ("store","kong"): ingress.append(inbound([peer("rabbitlab",key="gateway.networking.k8s.io/gateway-name")],8080))
-        if name=="kong": egress.append(outbound([peer("order-api")],8080))
-        if name=="order-api":
-            ingress.append(inbound([peer("kong")],8080))
-            egress.append(outbound([peer("inventory"),peer("notification-api")],8080))
-        if name in ("inventory","notification-api"): ingress.append(inbound([peer("order-api")],8080))
-        if name=="provider": ingress.append(inbound([peer("payment")],8080))
-        if name=="payment": egress.append(outbound([peer("provider")],8080))
+        mesh=peer("rabbitlab",key="gateway.networking.k8s.io/gateway-name")
+        if name in ("store","kong"): ingress.append(inbound([mesh],8080))
+        if name in ("kong","order-api","payment"): egress.append(outbound([mesh],80))
+        if name=="order-api": ingress.append(inbound([mesh],8080))
+        if name in ("inventory","notification-api","provider"): ingress.append(inbound([mesh],8080))
         if name=="audit": ingress.append(inbound([peer(namespace="observability")],8080))
         yield policy("net-"+name,selector(name),ingress,egress)
     yield policy("ngf-data-plane",{"gateway.networking.k8s.io/gateway-name":"rabbitlab"},
-      [inbound([peer(namespace="nginx-gateway")],443)],
-      [outbound([peer("store"),peer("kong")],8080),outbound([peer(namespace="nginx-gateway")],443)])
+      [inbound([peer(namespace="nginx-gateway")],443),inbound([peer(namespace="rabbitlab")],80)],
+      [outbound([peer("store"),peer("kong"),peer("order-api"),peer("inventory"),peer("notification-api"),peer("provider")],8080),
+       outbound([peer(namespace="nginx-gateway")],443,8443)])
     yield policy("migration",selector("migration"),[],[outbound([db],5432)])
     db_clients=[peer(name) for name,(_,database_name,_) in WORKLOADS.items() if database_name]+[peer("migration")]
     yield policy("postgres",{"cnpg.io/cluster":"postgres"},

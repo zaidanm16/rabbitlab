@@ -9,7 +9,7 @@ data:
     _transform: true
     services:
       - name: order
-        url: http://order-api.rabbitlab.svc:8080
+        url: http://rabbitlab-nginx.rabbitlab.svc:80
         retries: 0
         connect_timeout: 2000
         write_timeout: 5000

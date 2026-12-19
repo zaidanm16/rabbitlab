@@ -98,11 +98,11 @@
               },
               {
                 "name": "INVENTORY_URL",
-                "value": "http://inventory:8080"
+                "value": "http://rabbitlab-nginx.rabbitlab.svc:80"
               },
               {
                 "name": "NOTIFICATION_URL",
-                "value": "http://notification-api:8080"
+                "value": "http://rabbitlab-nginx.rabbitlab.svc:80"
               }
             ],
             "image": "rabbitlab.local/node",
@@ -985,7 +985,7 @@
               },
               {
                 "name": "PROVIDER_URL",
-                "value": "http://provider:8080"
+                "value": "http://rabbitlab-nginx.rabbitlab.svc:80"
               }
             ],
             "image": "rabbitlab.local/payment",
