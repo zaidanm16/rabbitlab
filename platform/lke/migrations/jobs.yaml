@@ -13,7 +13,7 @@
   "apiVersion": "batch/v1",
   "kind": "Job",
   "metadata": {
-    "name": "migrate-order-4c254e18",
+    "name": "migrate-order-69f37342",
     "namespace": "rabbitlab"
   },
   "spec": {
@@ -129,7 +129,7 @@
   "apiVersion": "batch/v1",
   "kind": "Job",
   "metadata": {
-    "name": "migrate-inventory-4c254e18",
+    "name": "migrate-inventory-69f37342",
     "namespace": "rabbitlab"
   },
   "spec": {
@@ -245,7 +245,7 @@
   "apiVersion": "batch/v1",
   "kind": "Job",
   "metadata": {
-    "name": "migrate-payment-4c254e18",
+    "name": "migrate-payment-69f37342",
     "namespace": "rabbitlab"
   },
   "spec": {
@@ -361,7 +361,7 @@
   "apiVersion": "batch/v1",
   "kind": "Job",
   "metadata": {
-    "name": "migrate-provider-4c254e18",
+    "name": "migrate-provider-69f37342",
     "namespace": "rabbitlab"
   },
   "spec": {
@@ -477,7 +477,7 @@
   "apiVersion": "batch/v1",
   "kind": "Job",
   "metadata": {
-    "name": "migrate-notification-4c254e18",
+    "name": "migrate-notification-69f37342",
     "namespace": "rabbitlab"
   },
   "spec": {
@@ -593,7 +593,7 @@
   "apiVersion": "batch/v1",
   "kind": "Job",
   "metadata": {
-    "name": "migrate-audit-4c254e18",
+    "name": "migrate-audit-69f37342",
     "namespace": "rabbitlab"
   },
   "spec": {
