@@ -13,8 +13,9 @@ lab_kubectl -n rabbitlab get httproute rabbitlab -o json | jq -e '
       any(.conditions[]?; .type=="Accepted" and .status=="True") and
       any(.conditions[]?; .type=="ResolvedRefs" and .status=="True"))'
 lab_kubectl -n rabbitlab get cluster postgres -o json | jq -e '.status.readyInstances == 3'
-lab_kubectl -n rabbitlab exec broker-server-0 -- rabbitmqctl list_queues -p commerce name type members online policy --formatter=json |
-  jq -e 'length==25 and all(.[]; .type=="quorum" and (.members|length)==3 and (.online|length)==3)'
+for pod in broker-server-0 broker-server-1 broker-server-2; do
+  lab_kubectl -n rabbitlab exec "$pod" -- rabbitmqctl -q list_queues -p commerce --local name type members online policy --formatter=json
+done | jq -se 'add | length==25 and all(.[]; .type=="quorum" and (.members|length)==3 and (.online|length)==3)' >/dev/null
 lab_kubectl -n rabbitlab get vaultstaticsecret -o json | jq -e '
     (.items|length)>0 and all(.items[]; any(.status.conditions[]?; .type=="SecretSynced" and .status=="True"))'
 lab_kubectl -n rabbitlab get deployment -o json | jq -e '
