@@ -38,3 +38,19 @@ Versi [DESIGN.md terbaru](../../DESIGN.md) diterapkan pada katalog Apple Magic K
 Uji lokal menggunakan `python3 scripts/local.py test` untuk integrasi dan `python3 scripts/local.py serve` untuk pengujian browser terpisah. Jalankan `LAB_URL=http://127.0.0.1:54173 RABBITLAB_BROWSER_EVIDENCE=evidence/local/awwwards node tests/browser.mjs` dengan `OPERATOR_TOKEN` yang sama di kedua proses untuk menyertakan skenario operator. Gunakan `CHROMIUM_EXECUTABLE` jika lokasi Chromium berbeda dari bawaan Playwright.
 
 [Katalog desktop](awwwards/catalog-1440.png) · [Tablet](awwwards/catalog-768.png) · [Ponsel](awwwards/catalog-390.png) · [Layar 320 px](awwwards/catalog-320.png) · [Detail desktop](awwwards/order-1440.png) · [Detail ponsel](awwwards/order-390.png).
+
+## Alur belanja tujuh produk
+
+Playwright memakai backend lokal dan data uji. Jalankan `RABBITLAB_BROWSER=1 RABBITLAB_BROWSER_EVIDENCE=evidence/local/shopping python3 scripts/local.py test` untuk skenario utama dari [tes browser](../../tests/browser.mjs). Gunakan CHROMIUM_EXECUTABLE untuk Chromium lokal jika diperlukan.
+
+- [Katalog](shopping/catalog-1440.png) · [Ponsel](shopping/catalog-390.png) · [Galeri](shopping/gallery-390.png) · [Produk](shopping/product-1440.png)
+- [Keranjang](shopping/cart-390.png) · [Checkout](shopping/checkout-1440.png) · [Riwayat](shopping/orders-390.png) · [Detail](shopping/order-1440.png)
+- Pemeriksaan tambahan empat SKU baru dengan total Rp5.796.000 menghasilkan [keranjang](shopping/multi-cart.png), [menu urutan](shopping/sort-390.png) dan [menu status](shopping/status-320.png).
+
+## Technical Field Catalog
+
+Redesign total storefront memakai identitas Technical Field Catalog (kertas hangat, grafit, oranye sinyal; Space Grotesk + Inter; GSAP + ScrollTrigger dengan Lenis sebagai satu-satunya smooth-scroll engine, tanpa Three.js). Build produksi dan `node tests/browser.mjs` lulus pada backend lokal dengan data uji, termasuk empat viewport (320, 390, 768, 1440), kondisi gagal/kosong, galeri, filter aktivitas, urutan, pencarian, keranjang, checkout, idempotensi, reload, isolasi sesi, cetak struk, offline, dan skenario operator. Pemeriksaan terpisah memastikan Lenis/GSAP aktif pada motion normal, berhenti saat dialog terbuka, dan dilewati pada `prefers-reduced-motion: reduce`.
+
+- [Katalog desktop](field-catalog/catalog-1440.png) · [Tablet](field-catalog/catalog-768.png) · [Ponsel](field-catalog/catalog-390.png) · [320 px](field-catalog/catalog-320.png)
+- [Galeri desktop](field-catalog/gallery-1440.png) · [Galeri ponsel](field-catalog/gallery-390.png) · [Halaman produk](field-catalog/product-1440.png)
+- [Keranjang](field-catalog/cart-1440.png) · [Checkout](field-catalog/checkout-1440.png) · [Riwayat ponsel](field-catalog/orders-390.png) · [Detail pesanan](field-catalog/order-1440.png)

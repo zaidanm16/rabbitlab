@@ -1,5 +1,9 @@
 [
   {"sku":"KEI-75","name":"Apple Magic Keyboard","category":"Keyboard nirkabel","description":"Bodi aluminium ramping dengan tata letak ringkas.","price":799000,"initialStock":10},
   {"sku":"ORBIT-MINI","name":"Logitech MX Master 3S","category":"Mouse nirkabel","description":"Desain ergonomis tangan kanan dan roda gulir MagSpeed.","price":349000,"initialStock":16},
-  {"sku":"LOOP-STUDIO","name":"Audio-Technica ATH-M50","category":"Headphone studio","description":"Headphone over-ear tertutup dengan kabel spiral.","price":629000,"initialStock":7}
+  {"sku":"LOOP-STUDIO","name":"Audio-Technica ATH-M50","category":"Headphone studio","description":"Headphone over-ear tertutup dengan kabel spiral.","price":629000,"initialStock":7},
+  {"sku":"MAGIC-MOUSE","name":"Apple Magic Mouse","category":"Mouse nirkabel","description":"Profil rendah dengan permukaan Multi-Touch untuk menggulir dan menggeser.","price":899000,"initialStock":12},
+  {"sku":"PODS-PRO","name":"Apple AirPods Pro","category":"Earbud nirkabel","description":"Earbud in-ear dengan peredam bising aktif dan kotak pengisian daya.","price":2499000,"initialStock":9},
+  {"sku":"MODEL-M","name":"IBM Model M","category":"Keyboard mekanis","description":"Tata letak penuh dengan papan angka dan tombol pegas klasik.","price":1299000,"initialStock":5},
+  {"sku":"MAGIC-PAD","name":"Apple Magic Trackpad","category":"Trackpad nirkabel","description":"Bidang sentuh lebar untuk navigasi dan gestur beberapa jari.","price":1099000,"initialStock":8}
 ]

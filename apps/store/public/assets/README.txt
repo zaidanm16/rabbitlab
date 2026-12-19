@@ -15,5 +15,20 @@ Kredit foto katalog RabbitLab
 
 Font subset Latin berasal dari distribusi Fontsource.
 Inter: https://fontsource.org/fonts/inter
-IBM Plex Mono 5.2.7: https://fontsource.org/fonts/ibm-plex-mono
-Setiap font disertai lisensi SIL OFL 1.1.
+Space Grotesk: https://fontsource.org/fonts/space-grotesk
+Setiap font disertai lisensi SIL OFL 1.1. IBM Plex Mono tidak lagi dipakai antarmuka; lisensinya tetap disertakan.
+
+Foto berikut diperkecil dan dikonversi ke WebP. Setiap versi WebP menggunakan lisensi foto asalnya.
+
+- Apple Magic Mouse — Yutaka Tsutano
+  https://commons.wikimedia.org/wiki/File:Magic_Mouse.jpg
+  CC BY 2.0 https://creativecommons.org/licenses/by/2.0/
+- Apple AirPods Pro — Arne Müseler / www.arne-mueseler.com
+  https://commons.wikimedia.org/wiki/File:Apple_airpods_pro_case.jpg
+  CC BY-SA 3.0 DE https://creativecommons.org/licenses/by-sa/3.0/de/
+- IBM Model M — James R. Maynard III
+  https://commons.wikimedia.org/wiki/File:IBM_1394204_keyboard.jpg
+  CC BY-SA 4.0 https://creativecommons.org/licenses/by-sa/4.0/
+- Apple Magic Trackpad — Ntay
+  https://commons.wikimedia.org/wiki/File:Magic_Trackpad.jpg
+  CC BY 3.0 https://creativecommons.org/licenses/by/3.0/

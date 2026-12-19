@@ -19,9 +19,9 @@ def array(items):return {"type":"array","items":items}
 def body(schema):return {"required":True,"content":{"application/json":{"schema":schema}}}
 def param(name,target,schema,required=False):return {"name":name,"in":target,"required":required,"schema":schema}
 
-summary=obj({"id":UUID,"status":STATUS,"updated_at":DATE,"total":MONEY})
-detail=obj({**summary["properties"],"reason":{"enum":[None,"stock","decline"]},"notification":{"enum":["PENDING","DELAYED","DELIVERED"]},"created_at":DATE,
- "lines":array(obj({**ITEM["properties"],"name":{"type":"string"},"unit_price":MONEY})),
+summary=obj({"id":UUID,"status":STATUS,"updated_at":DATE,"total":MONEY,"created_at":DATE,
+ "lines":array(obj({**ITEM["properties"],"name":{"type":"string"},"unit_price":MONEY}))})
+detail=obj({**summary["properties"],"reason":{"enum":[None,"stock","decline"]},"notification":{"enum":["PENDING","DELAYED","DELIVERED"]},
  "history":array(obj({"event_type":{"type":"string"},"source":{"type":"string"},"occurred_at":DATE,"received_at":DATE,"delivery_attempt":{"type":"integer","minimum":1,"maximum":4}}))})
 product=obj({"sku":ITEM["properties"]["sku"],"name":{"type":"string"},"category":{"type":"string"},"description":{"type":"string"},
  "price":MONEY,"available":{"type":["integer","null"],"minimum":0}})

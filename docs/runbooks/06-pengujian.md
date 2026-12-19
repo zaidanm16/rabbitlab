@@ -37,7 +37,7 @@ Untuk bukti baru, buat direktori privat dan isi RABBITLAB_EVIDENCE. Screenshot d
    task demo -- --demo-account 1 --sku KEI-75 --quantity 2
    ~~~
 
-   **Output ilustrasi** baris Pertama 202 dengan Location /api/v1/orders/UUID, Ulang 202 dengan UUID sama, Konflik 409, lalu COMPLETED dan DELIVERED. Gulir ke event pembayaran dan stok. UI React menjalankan aksi setara lewat Produk → Tambah → Keranjang → Buat pesanan. Periksa nilai rupiah dan waktu WIB pada struk.
+   **Output ilustrasi** baris Pertama 202 dengan Location /api/v1/orders/UUID, Ulang 202 dengan UUID sama, Konflik 409, lalu COMPLETED dan DELIVERED. Gulir ke event pembayaran dan stok. UI React menjalankan aksi setara lewat Produk → Tambah → Keranjang → Lanjut ke checkout → Buat pesanan. Periksa nilai rupiah dan waktu WIB pada struk.
 3. Menit 7–11. Catat saldo SQL dengan [bab 04](04-data.md), jalankan decline, lalu ulangi query. Saldo harus sama. Jalur respons provider hilang memakai **--mode drop**. Jika status belum pasti, tunggu rekonsiliasi dan gunakan UUID yang sama untuk pemeriksaan.
 
    ~~~zsh

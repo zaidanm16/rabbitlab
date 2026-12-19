@@ -1,10 +1,9 @@
 export interface Product {sku:string;name:string;category:string;description:string;price:number;available:number|null}
-export interface Summary {id:string;status:string;updated_at:string;total:number}
+export interface Summary {id:string;status:string;updated_at:string;created_at:string;total:number;lines:{sku:string;name:string;quantity:number;unit_price:number}[]}
 export interface History {event_type:string;source:string;occurred_at:string;received_at:string;delivery_attempt:number}
 export interface Order extends Summary {
   reason:string|null;
   notification:string;
-  lines:{sku:string;name:string;quantity:number;unit_price:number}[];
   history:History[];
 }
 export const rupiah = new Intl.NumberFormat('id-ID',{style:'currency',currency:'IDR',maximumFractionDigits:0});

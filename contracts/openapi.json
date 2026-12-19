@@ -640,47 +640,9 @@
           "id",
           "status",
           "updated_at",
-          "total"
-        ],
-        "properties": {
-          "id": {
-            "type": "string",
-            "format": "uuid"
-          },
-          "status": {
-            "type": "string",
-            "enum": [
-              "RECEIVED",
-              "RESERVED",
-              "PAYMENT_REVIEW",
-              "COMPENSATING",
-              "COMPLETED",
-              "CANCELLED"
-            ]
-          },
-          "updated_at": {
-            "type": "string",
-            "format": "date-time"
-          },
-          "total": {
-            "type": "integer",
-            "minimum": 1,
-            "maximum": 10000000000
-          }
-        }
-      },
-      "Order": {
-        "type": "object",
-        "required": [
-          "id",
-          "status",
-          "updated_at",
           "total",
-          "reason",
-          "notification",
           "created_at",
-          "lines",
-          "history"
+          "lines"
         ],
         "properties": {
           "id": {
@@ -706,20 +668,6 @@
             "type": "integer",
             "minimum": 1,
             "maximum": 10000000000
-          },
-          "reason": {
-            "enum": [
-              null,
-              "stock",
-              "decline"
-            ]
-          },
-          "notification": {
-            "enum": [
-              "PENDING",
-              "DELAYED",
-              "DELIVERED"
-            ]
           },
           "created_at": {
             "type": "string",
@@ -755,6 +703,95 @@
                 }
               }
             }
+          }
+        }
+      },
+      "Order": {
+        "type": "object",
+        "required": [
+          "id",
+          "status",
+          "updated_at",
+          "total",
+          "created_at",
+          "lines",
+          "reason",
+          "notification",
+          "history"
+        ],
+        "properties": {
+          "id": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "status": {
+            "type": "string",
+            "enum": [
+              "RECEIVED",
+              "RESERVED",
+              "PAYMENT_REVIEW",
+              "COMPENSATING",
+              "COMPLETED",
+              "CANCELLED"
+            ]
+          },
+          "updated_at": {
+            "type": "string",
+            "format": "date-time"
+          },
+          "total": {
+            "type": "integer",
+            "minimum": 1,
+            "maximum": 10000000000
+          },
+          "created_at": {
+            "type": "string",
+            "format": "date-time"
+          },
+          "lines": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "required": [
+                "sku",
+                "quantity",
+                "name",
+                "unit_price"
+              ],
+              "properties": {
+                "sku": {
+                  "type": "string",
+                  "pattern": "^[A-Z0-9-]{1,32}$"
+                },
+                "quantity": {
+                  "type": "integer",
+                  "minimum": 1,
+                  "maximum": 20
+                },
+                "name": {
+                  "type": "string"
+                },
+                "unit_price": {
+                  "type": "integer",
+                  "minimum": 1,
+                  "maximum": 10000000000
+                }
+              }
+            }
+          },
+          "reason": {
+            "enum": [
+              null,
+              "stock",
+              "decline"
+            ]
+          },
+          "notification": {
+            "enum": [
+              "PENDING",
+              "DELAYED",
+              "DELIVERED"
+            ]
           },
           "history": {
             "type": "array",

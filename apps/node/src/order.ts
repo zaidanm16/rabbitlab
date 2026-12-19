@@ -166,7 +166,10 @@ export function orderApi(db: Pool) {
     if ((id && !/^[0-9a-f-]{1,36}$/.test(id)) ||
        (status && !['RECEIVED','RESERVED','PAYMENT_REVIEW','COMPENSATING','COMPLETED','CANCELLED'].includes(status)) ||
        (before && !uid.test(before))) throw statusCode(400,'FILTER_INVALID');
-    const result = await db.query(`SELECT id,status,total,updated_at FROM orders WHERE owner=$1
+    const result = await db.query(`SELECT id,status,total,updated_at,created_at,
+        (SELECT json_agg(json_build_object('sku',sku,'name',name,'quantity',quantity,'unit_price',unit_price) ORDER BY sku)
+         FROM order_lines WHERE order_id=orders.id) AS lines
+        FROM orders WHERE owner=$1
         AND ($2::text IS NULL OR id::text LIKE $2||'%') AND ($3::text IS NULL OR status=$3)
         AND ($4::uuid IS NULL OR (created_at,id)<(SELECT created_at,id FROM orders WHERE owner=$1 AND id=$4))
         ORDER BY created_at DESC,id DESC LIMIT 51`,[user,id ?? null,status ?? null,before ?? null]);

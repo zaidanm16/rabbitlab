@@ -9,6 +9,23 @@ await mkdir(evidence,{recursive:true});
 const executablePath=process.env.CHROMIUM_EXECUTABLE;
 const browser=await chromium.launch({headless:true,executablePath});
 const operator=process.env.OPERATOR_TOKEN;
+async function audit(page,label){
+  if(!process.env.AXE_SCRIPT)return;
+  await page.addScriptTag({path:process.env.AXE_SCRIPT});
+  const violations=await page.evaluate(async()=>{
+    const result=await window.axe.run({runOnly:['wcag2a','wcag2aa','wcag21aa']});
+    return result.violations.map(v=>[v.id,v.nodes.map(n=>n.target)]);
+  });
+  assert.deepEqual(violations,[],label);
+}
+async function hoverStyle(locator){
+  await locator.hover();
+  return locator.evaluate(async el=>{
+    await Promise.all(el.getAnimations().map(animation=>animation.finished));
+    const style=getComputedStyle(el);
+    return [style.backgroundColor,style.color,style.boxShadow];
+  });
+}
 async function bounded(page){
   assert.deepEqual(await page.locator('body *').evaluateAll(elements=>elements
     .filter(el=>/mono/i.test(getComputedStyle(el).fontFamily))
@@ -19,6 +36,29 @@ async function bounded(page){
   assert.equal(await page.locator('img').evaluateAll(images=>images.every(image=>image.complete&&image.naturalWidth>0)),true,'asset missing');
 }
 try {
+  const states=await browser.newPage({viewport:{width:390,height:844}});
+  let release;
+  const pending=new Promise(resolve=>{release=resolve;});
+  await states.route('**/api/v1/catalog',async route=>{
+    await pending;
+    await route.fulfill({status:503,body:''});
+  },{times:1});
+  await states.goto(url,{waitUntil:'domcontentloaded'});
+  await states.locator('main').getByText('Memuat produk dan stok…').waitFor();
+  release();
+  await states.locator('main').getByText('Katalog belum bisa dimuat.').waitFor();
+  await states.getByRole('button',{name:'Coba lagi'}).click();
+  await states.locator('.featured').waitFor();
+  await states.getByRole('textbox',{name:'Cari produk'}).fill('tidak-ada-produk');
+  await states.getByText('Produk tidak ditemukan').waitFor();
+  await states.getByRole('button',{name:'Lihat semua produk'}).click();
+  await states.locator('.cart-toggle').click();
+  await states.getByRole('button',{name:'Pilih produk'}).click();
+  await states.locator('article h2 a:focus').waitFor();
+  await states.goto(url+'/pesanan');
+  await states.getByText('Belum ada pesanan.').waitFor();
+  await states.getByRole('link',{name:'Mulai belanja'}).click();
+  await states.close();
   for (const [width,height] of [[390,844],[768,1024],[1440,900],[320,800]]) {
     const context=await browser.newContext({viewport:{width,height},reducedMotion:'reduce'});
     const page=await context.newPage();
@@ -27,6 +67,7 @@ try {
       await page.getByRole('heading',{name,exact:true}).waitFor();
     }
     await bounded(page);
+    if(width===390)await audit(page,'katalog');
     assert.equal(await page.getByText('Mode simulasi').count(),0);
     assert.equal(await page.locator('main').evaluate(el=>el.clientWidth===document.documentElement.clientWidth),true);
     await page.screenshot({path:`${evidence}/catalog-${width}.png`,fullPage:true});
@@ -37,19 +78,50 @@ try {
     await page.keyboard.press('Escape');
     await page.getByRole('dialog').waitFor({state:'hidden'});
     assert.match(await page.evaluate(()=>document.activeElement?.textContent??''),/Keranjang|\(0\)/);
+    const opener=page.getByRole('button',{name:'Perbesar foto Apple Magic Keyboard'});
+    const gallery=page.getByRole('dialog',{name:'Galeri produk'});
+    await opener.click();
+    await gallery.waitFor();
+    if(width===390)await audit(page,'galeri');
+    await page.keyboard.press('ArrowRight');
+    await gallery.getByRole('heading',{name:'Logitech MX Master 3S'}).waitFor();
+    await gallery.locator('img').evaluateAll(images=>Promise.all(images.map(img=>img.decode())));
+    assert.ok(await gallery.evaluate(el=>el.scrollWidth<=el.clientWidth));
+    if(width===1440||width===390)await page.screenshot({path:`${evidence}/gallery-${width}.png`});
+    await page.keyboard.press('Escape');
+    assert.ok(await opener.evaluate(el=>el===document.activeElement));
     const filters=page.getByRole('group',{name:'Pilih aktivitas'});
     for(const [label,name] of [['Mengetik','Apple Magic Keyboard'],['Navigasi','Logitech MX Master 3S'],['Audio','Audio-Technica ATH-M50']]){
       await filters.getByRole('button',{name:label}).click();
-      assert.equal(await page.locator('article h2').textContent(),name);
+      assert.ok((await page.locator('article h2').allTextContents()).includes(name));
+      assert.equal(await page.getByRole('article').count(),label==='Navigasi'?3:2);
       await bounded(page);
     }
     await filters.getByRole('button',{name:'Semua'}).click();
-    assert.equal(await page.getByRole('article').count(),3);
+    assert.equal(await page.getByRole('article').count(),7);
+    const sort=page.getByRole('combobox',{name:'Urutkan'});
+    await sort.click();
+    await page.keyboard.press('ArrowDown');
+    await page.keyboard.press('Enter');
+    assert.equal(await page.locator('article h2').first().textContent(),'Logitech MX Master 3S');
+    await sort.click();
+    await page.getByRole('option',{name:'Rekomendasi'}).click();
+    await page.getByRole('textbox',{name:'Cari produk'}).fill('airpods');
+    assert.equal(await page.locator('article h2').textContent(),'Apple AirPods Pro');
+    await page.getByRole('button',{name:'Hapus pencarian'}).click();
     if(width===1440){
+      const control=await hoverStyle(sort);
+      assert.equal(control[0],'rgb(247, 228, 216)');
+      assert.deepEqual(await hoverStyle(page.locator('.cart-toggle')),control);
+      assert.deepEqual(await hoverStyle(filters.getByRole('button',{name:'Audio'})),control);
+      await sort.click();
+      const option=await hoverStyle(page.getByRole('option',{name:'Harga tertinggi'}));
+      assert.deepEqual(option.slice(0,2),control.slice(0,2));
+      await page.keyboard.press('Escape');
       for(const card of await page.locator('.product').all()){
         await card.hover();
         await card.evaluate(el=>Promise.all(el.getAnimations({subtree:true}).map(a=>a.finished)));
-        assert.equal(await card.evaluate(el=>getComputedStyle(el).translate),'0px -4px');
+        assert.equal(await card.evaluate(el=>getComputedStyle(el).translate),'0px -2px');
         assert.ok(await card.locator('.photo img').evaluate(img=>parseFloat(getComputedStyle(img).scale)>1));
       }
       await page.mouse.move(0,0);
@@ -57,6 +129,32 @@ try {
       await bounded(page);
       await zoom.evaluate(element=>element.remove());
     }
+    await opener.click();
+    await gallery.getByRole('button',{name:'Tambah',exact:true}).click();
+    await gallery.getByRole('button',{name:'1 di keranjang'}).click();
+    await page.getByRole('dialog',{name:'Keranjang'}).getByText('Apple Magic Keyboard').waitFor();
+    const bag=page.getByRole('dialog',{name:'Keranjang'});
+    await bag.getByRole('link',{name:'Lihat keranjang'}).click();
+    await page.locator('main .cart-lines').waitFor();
+    if(width===390)await audit(page,'keranjang');
+    await bounded(page);
+    if(width===390||width===1440)await page.screenshot({path:`${evidence}/cart-${width}.png`,fullPage:true});
+    await page.getByRole('link',{name:'Lanjut ke checkout'}).click();
+    await page.getByRole('button',{name:'Buat pesanan'}).waitFor();
+    if(width===390)await audit(page,'checkout');
+    await bounded(page);
+    if(width===390||width===1440)await page.screenshot({path:`${evidence}/checkout-${width}.png`,fullPage:true});
+    await page.getByRole('link',{name:'Ubah',exact:true}).click();
+    await page.getByRole('button',{name:'Hapus Apple Magic Keyboard'}).click();
+    await page.getByText('Keranjang masih kosong').first().waitFor();
+    await page.locator('.suggestions a').first().click();
+    await page.locator('.product-detail').waitFor();
+    if(width===390)await audit(page,'halaman produk');
+    await bounded(page);
+    if(width===390||width===1440)await page.screenshot({path:`${evidence}/product-${width}.png`,fullPage:true});
+    await page.locator('.product-detail').getByRole('button',{name:'Tambah',exact:true}).click();
+    await page.locator('.product-extras .checkout').click();
+    await page.locator('main .cart-lines li').waitFor();
     await context.close();
   }
   const context=await browser.newContext({viewport:{width:1440,height:900},permissions:['clipboard-read','clipboard-write']});
@@ -87,10 +185,11 @@ try {
       await route.continue();
     }
   });
-  await desktop.getByRole('button',{name:'Buat pesanan'}).click();
-  await desktop.getByText('Respons belum diterima.',{exact:false}).waitFor();
+  await desktop.getByRole('link',{name:'Lanjut ke checkout'}).click();
+  await page.getByRole('button',{name:'Buat pesanan'}).click();
+  await page.getByText('Respons belum diterima.',{exact:false}).waitFor();
   await page.reload();
-  await desktop.getByRole('button',{name:'Coba lagi'}).click();
+  await page.getByRole('button',{name:'Coba lagi'}).click();
   await page.waitForURL('**/pesanan/*');
   assert.match(page.url(),new RegExp(orderId+'$'));
   await page.reload();
@@ -105,6 +204,7 @@ try {
   await page.locator('.timeline').evaluate(el=>Promise.all(el.getAnimations({subtree:true}).map(a=>a.finished)));
   await steps.first().click();
   await page.locator('.timeline details[open] .event-data').waitFor();
+  await audit(page,'detail pesanan');
   await steps.first().click();
   await page.getByRole('button',{name:'Salin nomor pesanan'}).click();
   assert.equal(await page.evaluate(()=>navigator.clipboard.readText()),orderId);
@@ -118,11 +218,38 @@ try {
   await page.setViewportSize({width:390,height:844});
   await bounded(page);
   await page.screenshot({path:`${evidence}/order-390.png`,fullPage:true});
+  await page.emulateMedia({media:'print'});
+  assert.ok(await page.locator('.receipt').isVisible());
+  assert.ok(await page.locator('.timeline').isHidden());
+  await page.emulateMedia({media:'screen'});
+  await page.getByRole('link',{name:'Semua pesanan'}).click();
+  await page.locator('.purchase-item').first().waitFor();
+  await audit(page,'riwayat pesanan');
+  const status=page.getByRole('combobox',{name:'Status'});
+  await status.click();
+  await page.getByRole('option',{name:'Pesanan selesai'}).click();
+  await page.getByPlaceholder('Cari nomor pesanan').fill(orderId.slice(0,8));
+  await page.getByRole('button',{name:'Cari'}).click();
+  await page.locator('.purchase-item').getByText('Apple Magic Keyboard').waitFor();
+  for(const width of [390,1440,320]){
+    await page.setViewportSize({width,height:900});
+    await bounded(page);
+    await page.screenshot({path:`${evidence}/orders-${width}.png`,fullPage:true});
+  }
+  await page.getByText('Lihat detail').click();
+  await page.waitForURL('**/pesanan/'+orderId);
+  await page.setViewportSize({width:390,height:844});
   const outsider=await browser.newContext();
   const outsiderPage=await outsider.newPage();
   await outsiderPage.goto(page.url());
   await outsiderPage.getByText('Pesanan tidak tersedia untuk sesi ini.').waitFor();
   await outsider.close();
+  await page.getByRole('button',{name:'Beli lagi'}).click();
+  await page.locator('main .cart-lines li').waitFor();
+  assert.equal(await page.locator('main .quantity span').textContent(),'2');
+  await page.getByRole('navigation').getByText('Pesanan').click();
+  await page.getByRole('button',{name:'Keranjang (2)'}).click();
+  await page.getByRole('dialog').getByText('Apple Magic Keyboard').waitFor();
 
   if(operator){
     const session=await context.request.post(url+'/api/v1/session',{headers:{origin:url,authorization:'Bearer '+operator},data:{demo:2}});
@@ -142,5 +269,7 @@ try {
     await page.getByRole('button',{name:'Coba lagi'}).click();
     await page.getByText('Koneksi terputus.',{exact:false}).waitFor({state:'hidden'});
   }
-  console.log('LULUS Playwright: empat viewport, filter aktivitas, fokus drawer, respons 202 putus, key tetap, reload, isolasi, decline, notifikasi tertunda, offline, salin nomor');
+  console.log('LULUS Playwright: kondisi kosong dan gagal, hover, dropdown, 7 SKU, keranjang, checkout, riwayat, beli lagi, empat viewport, filter aktivitas, fokus drawer, respons 202 putus, key tetap, reload, isolasi, salin nomor');
+  if(operator)console.log('LULUS skenario operator: decline, notifikasi tertunda, offline');
+  if(process.env.AXE_SCRIPT)console.log('LULUS pemeriksaan otomatis axe pada tujuh tampilan');
 } finally { await browser.close(); }
