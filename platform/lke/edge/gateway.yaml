@@ -7,6 +7,16 @@ spec:
   kubernetes:
     deployment:
       replicas: 2
+      podDisruptionBudget:
+        minAvailable: 1
+      pod:
+        topologySpreadConstraints:
+          - maxSkew: 1
+            topologyKey: kubernetes.io/hostname
+            whenUnsatisfiable: ScheduleAnyway
+            labelSelector:
+              matchLabels:
+                app.kubernetes.io/name: rabbitlab-nginx
       container:
         image:
           repository: ghcr.io/nginx/nginx-gateway-fabric/nginx

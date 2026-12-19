@@ -14,7 +14,7 @@ if ((dry)); then lab_identify; else lab_mutation; fi
 : "${LAB_CA_KEY:?Path ke private key CA RabbitLab}"
 if ((dry)); then
   printf 'DRY-RUN secret tls cert-manager/rabbitlab-ca <- %s, %s\n' "$LAB_CA_CERT" "$LAB_CA_KEY"
-  for namespace in rabbitlab rabbitlab-vault rabbitmq-system; do
+  for namespace in rabbitlab rabbitlab-vault rabbitmq-system observability; do
     printf 'DRY-RUN configmap %s/rabbitlab-trust <- %s\n' "$namespace" "$LAB_CA_CERT"
   done
   printf 'DRY-RUN secret rabbitlab/vault-ca <- %s\n' "$LAB_CA_CERT"
@@ -23,7 +23,7 @@ fi
 if ! lab_kubectl -n cert-manager get secret rabbitlab-ca >/dev/null 2>&1; then
   lab_kubectl -n cert-manager create secret tls rabbitlab-ca --cert="$LAB_CA_CERT" --key="$LAB_CA_KEY"
 fi
-for namespace in rabbitlab rabbitlab-vault rabbitmq-system; do
+for namespace in rabbitlab rabbitlab-vault rabbitmq-system observability; do
   lab_kubectl -n "$namespace" create configmap rabbitlab-trust --from-file=ca.crt="$LAB_CA_CERT" --dry-run=client -o yaml |
     lab_kubectl apply --server-side --field-manager=rabbitlab-platform -f -
 done

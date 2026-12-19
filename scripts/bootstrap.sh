@@ -72,9 +72,10 @@ namespaces() {
   local name
   for name in argocd cert-manager rabbitlab rabbitlab-vault cnpg-system rabbitmq-system vault-secrets-operator-system nginx-gateway keda observability; do
     if ((dry)); then
-      printf '  namespace/%s\n' "$name"
+      printf '  namespace/%s (pod-security enforce=baseline audit/warn=restricted)\n' "$name"
     else
       lab_kubectl create namespace "$name" --dry-run=client -o yaml | lab_kubectl apply --server-side --field-manager=rabbitlab-platform -f -
+      lab_kubectl label namespace "$name" pod-security.kubernetes.io/enforce=baseline pod-security.kubernetes.io/audit=restricted pod-security.kubernetes.io/warn=restricted --overwrite >/dev/null
     fi
   done
 }
@@ -104,6 +105,7 @@ case "$phase" in
     fi
     apply vault
     apply_file platform/policies/runtime.yaml
+    apply_file platform/policies/platform-network.yaml
     if ((dry)); then
       printf '  wait pod/vault-0 vault-1 vault-2 PodScheduled\n'
     else

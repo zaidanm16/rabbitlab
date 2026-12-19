@@ -1358,6 +1358,20 @@
                 "kubernetes.io/metadata.name": "cnpg-system"
               }
             }
+          },
+          {
+            "namespaceSelector": {
+              "matchLabels": {
+                "kubernetes.io/metadata.name": "observability"
+              }
+            }
+          },
+          {
+            "podSelector": {
+              "matchLabels": {
+                "app.kubernetes.io/name": "backup"
+              }
+            }
           }
         ],
         "ports": [
@@ -1496,6 +1510,23 @@
           {
             "podSelector": {
               "matchLabels": {
+                "app.kubernetes.io/name": "backup"
+              }
+            }
+          }
+        ],
+        "ports": [
+          {
+            "port": 15671,
+            "protocol": "TCP"
+          }
+        ]
+      },
+      {
+        "from": [
+          {
+            "podSelector": {
+              "matchLabels": {
                 "app.kubernetes.io/name": "broker"
               }
             }
@@ -1541,6 +1572,10 @@
         ],
         "ports": [
           {
+            "port": 15691,
+            "protocol": "TCP"
+          },
+          {
             "port": 15692,
             "protocol": "TCP"
           }
@@ -1550,6 +1585,84 @@
     "podSelector": {
       "matchLabels": {
         "app.kubernetes.io/name": "broker"
+      }
+    },
+    "policyTypes": [
+      "Ingress",
+      "Egress"
+    ]
+  }
+}
+---
+{
+  "apiVersion": "networking.k8s.io/v1",
+  "kind": "NetworkPolicy",
+  "metadata": {
+    "name": "net-backup",
+    "namespace": "rabbitlab"
+  },
+  "spec": {
+    "egress": [
+      {
+        "ports": [
+          {
+            "port": 5432,
+            "protocol": "TCP"
+          }
+        ],
+        "to": [
+          {
+            "podSelector": {
+              "matchLabels": {
+                "cnpg.io/cluster": "postgres"
+              }
+            }
+          }
+        ]
+      },
+      {
+        "ports": [
+          {
+            "port": 5671,
+            "protocol": "TCP"
+          },
+          {
+            "port": 15671,
+            "protocol": "TCP"
+          }
+        ],
+        "to": [
+          {
+            "podSelector": {
+              "matchLabels": {
+                "app.kubernetes.io/name": "broker"
+              }
+            }
+          }
+        ]
+      },
+      {
+        "ports": [
+          {
+            "port": 8200,
+            "protocol": "TCP"
+          }
+        ],
+        "to": [
+          {
+            "namespaceSelector": {
+              "matchLabels": {
+                "kubernetes.io/metadata.name": "rabbitlab-vault"
+              }
+            }
+          }
+        ]
+      }
+    ],
+    "ingress": [],
+    "podSelector": {
+      "matchLabels": {
+        "app.kubernetes.io/name": "backup"
       }
     },
     "policyTypes": [

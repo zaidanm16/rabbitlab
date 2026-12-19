@@ -119,6 +119,31 @@ spec:
 apiVersion: argoproj.io/v1alpha1
 kind: Application
 metadata:
+  name: rabbitlab-backup
+  namespace: argocd
+  labels:
+    app.kubernetes.io/part-of: rabbitlab
+spec:
+  project: rabbitlab
+  source:
+    repoURL: https://github.com/zaidanm16/rabbitlab.git
+    targetRevision: main
+    path: platform/lke/backup
+  destination:
+    server: https://kubernetes.default.svc
+    namespace: rabbitlab
+  syncPolicy:
+    automated:
+      selfHeal: true
+      prune: false
+    retry:
+      limit: 4
+      backoff: {duration: 5s, factor: 2, maxDuration: 60s}
+    syncOptions: [ServerSideApply=true, RespectIgnoreDifferences=true, PruneLast=true]
+---
+apiVersion: argoproj.io/v1alpha1
+kind: Application
+metadata:
   name: rabbitlab-edge
   namespace: argocd
   labels:

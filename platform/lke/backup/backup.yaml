@@ -1,0 +1,218 @@
+apiVersion: v1
+kind: PersistentVolumeClaim
+metadata:
+  name: backup-data
+  namespace: rabbitlab
+spec:
+  accessModes: [ReadWriteOnce]
+  storageClassName: linode-block-storage-retain
+  resources:
+    requests:
+      storage: 10Gi
+---
+apiVersion: v1
+kind: ServiceAccount
+metadata:
+  name: backup
+  namespace: rabbitlab
+automountServiceAccountToken: false
+---
+apiVersion: v1
+kind: ServiceAccount
+metadata:
+  name: backup-vault
+  namespace: rabbitlab
+automountServiceAccountToken: false
+---
+apiVersion: v1
+kind: ConfigMap
+metadata:
+  name: backup-scripts
+  namespace: rabbitlab
+data:
+  backup-postgres.sh: |
+    #!/bin/bash
+    set -euo pipefail
+    day=$(date -u +%Y%m%d)
+    dir="/backup/postgres/$day"
+    mkdir -p "$dir"
+    for pair in "order:$DB_ORDER_URL" "inventory:$DB_INVENTORY_URL" "payment:$DB_PAYMENT_URL" "provider:$DB_PROVIDER_URL" "notification:$DB_NOTIFICATION_URL" "audit:$DB_AUDIT_URL"; do
+      svc=${pair%%:*}
+      url=${pair#*:}
+      pg_dump "$url" -Fc --no-owner -f "$dir/$svc.dump"
+      pg_restore -l "$dir/$svc.dump" >/dev/null
+    done
+    (cd "$dir" && sha256sum -- *.dump > SHA256SUMS)
+    find /backup/postgres -mindepth 1 -maxdepth 1 -type d -mtime +7 -exec rm -rf {} +
+  backup-rabbit.mjs: |
+    import fs from 'node:fs';
+    import path from 'node:path';
+    const auth = Buffer.from(`${process.env.RABBIT_USER}:${process.env.RABBIT_PASS}`).toString('base64');
+    const res = await fetch('https://broker.rabbitlab.svc:15671/api/definitions', {
+      headers: {Authorization: `Basic ${auth}`},
+      signal: AbortSignal.timeout(15000)
+    });
+    if (!res.ok) throw new Error(`RabbitMQ HTTP ${res.status}`);
+    const body = await res.text();
+    JSON.parse(body);
+    const dir = '/backup/rabbit';
+    fs.mkdirSync(dir, {recursive: true});
+    const stamp = new Date().toISOString().replace(/[-:]/g, '').replace(/\..*/, 'Z');
+    fs.writeFileSync(path.join(dir, `definitions-${stamp}.json`), body);
+    const cutoff = Date.now() - 7 * 86400000;
+    for (const name of fs.readdirSync(dir)) {
+      const file = path.join(dir, name);
+      if (fs.statSync(file).mtimeMs < cutoff) fs.unlinkSync(file);
+    }
+  backup-vault.sh: |
+    #!/bin/sh
+    set -eu
+    mkdir -p /backup/vault
+    vault login -method=kubernetes mount=kubernetes role=backup-vault jwt="$(cat /var/run/secrets/vault/token)" >/dev/null
+    stamp=$(date -u +%Y%m%dT%H%M%SZ)
+    vault operator raft snapshot save "/backup/vault/vault-$stamp.snap"
+    find /backup/vault -name 'vault-*.snap' -mtime +7 -delete
+---
+apiVersion: batch/v1
+kind: CronJob
+metadata:
+  name: backup-postgres
+  namespace: rabbitlab
+spec:
+  schedule: "0 2 * * *"
+  concurrencyPolicy: Forbid
+  successfulJobsHistoryLimit: 3
+  failedJobsHistoryLimit: 3
+  jobTemplate:
+    spec:
+      backoffLimit: 2
+      template:
+        metadata:
+          labels: {app.kubernetes.io/name: backup}
+        spec:
+          serviceAccountName: backup
+          automountServiceAccountToken: false
+          restartPolicy: OnFailure
+          securityContext: {runAsNonRoot: true, runAsGroup: 1000, fsGroup: 1000, seccompProfile: {type: RuntimeDefault}}
+          containers:
+            - name: postgres
+              image: ghcr.io/cloudnative-pg/postgresql:17@sha256:3751df220f3dd3a01c07b532336a6ba63138cea302b9c2fea335de5ef375b1dc
+              command: ["/bin/bash", "/scripts/backup-postgres.sh"]
+              securityContext: {runAsUser: 26, runAsNonRoot: true, allowPrivilegeEscalation: false, readOnlyRootFilesystem: true, capabilities: {drop: [ALL]}}
+              env:
+                - {name: DB_ORDER_URL, valueFrom: {secretKeyRef: {name: db-order-migration, key: url}}}
+                - {name: DB_INVENTORY_URL, valueFrom: {secretKeyRef: {name: db-inventory-migration, key: url}}}
+                - {name: DB_PAYMENT_URL, valueFrom: {secretKeyRef: {name: db-payment-migration, key: url}}}
+                - {name: DB_PROVIDER_URL, valueFrom: {secretKeyRef: {name: db-provider-migration, key: url}}}
+                - {name: DB_NOTIFICATION_URL, valueFrom: {secretKeyRef: {name: db-notification-migration, key: url}}}
+                - {name: DB_AUDIT_URL, valueFrom: {secretKeyRef: {name: db-audit-migration, key: url}}}
+              volumeMounts:
+                - {name: scripts, mountPath: /scripts, readOnly: true}
+                - {name: backup, mountPath: /backup}
+                - {name: db-ca, mountPath: /db-ca, readOnly: true}
+          volumes:
+            - name: scripts
+              configMap: {name: backup-scripts, defaultMode: 0555}
+            - name: backup
+              persistentVolumeClaim: {claimName: backup-data}
+            - name: db-ca
+              secret: {secretName: postgres-ca, items: [{key: ca.crt, path: ca.crt}]}
+---
+apiVersion: batch/v1
+kind: CronJob
+metadata:
+  name: backup-rabbit
+  namespace: rabbitlab
+spec:
+  schedule: "30 2 * * *"
+  concurrencyPolicy: Forbid
+  successfulJobsHistoryLimit: 3
+  failedJobsHistoryLimit: 3
+  jobTemplate:
+    spec:
+      backoffLimit: 2
+      template:
+        metadata:
+          labels: {app.kubernetes.io/name: backup}
+        spec:
+          serviceAccountName: backup
+          automountServiceAccountToken: false
+          restartPolicy: OnFailure
+          securityContext: {runAsNonRoot: true, runAsUser: 1000, runAsGroup: 1000, fsGroup: 1000, seccompProfile: {type: RuntimeDefault}}
+          containers:
+            - name: rabbitmq
+              image: rabbitlab.local/node
+              command: ["node", "/scripts/backup-rabbit.mjs"]
+              securityContext: {allowPrivilegeEscalation: false, readOnlyRootFilesystem: true, capabilities: {drop: [ALL]}}
+              env:
+                - {name: NODE_EXTRA_CA_CERTS, value: /trust/ca.crt}
+                - {name: RABBIT_USER, valueFrom: {secretKeyRef: {name: broker-default-user, key: username}}}
+                - {name: RABBIT_PASS, valueFrom: {secretKeyRef: {name: broker-default-user, key: password}}}
+              volumeMounts:
+                - {name: scripts, mountPath: /scripts, readOnly: true}
+                - {name: backup, mountPath: /backup}
+                - {name: trust, mountPath: /trust, readOnly: true}
+                - {name: tmp, mountPath: /tmp}
+          volumes:
+            - name: scripts
+              configMap: {name: backup-scripts, defaultMode: 0555}
+            - name: backup
+              persistentVolumeClaim: {claimName: backup-data}
+            - name: trust
+              configMap: {name: rabbitlab-trust}
+            - name: tmp
+              emptyDir: {sizeLimit: 32Mi}
+---
+apiVersion: batch/v1
+kind: CronJob
+metadata:
+  name: backup-vault
+  namespace: rabbitlab
+spec:
+  schedule: "0 3 * * *"
+  concurrencyPolicy: Forbid
+  successfulJobsHistoryLimit: 3
+  failedJobsHistoryLimit: 3
+  jobTemplate:
+    spec:
+      backoffLimit: 2
+      template:
+        metadata:
+          labels: {app.kubernetes.io/name: backup}
+        spec:
+          serviceAccountName: backup-vault
+          automountServiceAccountToken: false
+          restartPolicy: OnFailure
+          securityContext: {runAsNonRoot: true, runAsUser: 100, runAsGroup: 1000, fsGroup: 1000, seccompProfile: {type: RuntimeDefault}}
+          containers:
+            - name: vault
+              image: hashicorp/vault:2.2.2@sha256:18c03dcc5589b1a67eb3c7bd74d6982747f0d835a285516b87e3992f085de5a4
+              command: ["/bin/sh", "/scripts/backup-vault.sh"]
+              securityContext: {allowPrivilegeEscalation: false, readOnlyRootFilesystem: true, capabilities: {drop: [ALL]}}
+              env:
+                - {name: HOME, value: "/tmp"}
+                - {name: VAULT_ADDR, value: "https://vault-active.rabbitlab-vault.svc:8200"}
+                - {name: VAULT_CACERT, value: "/vault-ca/ca.crt"}
+                - {name: VAULT_TLS_SERVER_NAME, value: "vault-active.rabbitlab-vault.svc"}
+              volumeMounts:
+                - {name: scripts, mountPath: /scripts, readOnly: true}
+                - {name: backup, mountPath: /backup}
+                - {name: vault-ca, mountPath: /vault-ca, readOnly: true}
+                - {name: vault-token, mountPath: /var/run/secrets/vault, readOnly: true}
+                - {name: tmp, mountPath: /tmp}
+          volumes:
+            - name: scripts
+              configMap: {name: backup-scripts, defaultMode: 0555}
+            - name: backup
+              persistentVolumeClaim: {claimName: backup-data}
+            - name: vault-ca
+              secret: {secretName: vault-ca, items: [{key: ca.crt, path: ca.crt}]}
+            - name: vault-token
+              projected:
+                sources:
+                  - serviceAccountToken:
+                      path: token
+                      audience: vault
+                      expirationSeconds: 600
+            - name: tmp
+              emptyDir: {sizeLimit: 32Mi}

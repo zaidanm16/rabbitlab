@@ -1,7 +1,17 @@
 controller:
   type: deployment
   replicas: 1
+  volumes:
+    extra:
+      - name: trust
+        configMap:
+          name: rabbitlab-trust
 alloy:
+  mounts:
+    extra:
+      - name: trust
+        mountPath: /etc/alloy/trust
+        readOnly: true
   resources:
     requests: {cpu: 150m, memory: 192Mi}
     limits: {cpu: 700m, memory: 512Mi}

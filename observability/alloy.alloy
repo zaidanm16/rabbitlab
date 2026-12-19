@@ -42,7 +42,7 @@ discovery.relabel "broker" {
   }
   rule {
     source_labels = ["__meta_kubernetes_pod_container_port_number"]
-    regex         = "15692"
+    regex         = "15691"
     action        = "keep"
   }
   rule {
@@ -52,8 +52,107 @@ discovery.relabel "broker" {
 }
 prometheus.scrape "rabbitmq" {
   targets         = discovery.relabel.broker.output
+  scheme          = "https"
   metrics_path    = "/metrics/per-object"
   scrape_interval = "15s"
+  tls_config {
+    ca_file     = "/etc/alloy/trust/ca.crt"
+    server_name = "broker.rabbitlab.svc"
+  }
+  forward_to      = [prometheus.remote_write.metrics.receiver]
+}
+discovery.relabel "cnpg" {
+  targets = discovery.kubernetes.lab.targets
+  rule {
+    source_labels = ["__meta_kubernetes_pod_label_cnpg_io_cluster"]
+    regex         = "postgres"
+    action        = "keep"
+  }
+  rule {
+    source_labels = ["__meta_kubernetes_pod_container_port_number"]
+    regex         = "9187"
+    action        = "keep"
+  }
+  rule {
+    source_labels = ["__meta_kubernetes_pod_name"]
+    target_label  = "pod"
+  }
+}
+prometheus.scrape "cnpg" {
+  targets         = discovery.relabel.cnpg.output
+  scrape_interval = "30s"
+  forward_to      = [prometheus.remote_write.metrics.receiver]
+}
+discovery.kubernetes "platform" {
+  role = "pod"
+  namespaces {
+    names = ["cert-manager", "argocd", "nginx-gateway"]
+  }
+}
+discovery.relabel "cert_manager" {
+  targets = discovery.kubernetes.platform.targets
+  rule {
+    source_labels = ["__meta_kubernetes_namespace"]
+    regex         = "cert-manager"
+    action        = "keep"
+  }
+  rule {
+    source_labels = ["__meta_kubernetes_pod_container_port_number"]
+    regex         = "9402"
+    action        = "keep"
+  }
+  rule {
+    source_labels = ["__meta_kubernetes_pod_name"]
+    target_label  = "pod"
+  }
+}
+prometheus.scrape "cert_manager" {
+  targets         = discovery.relabel.cert_manager.output
+  scrape_interval = "30s"
+  forward_to      = [prometheus.remote_write.metrics.receiver]
+}
+discovery.relabel "argocd" {
+  targets = discovery.kubernetes.platform.targets
+  rule {
+    source_labels = ["__meta_kubernetes_namespace"]
+    regex         = "argocd"
+    action        = "keep"
+  }
+  rule {
+    source_labels = ["__meta_kubernetes_pod_container_port_number"]
+    regex         = "8082|8083|8084"
+    action        = "keep"
+  }
+  rule {
+    source_labels = ["__meta_kubernetes_pod_name"]
+    target_label  = "pod"
+  }
+}
+prometheus.scrape "argocd" {
+  targets         = discovery.relabel.argocd.output
+  scrape_interval = "30s"
+  forward_to      = [prometheus.remote_write.metrics.receiver]
+}
+discovery.relabel "ngf" {
+  targets = discovery.kubernetes.platform.targets
+  rule {
+    source_labels = ["__meta_kubernetes_namespace"]
+    regex         = "nginx-gateway"
+    action        = "keep"
+  }
+  rule {
+    source_labels = ["__meta_kubernetes_pod_container_port_number"]
+    regex         = "9113"
+    action        = "keep"
+  }
+  rule {
+    source_labels = ["__meta_kubernetes_pod_name"]
+    target_label  = "pod"
+  }
+}
+prometheus.scrape "ngf" {
+  targets         = discovery.relabel.ngf.output
+  scrape_interval = "30s"
   forward_to      = [prometheus.remote_write.metrics.receiver]
 }
 prometheus.scrape "kube_state_metrics" {

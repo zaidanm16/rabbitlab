@@ -32,7 +32,15 @@ def main():
     if "kubernetes/" not in auth:call(["auth","enable","kubernetes"])
     mounts=json.loads(call(["secrets","list","-format=json"]))
     if "kv/" not in mounts:call(["secrets","enable","-path=kv","kv-v2"])
+    audits=json.loads(call(["audit","list","-format=json"]))
+    if "file/" not in audits:call(["audit","enable","-path=file","file","file_path=/dev/stdout"])
     put("auth/kubernetes/config",{"kubernetes_host":"https://kubernetes.default.svc:443","disable_local_ca_jwt":False})
+    backup_policy='path "sys/storage/raft/snapshot" { capabilities = ["read"] }'
+    subprocess.run(["vault","policy","write","backup-snapshot","-"],input=backup_policy,text=True,check=True,stdout=subprocess.DEVNULL)
+    put("auth/kubernetes/role/backup-snapshot",{
+        "bound_service_account_names":["backup-vault"],"bound_service_account_namespaces":["rabbitlab"],
+        "audience":"vault","token_policies":["backup-snapshot"],"token_ttl":"10m","token_max_ttl":"20m",
+    })
     values={"order-auth":{"session":secrets.token_hex(32),"operator":secrets.token_hex(32)}}
     for svc in ("order","inventory","payment","provider","notification","audit"):
         database=[(f"db-{svc}",f"{svc}_runtime"),(f"db-{svc}-migration",f"{svc}_migration")]

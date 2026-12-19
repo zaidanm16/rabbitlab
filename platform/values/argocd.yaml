@@ -5,9 +5,20 @@ configs:
     timeout.reconciliation: 120s
   secret:
     createSecret: true
+  rbac:
+    create: true
+    policy.default: role:readonly
 server:
+  replicas: 2
+  podDisruptionBudget: {enabled: true, minAvailable: 1}
   service: {type: ClusterIP}
   ingress: {enabled: false}
+controller:
+  replicas: 2
+  podDisruptionBudget: {enabled: true, minAvailable: 1}
+repoServer:
+  replicas: 2
+  podDisruptionBudget: {enabled: true, minAvailable: 1}
 applicationset:
   enabled: false
 notifications:

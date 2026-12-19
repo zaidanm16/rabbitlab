@@ -207,13 +207,16 @@ def network():
     yield policy("migration",selector("migration"),[],[outbound([db],5432)])
     db_clients=[peer(name) for name,(_,database_name,_) in WORKLOADS.items() if database_name]+[peer("migration")]
     yield policy("postgres",{"cnpg.io/cluster":"postgres"},
-      [inbound(db_clients+[db,peer(namespace="cnpg-system")],5432,8000,9187)],
+      [inbound(db_clients+[db,peer(namespace="cnpg-system"),peer(namespace="observability"),peer("backup")],5432,8000,9187)],
       [outbound([db],5432,8000),{"ports":ports(443,6443)}])
     broker_clients=[peer(name) for name in sorted(CONSUMERS|PUBLISHERS)]
     yield policy("broker",selector("broker"),
-      [inbound(broker_clients+[peer(namespace="keda")],5671),inbound([broker],4369,25672),
-       inbound([peer(namespace="rabbitmq-system")],15671),inbound([peer(namespace="observability")],15692)],
+      [inbound(broker_clients+[peer(namespace="keda")],5671),inbound([peer("backup")],15671),
+       inbound([broker],4369,25672),inbound([peer(namespace="rabbitmq-system")],15671),
+       inbound([peer(namespace="observability")],15691,15692)],
       [outbound([broker],4369,25672),{"ports":ports(443,6443)}])
+    yield policy("net-backup",selector("backup"),[],
+      [outbound([db],5432),outbound([broker],5671,15671),outbound([peer(namespace="rabbitlab-vault")],8200)])
 
 def write(folder,name,content,check):
     path=BASE/folder/name
@@ -224,7 +227,7 @@ def serial(documents):
     return "".join("---\n"+json.dumps(doc,sort_keys=True,indent=2)+"\n" for doc in documents)
 def kustomization(files,folder):
     text="apiVersion: kustomize.config.k8s.io/v1beta1\nkind: Kustomization\nresources:\n"+"".join("  - "+file+"\n" for file in files)
-    targets={"apps":("node","go","payment","store"),"migrations":("migrations",)}.get(folder,())
+    targets={"apps":("node","go","payment","store"),"migrations":("migrations",),"backup":("node",)}.get(folder,())
     if targets:
         text+="images:\n"
         for key in targets:
@@ -241,12 +244,13 @@ def main():
     resources={
       "certificates":{"certificates.yaml":None},
       "access":{"vault-sync.yaml":serial(access())},
-      "state":{"broker.yaml":None,"postgres.yaml":serial(database())},
+      "state":{"broker.yaml":None,"broker-pdb.yaml":None,"postgres.yaml":serial(database())},
       "topology":{"rabbitmq.yaml":subprocess.check_output(["python3",str(ROOT/"scripts/topology.py"),"lke"],text=True)},
       "migrations":{"jobs.yaml":serial(migrations())},
       "apps":{"workloads.yaml":serial(obj for args in WORKLOADS.items() for obj in deployment(args[0],*args[1])),
               "network.yaml":serial(network()),"kong-config.yaml":None,"keda.yaml":None},
       "edge":{"gateway.yaml":None},
+      "backup":{"backup.yaml":None},
     }
     for folder,files in resources.items():
         for file,content in files.items():

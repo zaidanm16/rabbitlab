@@ -1,9 +1,21 @@
 crds: {enabled: true, keep: true}
+replicaCount: 2
+podDisruptionBudget:
+  enabled: true
+  minAvailable: 1
 resources:
   requests: {cpu: 40m, memory: 64Mi}
 webhook:
+  replicaCount: 2
+  podDisruptionBudget:
+    enabled: true
+    minAvailable: 1
   resources:
     requests: {cpu: 40m, memory: 64Mi}
 cainjector:
+  replicaCount: 2
+  podDisruptionBudget:
+    enabled: true
+    minAvailable: 1
   resources:
     requests: {cpu: 40m, memory: 64Mi}
