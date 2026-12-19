@@ -3,6 +3,9 @@
 import argparse
 import json
 import os
+import shutil
+import subprocess
+import sys
 import urllib.error
 import urllib.request
 from pathlib import Path
@@ -133,8 +136,91 @@ def delete_volumes(volumes, require_word="DELETE"):
             print(f"  GAGAL #{volume['id']}: {error}")
 
 
-def interactive():
-    print("Linode Lab CLI (token dibaca dari LINODE_TOKEN / ~/.local/share/rabbitlab/linode-token)")
+def unattached_volumes(data):
+    return [v for v in data["volumes"] if not v.get("linode_id") and v.get("status") == "active"]
+
+
+def fzf_available():
+    return bool(shutil.which("fzf")) and sys.stdin.isatty() and sys.stdout.isatty()
+
+
+def fzf_pick(options, prompt, header=None, multi=False):
+    args = ["fzf", "--height=60%", "--layout=reverse", "--prompt", prompt + " ",
+            "--pointer=>", "--info=inline", "--no-mouse"]
+    if header:
+        args += ["--header", header]
+    if multi:
+        args += ["--multi", "--marker=*", "--bind", "ctrl-a:select-all,ctrl-d:deselect-all"]
+    process = subprocess.run(args, input="\n".join(options) + "\n", text=True, capture_output=True)
+    if process.returncode != 0:
+        return [] if multi else None
+    lines = [line for line in process.stdout.splitlines() if line]
+    return lines if multi else (lines[0] if lines else None)
+
+
+def volume_option(volume):
+    note = "[BACKUP-DATA Retain]" if is_backup(volume) else ""
+    attached = "-" if not volume.get("linode_id") else str(volume["linode_id"])
+    return f"{volume['id']:<10} {str(volume.get('label', ''))[:28]:<28} {str(volume.get('size', 0)) + 'G':>6} " \
+           f"{volume.get('status', '-'):<8} {attached:<10} {note}"
+
+
+def choose_volumes_fzf(volumes):
+    options = [volume_option(v) for v in sorted(volumes, key=lambda v: (v.get("size", 0), v.get("id", 0)), reverse=True)]
+    picked = fzf_pick(options, "Pilih volume>",
+                      "TAB=pilih banyak  Ctrl-A=semua  Enter=lanjut  Esc=batal", multi=True)
+    ids = set()
+    for line in picked:
+        first = line.strip().split()[0]
+        if first.isdigit():
+            ids.add(int(first))
+    return [v for v in volumes if v["id"] in ids]
+
+
+def interactive_fzf():
+    print("Linode Lab CLI (fzf) — token dibaca dari LINODE_TOKEN / ~/.local/share/rabbitlab/linode-token")
+    actions = [
+        "Ringkasan resource + billing",
+        "Daftar semua resource",
+        "Pilih & hapus volume Unattached (multi-select)",
+        "Hapus semua volume Unattached KECUALI backup-data",
+        "Hapus semua volume Unattached TERMASUK backup-data",
+        "Keluar",
+    ]
+    while True:
+        try:
+            choice = fzf_pick(actions, "Aksi>", "Esc=batal/keluar")
+            if choice is None or choice == "Keluar":
+                return
+            if choice.startswith("Ringkasan"):
+                print_summary(load())
+            elif choice.startswith("Daftar"):
+                print_summary(load())
+            elif choice.startswith("Pilih & hapus"):
+                data = load()
+                unattached = unattached_volumes(data)
+                if not unattached:
+                    print("Tidak ada volume Unattached.")
+                    continue
+                chosen = choose_volumes_fzf(unattached)
+                if not chosen:
+                    print("Tidak ada volume dipilih.")
+                    continue
+                has_backup = any(is_backup(v) for v in chosen)
+                delete_volumes(chosen, "DELETE-BACKUP" if has_backup else "DELETE")
+            elif choice.startswith("Hapus semua volume Unattached KECUALI"):
+                delete_volumes([v for v in unattached_volumes(load()) if not is_backup(v)])
+            elif choice.startswith("Hapus semua volume Unattached TERMASUK"):
+                delete_volumes(unattached_volumes(load()), "DELETE-BACKUP")
+        except RuntimeError as error:
+            print(f"ERROR: {error}")
+        except KeyboardInterrupt:
+            print("\nKeluar.")
+            return
+
+
+def interactive_numbered():
+    print("Linode Lab CLI (fzf tidak tersedia / bukan terminal) — token dibaca dari LINODE_TOKEN / ~/.local/share/rabbitlab/linode-token")
     while True:
         print("""
 1) Ringkasan resource + billing
@@ -157,7 +243,7 @@ q) Keluar
                     print("  Linode :", [(n.get("id"), n.get("label")) for n in data["linodes"]])
                 continue
             data = load()
-            unattached = [v for v in data["volumes"] if not v.get("linode_id") and v.get("status") == "active"]
+            unattached = unattached_volumes(data)
             if choice == "3":
                 delete_volumes([v for v in unattached if not is_backup(v)])
             elif choice == "4":
@@ -179,6 +265,13 @@ q) Keluar
         except KeyboardInterrupt:
             print("\nKeluar.")
             return
+
+
+def interactive():
+    if fzf_available():
+        interactive_fzf()
+    else:
+        interactive_numbered()
 
 
 def main():
