@@ -17,4 +17,4 @@ images:
     digest: sha256:d8c5f898d7bd2a72f6c49ba94bb83130cba7262e1a396e6916f6cb53a643b60b
   - name: rabbitlab.local/store
     newName: ghcr.io/zaidanm16/rabbitlab-store
-    digest: sha256:6e575ae93e7d366203d3b13bddf88101ad4a1beab4fb2f6b339a68d8e031cc48
+    digest: sha256:98ba7a25f61fb7eeda4adf006ea18ee2e6731e5e347cc1c43e4a32b85f7cf6ce

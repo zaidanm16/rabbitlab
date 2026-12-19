@@ -1,6 +1,6 @@
 # Status implementasi RabbitLab
 
-Workspace menerapkan spesifikasi RabbitLab dengan profil disposable lokal dan profil Kubernetes LKE. Repo publik ada di `https://github.com/zaidanm16/rabbitlab`; image GHCR public (`rabbitlab-node`, `rabbitlab-go`, `rabbitlab-payment`, `rabbitlab-store`, `rabbitlab-migrations`) dipublikasikan dari commit `0570c8e` dan digest-nya dicatat di [gitops/images.json](../gitops/images.json). Evidence lokal lama tetap mencatat waktu dan versi artefak tanpa commit SHA.
+Workspace menerapkan spesifikasi RabbitLab dengan profil disposable lokal dan profil Kubernetes LKE. Repo publik ada di `https://github.com/zaidanm16/rabbitlab`; image GHCR public (`rabbitlab-node`, `rabbitlab-go`, `rabbitlab-payment`, `rabbitlab-store`, `rabbitlab-migrations`) dipublikasikan dari workflow rilis dan digest-nya dicatat di [gitops/images.json](../gitops/images.json) (`store` dari commit `7f7f8c3`, `go` dari `e1f38b2`, lainnya dari `0570c8e`). Evidence lokal lama tetap mencatat waktu dan versi artefak tanpa commit SHA.
 
 | Persyaratan | Implementasi | Perintah atau bukti | Status |
 |---|---|---|---|
