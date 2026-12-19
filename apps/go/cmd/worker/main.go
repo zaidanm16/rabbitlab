@@ -68,7 +68,7 @@ func run() error {
 		handle = commerce.Inventory
 		r.Get("/internal/stock", stock(db))
 	case "audit":
-		table = "audit_events"
+		table = "outbox" // audit_runtime hanya punya INSERT pada audit_events
 		domain.Name = "audit"
 		domain.Types = []string{"#"}
 		handle = commerce.Audit
