@@ -123,7 +123,7 @@ function App(){
   return <>
     <a className="skip" href="#main">Langsung ke konten</a>
     <header><div className="header-inner"><Brand/><nav aria-label="Navigasi utama"><a href="/" aria-current={shop?'page':undefined}>Produk</a><a href="/pesanan" aria-current={!shop?'page':undefined}>Pesanan</a></nav>
-      <div className="actions"><span className="simulation"><i/>Mode simulasi</span><button ref={headerCart} aria-label={`Keranjang (${count})`} className="cart-toggle secondary" onClick={()=>setDrawer(true)}><Icon name="cart" size={18}/><span>Keranjang</span> ({count})</button></div>
+      <div className="actions"><button ref={headerCart} aria-label={`Keranjang (${count})`} className="cart-toggle secondary" onClick={()=>setDrawer(true)}><Icon name="cart" size={18}/><span>Keranjang</span> ({count})</button></div>
     </div></header>
     <main id="main" tabIndex={-1}>
       {shop?<><div className="page-title shop-heading"><h1>Periferal meja kerja.</h1>
@@ -185,7 +185,7 @@ function OrderList(){
     </form>
     {state==='loading'?<Skeleton/>:state==='error'?<Failure retry={()=>setRetry(retry+1)}/>:rows.length===0?
       <div className="feedback"><p>{query||status?'Tidak ada pesanan yang cocok.':'Belum ada pesanan.'}</p><a href="/">Lihat produk</a></div>:
-      <ul className="order-list">{rows.map(row=><li key={row.id}><a href={'/pesanan/'+row.id}><div><strong className="mono">{row.id}</strong><small>{dateWib(row.updated_at)}</small></div><Status status={row.status}/><strong>{rupiah.format(row.total)}</strong><Icon name="arrow"/></a></li>)}</ul>}
+      <ul className="order-list">{rows.map(row=><li key={row.id}><a href={'/pesanan/'+row.id}><div><strong className="order-id">{row.id}</strong><small>{dateWib(row.updated_at)}</small></div><Status status={row.status}/><strong>{rupiah.format(row.total)}</strong><Icon name="arrow"/></a></li>)}</ul>}
     {state==='ready'&&(next||cursor)&&<div className="pagination">{cursor&&<button className="secondary" onClick={()=>setCursor('')}>Halaman awal</button>}{next&&<button className="secondary" onClick={()=>setCursor(next)}>Berikutnya</button>}</div>}
   </>;
 }
@@ -194,7 +194,6 @@ function OrderDetail({id}:{id:string}){
   const [state,setState]=useState('loading');
   const [retry,setRetry]=useState(0);
   const [copy,setCopy]=useState('');
-  const [recent,setRecent]=useState<string[]>([]);
   const [inbox,setInbox]=useState<{message:string;delivered_at:string}[]|null>(null);
   const [inboxError,setInboxError]=useState(false);
   const accepted=sessionStorage.getItem('rabbitlab.accepted')===id;
@@ -208,10 +207,6 @@ function OrderDetail({id}:{id:string}){
         if(res.status!==304){
           const next=await res.json() as Order;
           if(cancelled)return;
-          if(last){
-            const prior=new Set(last.history.map(event=>event.event_type));
-            setRecent(next.history.filter(event=>!prior.has(event.event_type)).map(event=>event.event_type));
-          }else setRecent([]);
           last=next;tag=res.headers.get('etag')??'';
         }
         if(cancelled)return;
@@ -249,7 +244,7 @@ function OrderDetail({id}:{id:string}){
         {order.status==='PAYMENT_REVIEW'&&<p>Jangan buat pesanan baru. Hasil pembayaran sedang diperiksa.</p>}
         {order.status==='COMPENSATING'&&<p>Stok sedang dikembalikan.</p>}
         {order.status==='CANCELLED'&&<p>{order.reason==='stock'?'Pembayaran belum dilakukan.':'Stok sudah dikembalikan.'}</p>}
-        <div className="order-number"><div><small>Nomor pesanan</small><strong className="mono">{id}</strong></div><button className="secondary" aria-label="Salin nomor pesanan" onClick={()=>void copyOrder()}><Icon name="copy" size={17}/></button></div>
+        <div className="order-number"><div><small>Nomor pesanan</small><strong className="order-id">{id}</strong></div><button className="secondary" aria-label="Salin nomor pesanan" onClick={()=>void copyOrder()}><Icon name="copy" size={17}/></button></div>
         <span role="status" className="small">{copy}</span><p className="small">Diperbarui {dateWib(order.updated_at)}</p>
         <ul className="receipt-lines">{order.lines.map(line=><li key={line.sku}><div><strong>{line.name}</strong><small>{line.quantity} × {rupiah.format(line.unit_price)}</small></div><strong>{rupiah.format(line.quantity*line.unit_price)}</strong></li>)}</ul>
         <div className="total"><span>Total transaksi</span><strong>{rupiah.format(order.total)}</strong></div>
@@ -258,7 +253,8 @@ function OrderDetail({id}:{id:string}){
           {inbox?.map(item=><p className="inbox" key={item.delivered_at}>{item.message}<small>{dateWib(item.delivered_at)}</small></p>)}
         </div>
       </article>
-      <section className="timeline"><h2>Perjalanan pesanan</h2><ol>{order.history.map(record=><li key={record.event_type} className={recent.includes(record.event_type)?'fresh-event':undefined}>
+      <section className="timeline"><h2>Perjalanan pesanan</h2><ol>{order.history.map((record,index)=>
+        <li key={record.event_type} style={{'--step-delay':Math.min(index*110,660)+'ms'} as React.CSSProperties}>
         <details><summary><span className="dot"><Icon name={record.event_type.includes('declined')?'close':record.event_type.includes('uncertain')?'time':'check'} size={13}/></span>
           <time dateTime={record.occurred_at} title={dateWib(record.occurred_at)}>{timeWib(record.occurred_at)}</time><strong>{messages[record.event_type]??'Pesanan diperbarui'}</strong><span className="service">{record.source.split('/').at(-1)}</span>
         </summary><div className="event-data"><div>{dateWib(record.occurred_at)}</div><div>{record.event_type}</div><div>Korelasi {id}</div><div>Percobaan {record.delivery_attempt ?? 1}</div>

@@ -39,17 +39,18 @@ Acuan visual adalah [Apple DESIGN.md dari VoltAgent](https://github.com/VoltAgen
 
 ## Katalog dan checkout
 
-- Gunakan header tipis dengan identitas RabbitLab, Produk, Pesanan, status Mode simulasi, dan jumlah barang di keranjang.
+- Gunakan seluruh lebar halaman dengan jarak tepi 24 px di desktop dan 14 px di ponsel. Gunakan header tipis dengan identitas RabbitLab, Produk, Pesanan, dan jumlah barang di keranjang.
 - Adaptasi referensi Awwwards menggunakan galeri sederhana dari Almada Label, fokus pada satu produk dan aksi langsung dari OKAPA, serta pengelompokan berdasarkan aktivitas dari Logitech G The 360° Racing Studio.
 - Filter Semua, Mengetik, Navigasi, dan Audio hanya mengubah produk yang ditampilkan. Pertahankan isi dan total keranjang saat beralih filter. Header tetap terlihat saat menggulir. Saat area konten mencapai 1052 px, tampilkan keranjang di kolom kanan di samping produk sekunder.
 - Tampilkan Apple Magic Keyboard pada panel arang. Tampilkan Logitech MX Master 3S dan Audio-Technica ATH-M50 pada kartu putih. Foto dipertahankan utuh di bidang gambar, dengan sumber dan lisensi di [kredit aset](apps/store/public/assets/README.txt).
-- Judul memakai font sistem atau Inter lokal. IBM Plex Mono lokal dipakai untuk ID dan waktu. Pertahankan bidang foto yang lapang. Gunakan biru untuk aksi, tautan, dan fokus. Hijau, amber dan merah memberi informasi status bersama teks dan ikon.
+- Seluruh antarmuka memakai font sans-serif sistem atau Inter lokal, termasuk nomor pesanan, kuantitas, waktu, dan detail peristiwa. Pertahankan bidang foto yang lapang. Gunakan biru untuk aksi, tautan, dan fokus. Hijau, amber dan merah memberi informasi status bersama teks dan ikon.
 - Harga dan jumlah tersedia berasal dari API lab. SKU internal, harga simulasi, dan stok awal tetap memakai identitas dataset yang sama. Keranjang menampilkan thumbnail, kuantitas, subtotal, dan total. Aksi checkout menampilkan bahwa pembayaran disimulasikan dan tidak ada uang yang ditarik.
 - Tahan isi keranjang selama submit. Retry setelah respons tidak pasti memakai key dan payload lama. Setelah HTTP 202, detail menampilkan bukti dari backend.
 
 ## Pesanan dan aksesibilitas
 
 - Detail menempatkan struk di samping timeline arang di layar lebar. Pisahkan status pembayaran, stok, dan notifikasi. Gunakan nomor pesanan yang bisa disalin, waktu WIB, dan harga rupiah. Timeline memakai event aktual dengan waktu kejadian dan waktu diterima bila berbeda.
+- Setiap langkah Perjalanan pesanan muncul berurutan dengan animasi penanda dan garis penghubung. Pertahankan langkah lama saat polling.
 - Daftar pesanan mendukung pencarian nomor, filter status, pagination, keadaan kosong dan gagal. Detail dapat dimuat ulang. Akses lintas sesi memperlihatkan pesan generik.
-- Fokus terlihat, target sentuh minimum 44 px, feedback memakai aria-live, dan drawer mendukung Escape serta fokus kembali. Hormati prefers-reduced-motion. Pada layar kecil, susun kartu dan detail satu kolom.
+- Fokus terlihat, target sentuh minimum 44 px, feedback memakai aria-live, dan drawer mendukung Escape serta fokus kembali. Saat hover atau fokus di kartu, naikkan kartu 4 px dan perbesar foto 3,5% tanpa mengubah tata letak. Animasi kartu dan Perjalanan pesanan tetap aktif saat prefers-reduced-motion diatur ke reduce. Transisi tombol mengikuti preferensi sistem. Pada layar kecil, susun kartu dan detail satu kolom.
 - Simpan bukti Playwright untuk viewport 320, 390, 768 dan 1440 px. Uji aset tampil, checkout, perubahan kuantitas, timeout, reload, dan isolasi sesi.

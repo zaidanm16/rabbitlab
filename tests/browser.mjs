@@ -10,6 +10,9 @@ const executablePath=process.env.CHROMIUM_EXECUTABLE;
 const browser=await chromium.launch({headless:true,executablePath});
 const operator=process.env.OPERATOR_TOKEN;
 async function bounded(page){
+  assert.deepEqual(await page.locator('body *').evaluateAll(elements=>elements
+    .filter(el=>/mono/i.test(getComputedStyle(el).fontFamily))
+    .map(el=>el.tagName)),[],'unexpected monospace font');
   assert.equal(await page.evaluate(()=>document.documentElement.scrollWidth>innerWidth),false,'horizontal overflow');
   assert.ok(await page.locator('.product h2').evaluateAll(titles=>titles.every(title=>title.scrollWidth<=title.clientWidth+1)), 'product title overflow');
   await page.locator('.product .photo img').evaluateAll(images=>Promise.all(images.map(image=>image.decode())));
@@ -24,6 +27,8 @@ try {
       await page.getByRole('heading',{name,exact:true}).waitFor();
     }
     await bounded(page);
+    assert.equal(await page.getByText('Mode simulasi').count(),0);
+    assert.equal(await page.locator('main').evaluate(el=>el.clientWidth===document.documentElement.clientWidth),true);
     await page.screenshot({path:`${evidence}/catalog-${width}.png`,fullPage:true});
     await page.keyboard.press('Tab');
     assert.equal(await page.evaluate(()=>document.activeElement?.textContent),'Langsung ke konten');
@@ -41,6 +46,13 @@ try {
     await filters.getByRole('button',{name:'Semua'}).click();
     assert.equal(await page.getByRole('article').count(),3);
     if(width===1440){
+      for(const card of await page.locator('.product').all()){
+        await card.hover();
+        await card.evaluate(el=>Promise.all(el.getAnimations({subtree:true}).map(a=>a.finished)));
+        assert.equal(await card.evaluate(el=>getComputedStyle(el).translate),'0px -4px');
+        assert.ok(await card.locator('.photo img').evaluate(img=>parseFloat(getComputedStyle(img).scale)>1));
+      }
+      await page.mouse.move(0,0);
       const zoom=await page.addStyleTag({content:'html { zoom: 2; }'});
       await bounded(page);
       await zoom.evaluate(element=>element.remove());
@@ -84,9 +96,25 @@ try {
   await page.reload();
   await page.getByText('Pesanan selesai',{exact:true}).first().waitFor({timeout:20000});
   await page.getByText('Pesan masuk kotak uji.').waitFor({timeout:20000});
+  const steps=page.locator('.timeline summary');
+  const delays=await steps.evaluateAll(rows=>rows.map(row=>{
+    const style=getComputedStyle(row);
+    return style.animationName==='step-enter'?parseFloat(style.animationDelay):-1;
+  }));
+  assert.ok(delays.length>1 && delays[0]===0 && delays[1]>0 && delays.every(delay=>delay>=0));
+  await page.locator('.timeline').evaluate(el=>Promise.all(el.getAnimations({subtree:true}).map(a=>a.finished)));
+  await steps.first().click();
+  await page.locator('.timeline details[open] .event-data').waitFor();
+  await steps.first().click();
   await page.getByRole('button',{name:'Salin nomor pesanan'}).click();
   assert.equal(await page.evaluate(()=>navigator.clipboard.readText()),orderId);
   await page.screenshot({path:`${evidence}/order-1440.png`,fullPage:true});
+  await page.emulateMedia({reducedMotion:'reduce'});
+  await page.reload();
+  await steps.first().waitFor();
+  assert.ok(await steps.evaluateAll(rows=>rows.every(row=>getComputedStyle(row).animationName==='step-enter'
+    && getComputedStyle(row.querySelector('.dot')).animationName==='step-mark')));
+  await page.locator('.timeline').evaluate(el=>Promise.all(el.getAnimations({subtree:true}).map(a=>a.finished)));
   await page.setViewportSize({width:390,height:844});
   await bounded(page);
   await page.screenshot({path:`${evidence}/order-390.png`,fullPage:true});
