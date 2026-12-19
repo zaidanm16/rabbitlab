@@ -95,7 +95,7 @@ def deployment(name, image, db, bus):
             container[key]["httpGet"]={"path":path,"port":8100}
     pod={"automountServiceAccountToken":False,"serviceAccountName":name,"terminationGracePeriodSeconds":30,
          "enableServiceLinks":False,"securityContext":{"runAsNonRoot":True,"runAsUser":1000 if image=="node" else 10001,
-          "fsGroup":1000 if image=="node" else 10001,"seccompProfile":{"type":"RuntimeDefault"}},"imagePullSecrets":[{"name":"ghcr-pull"}],"containers":[container],"volumes":volumes}
+          "fsGroup":1000 if image=="node" else 10001,"seccompProfile":{"type":"RuntimeDefault"}},"containers":[container],"volumes":volumes}
     replicas=2 if name in ("store","order-api","kong") else 1
     if replicas>1:
         pod["topologySpreadConstraints"]=[{"maxSkew":1,"topologyKey":"kubernetes.io/hostname","whenUnsatisfiable":"ScheduleAnyway","labelSelector":{"matchLabels":labels}}]
@@ -130,7 +130,7 @@ def database():
 def access():
     yield obj("ServiceAccount","vault-sync",automountServiceAccountToken=False)
     yield obj("VaultConnection","vault",{"address":"https://vault-active.rabbitlab-vault.svc:8200","caCertSecretRef":"vault-ca","tlsServerName":"vault-active.rabbitlab-vault.svc","skipTLSVerify":False},"secrets.hashicorp.com/v1beta1")
-    groups={"order-auth":"Opaque","ghcr-pull":"kubernetes.io/dockerconfigjson","amqp-keda":"Opaque","db-audit-read":"kubernetes.io/basic-auth"}
+    groups={"order-auth":"Opaque","amqp-keda":"Opaque","db-audit-read":"kubernetes.io/basic-auth"}
     for svc in SERVICES:
         groups[f"db-{svc}"]="kubernetes.io/basic-auth"
         groups[f"db-{svc}-migration"]="kubernetes.io/basic-auth"
@@ -155,7 +155,6 @@ def migrations():
           "template":{"metadata":{"labels":selector("migration")},"spec":{
             "automountServiceAccountToken":False,"serviceAccountName":"migration","restartPolicy":"Never",
             "securityContext":{"runAsNonRoot":True,"runAsUser":10001,"seccompProfile":{"type":"RuntimeDefault"}},
-            "imagePullSecrets":[{"name":"ghcr-pull"}],
             "volumes":[{"name":"db-ca","secret":{"secretName":"postgres-ca","items":[{"key":"ca.crt","path":"ca.crt"}]}}],
             "containers":[{"name":"migrate","image":"rabbitlab.local/migrations",
               "volumeMounts":[{"name":"db-ca","mountPath":"/db-ca","readOnly":True}],

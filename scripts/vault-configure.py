@@ -1,6 +1,5 @@
 #!/usr/bin/env python3
 """Configure a manually initialized, unsealed Vault over its verified private tunnel."""
-import argparse
 import json
 import os
 import secrets
@@ -25,9 +24,6 @@ def ensure(name,data):
     put("kv/data/rabbitlab/"+name,{"options":{"cas":0},"data":data})
 
 def main():
-    parser=argparse.ArgumentParser()
-    parser.add_argument("--docker-config",type=Path,required=True)
-    args=parser.parse_args()
     if not os.environ.get("VAULT_ADDR","").startswith("https://"):
         raise SystemExit("Vault requires HTTPS")
     if not os.environ.get("VAULT_TOKEN"):
@@ -37,11 +33,7 @@ def main():
     mounts=json.loads(call(["secrets","list","-format=json"]))
     if "kv/" not in mounts:call(["secrets","enable","-path=kv","kv-v2"])
     put("auth/kubernetes/config",{"kubernetes_host":"https://kubernetes.default.svc:443","disable_local_ca_jwt":False})
-    registry=json.loads(args.docker_config.read_text())
-    if not registry.get("auths",{}).get("ghcr.io",{}).get("auth"):
-        raise SystemExit("Docker JSON must contain an explicit read-only ghcr.io auth entry")
-    values={"ghcr-pull":{".dockerconfigjson":json.dumps({"auths":{"ghcr.io":registry["auths"]["ghcr.io"]}})},
-            "order-auth":{"session":secrets.token_hex(32),"operator":secrets.token_hex(32)}}
+    values={"order-auth":{"session":secrets.token_hex(32),"operator":secrets.token_hex(32)}}
     for svc in ("order","inventory","payment","provider","notification","audit"):
         database=[(f"db-{svc}",f"{svc}_runtime"),(f"db-{svc}-migration",f"{svc}_migration")]
         if svc=="audit":database.append(("db-audit-read","audit_read"))

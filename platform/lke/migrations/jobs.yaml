@@ -97,11 +97,6 @@
             ]
           }
         ],
-        "imagePullSecrets": [
-          {
-            "name": "ghcr-pull"
-          }
-        ],
         "restartPolicy": "Never",
         "securityContext": {
           "runAsNonRoot": true,
@@ -216,11 +211,6 @@
                 "readOnly": true
               }
             ]
-          }
-        ],
-        "imagePullSecrets": [
-          {
-            "name": "ghcr-pull"
           }
         ],
         "restartPolicy": "Never",
@@ -339,11 +329,6 @@
             ]
           }
         ],
-        "imagePullSecrets": [
-          {
-            "name": "ghcr-pull"
-          }
-        ],
         "restartPolicy": "Never",
         "securityContext": {
           "runAsNonRoot": true,
@@ -458,11 +443,6 @@
                 "readOnly": true
               }
             ]
-          }
-        ],
-        "imagePullSecrets": [
-          {
-            "name": "ghcr-pull"
           }
         ],
         "restartPolicy": "Never",
@@ -581,11 +561,6 @@
             ]
           }
         ],
-        "imagePullSecrets": [
-          {
-            "name": "ghcr-pull"
-          }
-        ],
         "restartPolicy": "Never",
         "securityContext": {
           "runAsNonRoot": true,
@@ -700,11 +675,6 @@
                 "readOnly": true
               }
             ]
-          }
-        ],
-        "imagePullSecrets": [
-          {
-            "name": "ghcr-pull"
           }
         ],
         "restartPolicy": "Never",

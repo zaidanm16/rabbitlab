@@ -63,7 +63,7 @@ flowchart LR
    for share in 1 2 3; do vault operator unseal; done
    ~~~
 
-4. Buka tunnel ke leader. Muat token bootstrap dengan xtrace mati dan konfigurasi GHCR dari file JSON. Skrip memakai CAS untuk Secret baru, sehingga resume tidak merotasi password secara tidak sengaja. **Output ilustrasi** satu leader, dua follower, dan baris Configured untuk setiap path.
+4. Buka tunnel ke leader. Muat token bootstrap dengan xtrace mati. Package GHCR bersifat public sehingga tidak perlu pull secret. Skrip memakai CAS untuk Secret baru, sehingga resume tidak merotasi password secara tidak sengaja. **Output ilustrasi** satu leader, dua follower, dan baris Configured untuk setiap path.
 
    ~~~zsh
    set +x
@@ -71,8 +71,7 @@ flowchart LR
    printf '\n'
    export VAULT_TOKEN
    vault operator raft list-peers
-   read -r 'LAB_GHCR_CONFIG?Path Docker JSON GHCR read-only: '
-   python3 scripts/vault-configure.py --docker-config "$LAB_GHCR_CONFIG"
+   python3 scripts/vault-configure.py
    unset VAULT_TOKEN
    task bootstrap -- controllers
    ~~~

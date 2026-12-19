@@ -71,49 +71,6 @@
   "apiVersion": "secrets.hashicorp.com/v1beta1",
   "kind": "VaultAuth",
   "metadata": {
-    "name": "ghcr-pull",
-    "namespace": "rabbitlab"
-  },
-  "spec": {
-    "kubernetes": {
-      "audiences": [
-        "vault"
-      ],
-      "role": "ghcr-pull",
-      "serviceAccount": "vault-sync",
-      "tokenExpirationSeconds": 600
-    },
-    "method": "kubernetes",
-    "mount": "kubernetes",
-    "vaultConnectionRef": "vault"
-  }
-}
----
-{
-  "apiVersion": "secrets.hashicorp.com/v1beta1",
-  "kind": "VaultStaticSecret",
-  "metadata": {
-    "name": "ghcr-pull",
-    "namespace": "rabbitlab"
-  },
-  "spec": {
-    "destination": {
-      "create": true,
-      "name": "ghcr-pull",
-      "type": "kubernetes.io/dockerconfigjson"
-    },
-    "mount": "kv",
-    "path": "rabbitlab/ghcr-pull",
-    "refreshAfter": "60s",
-    "type": "kv-v2",
-    "vaultAuthRef": "ghcr-pull"
-  }
-}
----
-{
-  "apiVersion": "secrets.hashicorp.com/v1beta1",
-  "kind": "VaultAuth",
-  "metadata": {
     "name": "amqp-keda",
     "namespace": "rabbitlab"
   },

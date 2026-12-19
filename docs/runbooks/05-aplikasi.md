@@ -13,7 +13,7 @@ task verify-lke
 lab_kubectl -n rabbitlab get deployment,pod,gateway,httproute,svc -o wide
 ~~~
 
-Jika ImagePullBackOff, periksa nama package, izin read:packages untuk repo, identitas ghcr-pull dan digest di Deployment. Pulihkan pin sebelumnya di PR bila migrasi masih kompatibel. Jangan tampilkan isi Secret. Tunggu health endpoint, cek checkout, dan korelasi order sampai audit serta trace.
+Jika ImagePullBackOff, periksa nama package public GHCR, digest di Deployment, dan event pod. Pulihkan pin sebelumnya di PR bila migrasi masih kompatibel. Jangan tampilkan isi Secret. Tunggu health endpoint, cek checkout, dan korelasi order sampai audit serta trace.
 
 Terminal pertama membuka tunnel ke **Service data plane NGF** yang memiliki port 443. Verifikasi nama aktual dan jenisnya. Pakai hostname rabbitlab.test di hosts Windows/WSL dan trust CA publik lab dari fingerprint yang disetujui. Hapus mapping dan trust setelah demo. Tunnel tidak membuka port broker atau Kong Admin.
 

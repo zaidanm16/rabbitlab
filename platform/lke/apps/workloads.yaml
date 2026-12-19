@@ -180,11 +180,6 @@
           }
         ],
         "enableServiceLinks": false,
-        "imagePullSecrets": [
-          {
-            "name": "ghcr-pull"
-          }
-        ],
         "securityContext": {
           "fsGroup": 1000,
           "runAsNonRoot": true,
@@ -428,11 +423,6 @@
           }
         ],
         "enableServiceLinks": false,
-        "imagePullSecrets": [
-          {
-            "name": "ghcr-pull"
-          }
-        ],
         "securityContext": {
           "fsGroup": 1000,
           "runAsNonRoot": true,
@@ -631,11 +621,6 @@
           }
         ],
         "enableServiceLinks": false,
-        "imagePullSecrets": [
-          {
-            "name": "ghcr-pull"
-          }
-        ],
         "securityContext": {
           "fsGroup": 1000,
           "runAsNonRoot": true,
@@ -846,11 +831,6 @@
           }
         ],
         "enableServiceLinks": false,
-        "imagePullSecrets": [
-          {
-            "name": "ghcr-pull"
-          }
-        ],
         "securityContext": {
           "fsGroup": 10001,
           "runAsNonRoot": true,
@@ -1088,11 +1068,6 @@
           }
         ],
         "enableServiceLinks": false,
-        "imagePullSecrets": [
-          {
-            "name": "ghcr-pull"
-          }
-        ],
         "securityContext": {
           "fsGroup": 10001,
           "runAsNonRoot": true,
@@ -1295,11 +1270,6 @@
           }
         ],
         "enableServiceLinks": false,
-        "imagePullSecrets": [
-          {
-            "name": "ghcr-pull"
-          }
-        ],
         "securityContext": {
           "fsGroup": 10001,
           "runAsNonRoot": true,
@@ -1545,11 +1515,6 @@
           }
         ],
         "enableServiceLinks": false,
-        "imagePullSecrets": [
-          {
-            "name": "ghcr-pull"
-          }
-        ],
         "securityContext": {
           "fsGroup": 10001,
           "runAsNonRoot": true,
@@ -1752,11 +1717,6 @@
           }
         ],
         "enableServiceLinks": false,
-        "imagePullSecrets": [
-          {
-            "name": "ghcr-pull"
-          }
-        ],
         "securityContext": {
           "fsGroup": 1000,
           "runAsNonRoot": true,
@@ -1980,11 +1940,6 @@
           }
         ],
         "enableServiceLinks": false,
-        "imagePullSecrets": [
-          {
-            "name": "ghcr-pull"
-          }
-        ],
         "securityContext": {
           "fsGroup": 1000,
           "runAsNonRoot": true,
@@ -2139,11 +2094,6 @@
           }
         ],
         "enableServiceLinks": false,
-        "imagePullSecrets": [
-          {
-            "name": "ghcr-pull"
-          }
-        ],
         "securityContext": {
           "fsGroup": 10001,
           "runAsNonRoot": true,
@@ -2368,11 +2318,6 @@
           }
         ],
         "enableServiceLinks": false,
-        "imagePullSecrets": [
-          {
-            "name": "ghcr-pull"
-          }
-        ],
         "securityContext": {
           "fsGroup": 10001,
           "runAsNonRoot": true,
