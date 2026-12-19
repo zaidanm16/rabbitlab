@@ -1,7 +1,7 @@
 {
-  "node": "ghcr.io/zaidanm16/rabbitlab-node@sha256:f50e8da542351d8d54f63676155efe8cf08ad6f76cd9823ad00762d13607ea42",
-  "go": "ghcr.io/zaidanm16/rabbitlab-go@sha256:5615e085b6a973cf0c1ea687cf32b2acacf3fe184737eb6bc7f9938b1991f39e",
-  "payment": "ghcr.io/zaidanm16/rabbitlab-payment@sha256:d8c5f898d7bd2a72f6c49ba94bb83130cba7262e1a396e6916f6cb53a643b60b",
-  "store": "ghcr.io/zaidanm16/rabbitlab-store@sha256:98ba7a25f61fb7eeda4adf006ea18ee2e6731e5e347cc1c43e4a32b85f7cf6ce",
-  "migrations": "ghcr.io/zaidanm16/rabbitlab-migrations@sha256:4c254e18b68c9b04e41a865a8867b89de4d76e0c88c0a19f45fddbe0dd0e8a97"
+  "node": "ghcr.io/zaidanm16/rabbitlab-node@sha256:fec6bfa651f5b847263a657c50cc290e6c07eb330086884aec0047ba2ec637fd",
+  "go": "ghcr.io/zaidanm16/rabbitlab-go@sha256:3d73c7b02818c4f3f186aad38be5e5b9998ead6e8732db48763e0b4767bfedab",
+  "payment": "ghcr.io/zaidanm16/rabbitlab-payment@sha256:a588b9214186c930d03f0986d8fc6fdd0e782f47de1d29606b8c416f253df304",
+  "store": "ghcr.io/zaidanm16/rabbitlab-store@sha256:c62b55dadb4f177daab2324588a3f830b396be6be1f600e534fdf9d62925f6f1",
+  "migrations": "ghcr.io/zaidanm16/rabbitlab-migrations@sha256:69f37342f3eadb66730d34611aa0d6486e367f96f32f8e801247792b3bd11d9d"
 }

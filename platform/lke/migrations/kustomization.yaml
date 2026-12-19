@@ -5,4 +5,4 @@ resources:
 images:
   - name: rabbitlab.local/migrations
     newName: ghcr.io/zaidanm16/rabbitlab-migrations
-    digest: sha256:4c254e18b68c9b04e41a865a8867b89de4d76e0c88c0a19f45fddbe0dd0e8a97
+    digest: sha256:69f37342f3eadb66730d34611aa0d6486e367f96f32f8e801247792b3bd11d9d
