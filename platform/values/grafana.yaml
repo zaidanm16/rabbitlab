@@ -4,7 +4,7 @@ admin:
   userKey: username
   passwordKey: password
 plugins:
-  - victoriametrics-logs-datasource 0.24.0
+  - victoriametrics-logs-datasource@0.36.1
 resources:
   requests: {cpu: 100m, memory: 160Mi}
   limits: {cpu: 500m, memory: 384Mi}

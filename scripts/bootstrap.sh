@@ -32,6 +32,21 @@ apply() {
   test -s "$render/$1.yaml"
   apply_file "$render/$1.yaml"
 }
+apply_crds() {
+  local file="$1" tmp
+  tmp=$(mktemp)
+  awk 'BEGIN{RS="\n---\n"} /\nkind: CustomResourceDefinition\n/{print $0 "\n---"}' "$file" > "$tmp"
+  test -s "$tmp"
+  if ((dry)); then
+    printf '  apply CRDs dari %s\n' "$file"
+    if out=$(lab_kubectl apply --dry-run=client --output=name -f "$tmp" 2>/dev/null); then
+      printf '%s\n' "$out" | sed 's/^/    /'
+    fi
+  else
+    lab_kubectl apply --server-side --field-manager=rabbitlab-platform -f "$tmp"
+  fi
+  rm -f "$tmp"
+}
 apply_k() {
   if ((dry)); then
     printf '  apply -k %s\n' "$1"
@@ -98,8 +113,10 @@ case "$phase" in
   controllers)
     apply gateway-api
     wait_crd gateways.gateway.networking.k8s.io
-    apply ngf
+    apply_crds "$render/ngf.yaml"
+    wait_crd nginxgateways.gateway.nginx.org
     wait_crd nginxproxies.gateway.nginx.org
+    apply ngf
     wait_all nginx-gateway
     apply rabbitmq-cluster
     wait_crd rabbitmqclusters.rabbitmq.com
