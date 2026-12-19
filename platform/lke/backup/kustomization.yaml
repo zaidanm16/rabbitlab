@@ -5,4 +5,4 @@ resources:
 images:
   - name: rabbitlab.local/node
     newName: ghcr.io/zaidanm16/rabbitlab-node
-    digest: sha256:f50e8da542351d8d54f63676155efe8cf08ad6f76cd9823ad00762d13607ea42
+    digest: sha256:fec6bfa651f5b847263a657c50cc290e6c07eb330086884aec0047ba2ec637fd
