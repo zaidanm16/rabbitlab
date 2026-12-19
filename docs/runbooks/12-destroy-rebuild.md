@@ -25,7 +25,7 @@ terraform -chdir=infra/terraform/lke state list
 `state list` harus kosong. Lalu di Cloud Manager:
 
 - Pastikan **Kubernetes** `rabbitmq-lab` dan ketiga Linodes sudah hilang.
-- Buka **Volumes**: volume `backup-data` (Retain) masih ada dan tetap ditagih; hapus manual setelah data tidak diperlukan. Volume PVC lain memakai `Delete` dan ikut terhapus.
+- Buka **Volumes**: volume `backup-data` (Retain) masih ada dan tetap ditagih; hapus manual setelah data tidak diperlukan. Volume PVC lain memakai `Delete` tetapi dapat tertinggal bila cluster dihapus lewat Cloud Manager; gunakan `task linode` ([bab 14](14-linode-cli.md)) untuk melihat ringkasan dan menghapus volume unattached secara bulk dengan konfirmasi.
 - Pastikan tidak ada NodeBalancer/IP tambahan; cek **Billing** sampai pemakaian final tercatat.
 
 Jangan menjalankan `task cleanup` sebagai pengganti destroy: perintah itu hanya mengarsipkan inventaris.

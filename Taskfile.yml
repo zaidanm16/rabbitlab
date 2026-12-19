@@ -64,6 +64,9 @@ tasks:
   restore:
     cmds:
       - bash scripts/data.sh restore {{.CLI_ARGS}}
+  linode:
+    cmds:
+      - python3 scripts/linode-cli.py {{.CLI_ARGS}}
   cost:
     cmds:
       - bash scripts/inventory.sh {{.CLI_ARGS}}
