@@ -25,8 +25,42 @@ preview() {
     printf '    (rincian objek butuh CRD terkait; file akan di-apply)\n'
   fi
 }
+delete_manifest_jobs() {
+  local list
+  list=$(python3 - "$1" <<'PY'
+import re, sys
+kind = name = namespace = None
+in_metadata = False
+out = []
+def flush():
+    if kind == 'Job' and name:
+        out.append((namespace or 'default', name))
+for line in open(sys.argv[1]):
+    if re.match(r'^---\s*$', line):
+        flush(); kind = name = namespace = None; in_metadata = False; continue
+    m = re.match(r'^kind:\s*(\S+)', line)
+    if m and not in_metadata: kind = m.group(1)
+    if re.match(r'^metadata:\s*$', line):
+        in_metadata = True; continue
+    if in_metadata:
+        if re.match(r'^\S', line): in_metadata = False
+        else:
+            m = re.match(r'^  name:\s*(\S+)', line)
+            if m and not name: name = m.group(1)
+            m = re.match(r'^  namespace:\s*(\S+)', line)
+            if m and not namespace: namespace = m.group(1)
+flush()
+for ns, n in out: print(ns, n)
+PY
+)
+  local ns name
+  while read -r ns name; do
+    [[ -n "$ns" && -n "$name" ]] || continue
+    lab_kubectl -n "$ns" delete job "$name" --ignore-not-found >/dev/null
+  done <<<"$list"
+}
 apply_file() {
-  if ((dry)); then preview "$1"; else lab_kubectl apply --server-side --field-manager=rabbitlab-platform -f "$1"; fi
+  if ((dry)); then preview "$1"; else delete_manifest_jobs "$1"; lab_kubectl apply --server-side --field-manager=rabbitlab-platform -f "$1"; fi
 }
 apply() {
   test -s "$render/$1.yaml"

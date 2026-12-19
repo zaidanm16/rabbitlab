@@ -41,7 +41,7 @@ def chart(item):
     metadata=yaml.safe_load(cli("helm","show","chart",str(artifact)))
     if str(metadata.get("appVersion"))!=item["appVersion"]:
         raise SystemExit(f"appVersion {item['name']} obtained {metadata.get('appVersion')}, expected {item['appVersion']}")
-    args=["helm","template",item["name"],str(artifact),"--include-crds","--namespace",item["namespace"],
+    args=["helm","template",item["name"],str(artifact),"--include-crds","--skip-tests","--namespace",item["namespace"],
           "--kube-version",PACKAGES["kubernetesRenderVersion"]]
     if "values" in item:args+=["-f",str(ROOT/"platform/values"/(item["values"]+".yaml"))]
     return cli(*args),digest(artifact.read_bytes())
