@@ -5,14 +5,14 @@ metadata:
   namespace: rabbitlab
 spec:
   replicas: 3
-  image: rabbitmq:4.2.2-management@sha256:ec89397aca0559e8bfe6df98f633ae120abf5301dfb7356fae138aed4c011e89
+  image: rabbitmq:4.4.2-management@sha256:11828a84067b22583f2f4d8ef2655bcda4c6086e8b74559bada4f14781b2fd09
   service: {type: ClusterIP}
   persistence:
     storageClassName: linode-block-storage
     storage: 20Gi
   resources:
     requests: {cpu: 350m, memory: 1Gi}
-    limits: {cpu: "2", memory: 2Gi}
+    limits: {cpu: "2", memory: 1Gi}
   terminationGracePeriodSeconds: 120
   tls:
     secretName: broker-tls
@@ -28,7 +28,7 @@ spec:
     additionalPlugins: [rabbitmq_prometheus]
     additionalConfig: |
       disk_free_limit.absolute = 2GB
-      vm_memory_high_watermark.absolute = 1200MiB
+      vm_memory_high_watermark.absolute = 600MiB
       heartbeat = 15
       channel_max = 128
       max_message_size = 131072
