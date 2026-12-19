@@ -20,7 +20,7 @@ tasks:
       - cargo fmt --check --manifest-path apps/payment/Cargo.toml
       - cargo test --locked --manifest-path apps/payment/Cargo.toml
       - python3 scripts/render-lke.py --check
-      - bash -c 'for dir in platform/lke/*; do kubectl kustomize "$dir" >/dev/null || exit; done'
+      - bash -c 'for dir in platform/lke/* gitops/argocd; do kubectl kustomize "$dir" >/dev/null || exit; done'
       - bash -c 'for script in scripts/*.sh; do bash -n "$script" || exit; done'
   local:
     cmds: [python3 scripts/local.py serve]
