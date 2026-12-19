@@ -1,0 +1,44 @@
+apiVersion: batch/v1
+kind: Job
+metadata:
+  name: rabbitlab-perftest
+  namespace: rabbitlab
+spec:
+  backoffLimit: 0
+  activeDeadlineSeconds: 150
+  ttlSecondsAfterFinished: 900
+  template:
+    metadata:
+      labels: {app.kubernetes.io/name: rabbitlab-perftest}
+    spec:
+      automountServiceAccountToken: false
+      restartPolicy: Never
+      securityContext:
+        runAsNonRoot: true
+        runAsUser: 10001
+        seccompProfile: {type: RuntimeDefault}
+      containers:
+        - name: perftest
+          image: pivotalrabbitmq/perf-test:2.24.0@sha256:66acca3c8509ade4d09edefe4361d5f7dc63083fe1158b8d5532589bf00c9343
+          args: ["--queue", "perf", "--producers", "1", "--consumers", "1", "--qos", "1", "--size", "1024", "--rate", "50", "--time", "60", "--confirm", "10", "--flag", "persistent", "--queue-args", "x-queue-type=quorum", "--use-default-ssl-context", "--metrics-prometheus"]
+          env:
+            - name: JAVA_TOOL_OPTIONS
+              value: "-Djavax.net.ssl.trustStore=/trust/rabbitlab.p12 -Djavax.net.ssl.trustStoreType=PKCS12 -Djavax.net.ssl.trustStorePassword=changeit"
+            - name: URI
+              valueFrom:
+                secretKeyRef: {name: perftest-amqp, key: url}
+          resources:
+            requests: {cpu: 100m, memory: 128Mi}
+            limits: {cpu: 600m, memory: 384Mi}
+          securityContext:
+            readOnlyRootFilesystem: true
+            allowPrivilegeEscalation: false
+            capabilities: {drop: [ALL]}
+          volumeMounts:
+            - {name: tmp, mountPath: /tmp}
+            - {name: trust, mountPath: /trust, readOnly: true}
+      volumes:
+        - name: trust
+          secret: {secretName: perftest-trust}
+        - name: tmp
+          emptyDir: {sizeLimit: 64Mi}

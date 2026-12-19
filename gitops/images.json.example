@@ -1,0 +1,7 @@
+{
+  "node": "ghcr.io/OWNER/rabbitlab-node@sha256:DIGEST",
+  "go": "ghcr.io/OWNER/rabbitlab-go@sha256:DIGEST",
+  "payment": "ghcr.io/OWNER/rabbitlab-payment@sha256:DIGEST",
+  "store": "ghcr.io/OWNER/rabbitlab-store@sha256:DIGEST",
+  "migrations": "ghcr.io/OWNER/rabbitlab-migrations@sha256:DIGEST"
+}

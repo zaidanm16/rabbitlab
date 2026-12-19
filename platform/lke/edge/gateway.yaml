@@ -1,0 +1,56 @@
+apiVersion: gateway.nginx.org/v1alpha2
+kind: NginxProxy
+metadata:
+  name: private-data-plane
+  namespace: rabbitlab
+spec:
+  kubernetes:
+    deployment:
+      replicas: 2
+      container:
+        image:
+          repository: ghcr.io/nginx/nginx-gateway-fabric/nginx
+          tag: 2.9.2@sha256:e1fae437a8c1d4a16000c2566550aef70d10119e2ae5c3d2647321699f832f32
+          pullPolicy: IfNotPresent
+        resources:
+          requests: {cpu: 80m, memory: 96Mi}
+          limits: {cpu: 600m, memory: 256Mi}
+    service:
+      type: ClusterIP
+---
+apiVersion: gateway.networking.k8s.io/v1
+kind: Gateway
+metadata:
+  name: rabbitlab
+  namespace: rabbitlab
+spec:
+  gatewayClassName: nginx
+  infrastructure:
+    parametersRef:
+      group: gateway.nginx.org
+      kind: NginxProxy
+      name: private-data-plane
+  listeners:
+    - name: https
+      hostname: rabbitlab.test
+      protocol: HTTPS
+      port: 443
+      tls:
+        mode: Terminate
+        certificateRefs: [{name: rabbitlab-edge-tls}]
+      allowedRoutes:
+        namespaces: {from: Same}
+---
+apiVersion: gateway.networking.k8s.io/v1
+kind: HTTPRoute
+metadata:
+  name: rabbitlab
+  namespace: rabbitlab
+spec:
+  parentRefs: [{name: rabbitlab, sectionName: https}]
+  hostnames: [rabbitlab.test]
+  rules:
+    - matches: [{path: {type: PathPrefix, value: /api}}]
+      backendRefs: [{name: kong, port: 8080}]
+    - matches: [{path: {type: PathPrefix, value: /}}]
+      backendRefs: [{name: store, port: 8080}]

@@ -1,0 +1,31 @@
+apiVersion: v1
+kind: ConfigMap
+metadata:
+  name: kong-declarative
+  namespace: rabbitlab
+data:
+  kong.yml: |
+    _format_version: "3.0"
+    _transform: true
+    services:
+      - name: order
+        url: http://order-api.rabbitlab.svc:8080
+        retries: 0
+        connect_timeout: 2000
+        write_timeout: 5000
+        read_timeout: 8000
+        routes:
+          - name: customer
+            paths: [/api/v1]
+            strip_path: false
+            protocols: [http]
+    plugins:
+      - name: correlation-id
+        config:
+          header_name: X-Request-ID
+          generator: uuid
+          echo_downstream: true
+      - name: request-size-limiting
+        config: {allowed_payload_size: 16, size_unit: kilobytes}
+      - name: rate-limiting
+        config: {minute: 180, policy: local, limit_by: ip}

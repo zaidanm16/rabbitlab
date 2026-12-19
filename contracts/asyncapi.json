@@ -1,0 +1,263 @@
+{
+  "asyncapi": "3.0.0",
+  "info": {
+    "title": "RabbitLab Commerce",
+    "version": "1.0.0"
+  },
+  "defaultContentType": "application/cloudevents+json",
+  "channels": {
+    "events": {
+      "address": "commerce.events",
+      "messages": {
+        "order.created.v1": {
+          "contentType": "application/cloudevents+json",
+          "payload": {
+            "allOf": [
+              {
+                "$ref": "./schemas/event.json"
+              },
+              {
+                "properties": {
+                  "type": {
+                    "const": "order.created.v1"
+                  }
+                }
+              }
+            ]
+          },
+          "correlationId": {
+            "location": "$message.payload#/subject"
+          }
+        },
+        "inventory.reserved.v1": {
+          "contentType": "application/cloudevents+json",
+          "payload": {
+            "allOf": [
+              {
+                "$ref": "./schemas/event.json"
+              },
+              {
+                "properties": {
+                  "type": {
+                    "const": "inventory.reserved.v1"
+                  }
+                }
+              }
+            ]
+          },
+          "correlationId": {
+            "location": "$message.payload#/subject"
+          }
+        },
+        "inventory.rejected.v1": {
+          "contentType": "application/cloudevents+json",
+          "payload": {
+            "allOf": [
+              {
+                "$ref": "./schemas/event.json"
+              },
+              {
+                "properties": {
+                  "type": {
+                    "const": "inventory.rejected.v1"
+                  }
+                }
+              }
+            ]
+          },
+          "correlationId": {
+            "location": "$message.payload#/subject"
+          }
+        },
+        "inventory.committed.v1": {
+          "contentType": "application/cloudevents+json",
+          "payload": {
+            "allOf": [
+              {
+                "$ref": "./schemas/event.json"
+              },
+              {
+                "properties": {
+                  "type": {
+                    "const": "inventory.committed.v1"
+                  }
+                }
+              }
+            ]
+          },
+          "correlationId": {
+            "location": "$message.payload#/subject"
+          }
+        },
+        "inventory.released.v1": {
+          "contentType": "application/cloudevents+json",
+          "payload": {
+            "allOf": [
+              {
+                "$ref": "./schemas/event.json"
+              },
+              {
+                "properties": {
+                  "type": {
+                    "const": "inventory.released.v1"
+                  }
+                }
+              }
+            ]
+          },
+          "correlationId": {
+            "location": "$message.payload#/subject"
+          }
+        },
+        "payment.captured.v1": {
+          "contentType": "application/cloudevents+json",
+          "payload": {
+            "allOf": [
+              {
+                "$ref": "./schemas/event.json"
+              },
+              {
+                "properties": {
+                  "type": {
+                    "const": "payment.captured.v1"
+                  }
+                }
+              }
+            ]
+          },
+          "correlationId": {
+            "location": "$message.payload#/subject"
+          }
+        },
+        "payment.declined.v1": {
+          "contentType": "application/cloudevents+json",
+          "payload": {
+            "allOf": [
+              {
+                "$ref": "./schemas/event.json"
+              },
+              {
+                "properties": {
+                  "type": {
+                    "const": "payment.declined.v1"
+                  }
+                }
+              }
+            ]
+          },
+          "correlationId": {
+            "location": "$message.payload#/subject"
+          }
+        },
+        "payment.uncertain.v1": {
+          "contentType": "application/cloudevents+json",
+          "payload": {
+            "allOf": [
+              {
+                "$ref": "./schemas/event.json"
+              },
+              {
+                "properties": {
+                  "type": {
+                    "const": "payment.uncertain.v1"
+                  }
+                }
+              }
+            ]
+          },
+          "correlationId": {
+            "location": "$message.payload#/subject"
+          }
+        },
+        "order.completed.v1": {
+          "contentType": "application/cloudevents+json",
+          "payload": {
+            "allOf": [
+              {
+                "$ref": "./schemas/event.json"
+              },
+              {
+                "properties": {
+                  "type": {
+                    "const": "order.completed.v1"
+                  }
+                }
+              }
+            ]
+          },
+          "correlationId": {
+            "location": "$message.payload#/subject"
+          }
+        },
+        "order.cancelled.v1": {
+          "contentType": "application/cloudevents+json",
+          "payload": {
+            "allOf": [
+              {
+                "$ref": "./schemas/event.json"
+              },
+              {
+                "properties": {
+                  "type": {
+                    "const": "order.cancelled.v1"
+                  }
+                }
+              }
+            ]
+          },
+          "correlationId": {
+            "location": "$message.payload#/subject"
+          }
+        },
+        "notification.delayed.v1": {
+          "contentType": "application/cloudevents+json",
+          "payload": {
+            "allOf": [
+              {
+                "$ref": "./schemas/event.json"
+              },
+              {
+                "properties": {
+                  "type": {
+                    "const": "notification.delayed.v1"
+                  }
+                }
+              }
+            ]
+          },
+          "correlationId": {
+            "location": "$message.payload#/subject"
+          }
+        },
+        "notification.delivered.v1": {
+          "contentType": "application/cloudevents+json",
+          "payload": {
+            "allOf": [
+              {
+                "$ref": "./schemas/event.json"
+              },
+              {
+                "properties": {
+                  "type": {
+                    "const": "notification.delivered.v1"
+                  }
+                }
+              }
+            ]
+          },
+          "correlationId": {
+            "location": "$message.payload#/subject"
+          }
+        }
+      }
+    }
+  },
+  "operations": {
+    "publish": {
+      "action": "send",
+      "channel": {
+        "$ref": "#/channels/events"
+      }
+    }
+  }
+}

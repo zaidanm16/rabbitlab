@@ -1,0 +1,248 @@
+---
+{"apiVersion": "rabbitmq.com/v1beta1", "kind": "Vhost", "metadata": {"name": "commerce", "namespace": "rabbitlab"}, "spec": {"name": "commerce", "rabbitmqClusterReference": {"name": "broker"}}}
+---
+{"apiVersion": "rabbitmq.com/v1beta1", "kind": "Exchange", "metadata": {"name": "commerce-events", "namespace": "rabbitlab"}, "spec": {"name": "commerce.events", "vhost": "commerce", "type": "topic", "durable": true, "rabbitmqClusterReference": {"name": "broker"}}}
+---
+{"apiVersion": "rabbitmq.com/v1beta1", "kind": "Exchange", "metadata": {"name": "commerce-order-control", "namespace": "rabbitlab"}, "spec": {"name": "commerce.order.control", "vhost": "commerce", "type": "direct", "durable": true, "rabbitmqClusterReference": {"name": "broker"}}}
+---
+{"apiVersion": "rabbitmq.com/v1beta1", "kind": "Exchange", "metadata": {"name": "commerce-inventory-control", "namespace": "rabbitlab"}, "spec": {"name": "commerce.inventory.control", "vhost": "commerce", "type": "direct", "durable": true, "rabbitmqClusterReference": {"name": "broker"}}}
+---
+{"apiVersion": "rabbitmq.com/v1beta1", "kind": "Exchange", "metadata": {"name": "commerce-payment-control", "namespace": "rabbitlab"}, "spec": {"name": "commerce.payment.control", "vhost": "commerce", "type": "direct", "durable": true, "rabbitmqClusterReference": {"name": "broker"}}}
+---
+{"apiVersion": "rabbitmq.com/v1beta1", "kind": "Exchange", "metadata": {"name": "commerce-notification-control", "namespace": "rabbitlab"}, "spec": {"name": "commerce.notification.control", "vhost": "commerce", "type": "direct", "durable": true, "rabbitmqClusterReference": {"name": "broker"}}}
+---
+{"apiVersion": "rabbitmq.com/v1beta1", "kind": "Exchange", "metadata": {"name": "commerce-audit-control", "namespace": "rabbitlab"}, "spec": {"name": "commerce.audit.control", "vhost": "commerce", "type": "direct", "durable": true, "rabbitmqClusterReference": {"name": "broker"}}}
+---
+{"apiVersion": "rabbitmq.com/v1beta1", "kind": "Queue", "metadata": {"name": "commerce-order-v1", "namespace": "rabbitlab"}, "spec": {"name": "commerce.order.v1", "vhost": "commerce", "type": "quorum", "durable": true, "arguments": {"x-quorum-initial-group-size": 3}, "rabbitmqClusterReference": {"name": "broker"}}}
+---
+{"apiVersion": "rabbitmq.com/v1beta1", "kind": "Queue", "metadata": {"name": "commerce-order-dead-v1", "namespace": "rabbitlab"}, "spec": {"name": "commerce.order.dead.v1", "vhost": "commerce", "type": "quorum", "durable": true, "arguments": {"x-quorum-initial-group-size": 3, "x-delivery-limit": -1}, "rabbitmqClusterReference": {"name": "broker"}}}
+---
+{"apiVersion": "rabbitmq.com/v1beta1", "kind": "Queue", "metadata": {"name": "commerce-order-retry-5-v1", "namespace": "rabbitlab"}, "spec": {"name": "commerce.order.retry-5.v1", "vhost": "commerce", "type": "quorum", "durable": true, "arguments": {"x-quorum-initial-group-size": 3}, "rabbitmqClusterReference": {"name": "broker"}}}
+---
+{"apiVersion": "rabbitmq.com/v1beta1", "kind": "Queue", "metadata": {"name": "commerce-order-retry-30-v1", "namespace": "rabbitlab"}, "spec": {"name": "commerce.order.retry-30.v1", "vhost": "commerce", "type": "quorum", "durable": true, "arguments": {"x-quorum-initial-group-size": 3}, "rabbitmqClusterReference": {"name": "broker"}}}
+---
+{"apiVersion": "rabbitmq.com/v1beta1", "kind": "Queue", "metadata": {"name": "commerce-order-retry-120-v1", "namespace": "rabbitlab"}, "spec": {"name": "commerce.order.retry-120.v1", "vhost": "commerce", "type": "quorum", "durable": true, "arguments": {"x-quorum-initial-group-size": 3}, "rabbitmqClusterReference": {"name": "broker"}}}
+---
+{"apiVersion": "rabbitmq.com/v1beta1", "kind": "Queue", "metadata": {"name": "commerce-inventory-v1", "namespace": "rabbitlab"}, "spec": {"name": "commerce.inventory.v1", "vhost": "commerce", "type": "quorum", "durable": true, "arguments": {"x-quorum-initial-group-size": 3}, "rabbitmqClusterReference": {"name": "broker"}}}
+---
+{"apiVersion": "rabbitmq.com/v1beta1", "kind": "Queue", "metadata": {"name": "commerce-inventory-dead-v1", "namespace": "rabbitlab"}, "spec": {"name": "commerce.inventory.dead.v1", "vhost": "commerce", "type": "quorum", "durable": true, "arguments": {"x-quorum-initial-group-size": 3, "x-delivery-limit": -1}, "rabbitmqClusterReference": {"name": "broker"}}}
+---
+{"apiVersion": "rabbitmq.com/v1beta1", "kind": "Queue", "metadata": {"name": "commerce-inventory-retry-5-v1", "namespace": "rabbitlab"}, "spec": {"name": "commerce.inventory.retry-5.v1", "vhost": "commerce", "type": "quorum", "durable": true, "arguments": {"x-quorum-initial-group-size": 3}, "rabbitmqClusterReference": {"name": "broker"}}}
+---
+{"apiVersion": "rabbitmq.com/v1beta1", "kind": "Queue", "metadata": {"name": "commerce-inventory-retry-30-v1", "namespace": "rabbitlab"}, "spec": {"name": "commerce.inventory.retry-30.v1", "vhost": "commerce", "type": "quorum", "durable": true, "arguments": {"x-quorum-initial-group-size": 3}, "rabbitmqClusterReference": {"name": "broker"}}}
+---
+{"apiVersion": "rabbitmq.com/v1beta1", "kind": "Queue", "metadata": {"name": "commerce-inventory-retry-120-v1", "namespace": "rabbitlab"}, "spec": {"name": "commerce.inventory.retry-120.v1", "vhost": "commerce", "type": "quorum", "durable": true, "arguments": {"x-quorum-initial-group-size": 3}, "rabbitmqClusterReference": {"name": "broker"}}}
+---
+{"apiVersion": "rabbitmq.com/v1beta1", "kind": "Queue", "metadata": {"name": "commerce-payment-v1", "namespace": "rabbitlab"}, "spec": {"name": "commerce.payment.v1", "vhost": "commerce", "type": "quorum", "durable": true, "arguments": {"x-quorum-initial-group-size": 3}, "rabbitmqClusterReference": {"name": "broker"}}}
+---
+{"apiVersion": "rabbitmq.com/v1beta1", "kind": "Queue", "metadata": {"name": "commerce-payment-dead-v1", "namespace": "rabbitlab"}, "spec": {"name": "commerce.payment.dead.v1", "vhost": "commerce", "type": "quorum", "durable": true, "arguments": {"x-quorum-initial-group-size": 3, "x-delivery-limit": -1}, "rabbitmqClusterReference": {"name": "broker"}}}
+---
+{"apiVersion": "rabbitmq.com/v1beta1", "kind": "Queue", "metadata": {"name": "commerce-payment-retry-5-v1", "namespace": "rabbitlab"}, "spec": {"name": "commerce.payment.retry-5.v1", "vhost": "commerce", "type": "quorum", "durable": true, "arguments": {"x-quorum-initial-group-size": 3}, "rabbitmqClusterReference": {"name": "broker"}}}
+---
+{"apiVersion": "rabbitmq.com/v1beta1", "kind": "Queue", "metadata": {"name": "commerce-payment-retry-30-v1", "namespace": "rabbitlab"}, "spec": {"name": "commerce.payment.retry-30.v1", "vhost": "commerce", "type": "quorum", "durable": true, "arguments": {"x-quorum-initial-group-size": 3}, "rabbitmqClusterReference": {"name": "broker"}}}
+---
+{"apiVersion": "rabbitmq.com/v1beta1", "kind": "Queue", "metadata": {"name": "commerce-payment-retry-120-v1", "namespace": "rabbitlab"}, "spec": {"name": "commerce.payment.retry-120.v1", "vhost": "commerce", "type": "quorum", "durable": true, "arguments": {"x-quorum-initial-group-size": 3}, "rabbitmqClusterReference": {"name": "broker"}}}
+---
+{"apiVersion": "rabbitmq.com/v1beta1", "kind": "Queue", "metadata": {"name": "commerce-notification-v1", "namespace": "rabbitlab"}, "spec": {"name": "commerce.notification.v1", "vhost": "commerce", "type": "quorum", "durable": true, "arguments": {"x-quorum-initial-group-size": 3}, "rabbitmqClusterReference": {"name": "broker"}}}
+---
+{"apiVersion": "rabbitmq.com/v1beta1", "kind": "Queue", "metadata": {"name": "commerce-notification-dead-v1", "namespace": "rabbitlab"}, "spec": {"name": "commerce.notification.dead.v1", "vhost": "commerce", "type": "quorum", "durable": true, "arguments": {"x-quorum-initial-group-size": 3, "x-delivery-limit": -1}, "rabbitmqClusterReference": {"name": "broker"}}}
+---
+{"apiVersion": "rabbitmq.com/v1beta1", "kind": "Queue", "metadata": {"name": "commerce-notification-retry-5-v1", "namespace": "rabbitlab"}, "spec": {"name": "commerce.notification.retry-5.v1", "vhost": "commerce", "type": "quorum", "durable": true, "arguments": {"x-quorum-initial-group-size": 3}, "rabbitmqClusterReference": {"name": "broker"}}}
+---
+{"apiVersion": "rabbitmq.com/v1beta1", "kind": "Queue", "metadata": {"name": "commerce-notification-retry-30-v1", "namespace": "rabbitlab"}, "spec": {"name": "commerce.notification.retry-30.v1", "vhost": "commerce", "type": "quorum", "durable": true, "arguments": {"x-quorum-initial-group-size": 3}, "rabbitmqClusterReference": {"name": "broker"}}}
+---
+{"apiVersion": "rabbitmq.com/v1beta1", "kind": "Queue", "metadata": {"name": "commerce-notification-retry-120-v1", "namespace": "rabbitlab"}, "spec": {"name": "commerce.notification.retry-120.v1", "vhost": "commerce", "type": "quorum", "durable": true, "arguments": {"x-quorum-initial-group-size": 3}, "rabbitmqClusterReference": {"name": "broker"}}}
+---
+{"apiVersion": "rabbitmq.com/v1beta1", "kind": "Queue", "metadata": {"name": "commerce-audit-v1", "namespace": "rabbitlab"}, "spec": {"name": "commerce.audit.v1", "vhost": "commerce", "type": "quorum", "durable": true, "arguments": {"x-quorum-initial-group-size": 3}, "rabbitmqClusterReference": {"name": "broker"}}}
+---
+{"apiVersion": "rabbitmq.com/v1beta1", "kind": "Queue", "metadata": {"name": "commerce-audit-dead-v1", "namespace": "rabbitlab"}, "spec": {"name": "commerce.audit.dead.v1", "vhost": "commerce", "type": "quorum", "durable": true, "arguments": {"x-quorum-initial-group-size": 3, "x-delivery-limit": -1}, "rabbitmqClusterReference": {"name": "broker"}}}
+---
+{"apiVersion": "rabbitmq.com/v1beta1", "kind": "Queue", "metadata": {"name": "commerce-audit-retry-5-v1", "namespace": "rabbitlab"}, "spec": {"name": "commerce.audit.retry-5.v1", "vhost": "commerce", "type": "quorum", "durable": true, "arguments": {"x-quorum-initial-group-size": 3}, "rabbitmqClusterReference": {"name": "broker"}}}
+---
+{"apiVersion": "rabbitmq.com/v1beta1", "kind": "Queue", "metadata": {"name": "commerce-audit-retry-30-v1", "namespace": "rabbitlab"}, "spec": {"name": "commerce.audit.retry-30.v1", "vhost": "commerce", "type": "quorum", "durable": true, "arguments": {"x-quorum-initial-group-size": 3}, "rabbitmqClusterReference": {"name": "broker"}}}
+---
+{"apiVersion": "rabbitmq.com/v1beta1", "kind": "Queue", "metadata": {"name": "commerce-audit-retry-120-v1", "namespace": "rabbitlab"}, "spec": {"name": "commerce.audit.retry-120.v1", "vhost": "commerce", "type": "quorum", "durable": true, "arguments": {"x-quorum-initial-group-size": 3}, "rabbitmqClusterReference": {"name": "broker"}}}
+---
+{"apiVersion": "rabbitmq.com/v1beta1", "kind": "Binding", "metadata": {"name": "binding-00", "namespace": "rabbitlab"}, "spec": {"vhost": "commerce", "source": "commerce.events", "destination": "commerce.order.v1", "destinationType": "queue", "routingKey": "inventory.reserved.v1", "rabbitmqClusterReference": {"name": "broker"}}}
+---
+{"apiVersion": "rabbitmq.com/v1beta1", "kind": "Binding", "metadata": {"name": "binding-01", "namespace": "rabbitlab"}, "spec": {"vhost": "commerce", "source": "commerce.events", "destination": "commerce.order.v1", "destinationType": "queue", "routingKey": "inventory.rejected.v1", "rabbitmqClusterReference": {"name": "broker"}}}
+---
+{"apiVersion": "rabbitmq.com/v1beta1", "kind": "Binding", "metadata": {"name": "binding-02", "namespace": "rabbitlab"}, "spec": {"vhost": "commerce", "source": "commerce.events", "destination": "commerce.order.v1", "destinationType": "queue", "routingKey": "inventory.committed.v1", "rabbitmqClusterReference": {"name": "broker"}}}
+---
+{"apiVersion": "rabbitmq.com/v1beta1", "kind": "Binding", "metadata": {"name": "binding-03", "namespace": "rabbitlab"}, "spec": {"vhost": "commerce", "source": "commerce.events", "destination": "commerce.order.v1", "destinationType": "queue", "routingKey": "inventory.released.v1", "rabbitmqClusterReference": {"name": "broker"}}}
+---
+{"apiVersion": "rabbitmq.com/v1beta1", "kind": "Binding", "metadata": {"name": "binding-04", "namespace": "rabbitlab"}, "spec": {"vhost": "commerce", "source": "commerce.events", "destination": "commerce.order.v1", "destinationType": "queue", "routingKey": "payment.captured.v1", "rabbitmqClusterReference": {"name": "broker"}}}
+---
+{"apiVersion": "rabbitmq.com/v1beta1", "kind": "Binding", "metadata": {"name": "binding-05", "namespace": "rabbitlab"}, "spec": {"vhost": "commerce", "source": "commerce.events", "destination": "commerce.order.v1", "destinationType": "queue", "routingKey": "payment.declined.v1", "rabbitmqClusterReference": {"name": "broker"}}}
+---
+{"apiVersion": "rabbitmq.com/v1beta1", "kind": "Binding", "metadata": {"name": "binding-06", "namespace": "rabbitlab"}, "spec": {"vhost": "commerce", "source": "commerce.events", "destination": "commerce.order.v1", "destinationType": "queue", "routingKey": "payment.uncertain.v1", "rabbitmqClusterReference": {"name": "broker"}}}
+---
+{"apiVersion": "rabbitmq.com/v1beta1", "kind": "Binding", "metadata": {"name": "binding-07", "namespace": "rabbitlab"}, "spec": {"vhost": "commerce", "source": "commerce.events", "destination": "commerce.order.v1", "destinationType": "queue", "routingKey": "notification.delayed.v1", "rabbitmqClusterReference": {"name": "broker"}}}
+---
+{"apiVersion": "rabbitmq.com/v1beta1", "kind": "Binding", "metadata": {"name": "binding-08", "namespace": "rabbitlab"}, "spec": {"vhost": "commerce", "source": "commerce.events", "destination": "commerce.order.v1", "destinationType": "queue", "routingKey": "notification.delivered.v1", "rabbitmqClusterReference": {"name": "broker"}}}
+---
+{"apiVersion": "rabbitmq.com/v1beta1", "kind": "Binding", "metadata": {"name": "binding-09", "namespace": "rabbitlab"}, "spec": {"vhost": "commerce", "source": "commerce.order.control", "destination": "commerce.order.v1", "destinationType": "queue", "routingKey": "deliver", "rabbitmqClusterReference": {"name": "broker"}}}
+---
+{"apiVersion": "rabbitmq.com/v1beta1", "kind": "Binding", "metadata": {"name": "binding-10", "namespace": "rabbitlab"}, "spec": {"vhost": "commerce", "source": "commerce.order.control", "destination": "commerce.order.dead.v1", "destinationType": "queue", "routingKey": "dead", "rabbitmqClusterReference": {"name": "broker"}}}
+---
+{"apiVersion": "rabbitmq.com/v1beta1", "kind": "Binding", "metadata": {"name": "binding-11", "namespace": "rabbitlab"}, "spec": {"vhost": "commerce", "source": "commerce.order.control", "destination": "commerce.order.retry-5.v1", "destinationType": "queue", "routingKey": "retry.5", "rabbitmqClusterReference": {"name": "broker"}}}
+---
+{"apiVersion": "rabbitmq.com/v1beta1", "kind": "Binding", "metadata": {"name": "binding-12", "namespace": "rabbitlab"}, "spec": {"vhost": "commerce", "source": "commerce.order.control", "destination": "commerce.order.retry-30.v1", "destinationType": "queue", "routingKey": "retry.30", "rabbitmqClusterReference": {"name": "broker"}}}
+---
+{"apiVersion": "rabbitmq.com/v1beta1", "kind": "Binding", "metadata": {"name": "binding-13", "namespace": "rabbitlab"}, "spec": {"vhost": "commerce", "source": "commerce.order.control", "destination": "commerce.order.retry-120.v1", "destinationType": "queue", "routingKey": "retry.120", "rabbitmqClusterReference": {"name": "broker"}}}
+---
+{"apiVersion": "rabbitmq.com/v1beta1", "kind": "Binding", "metadata": {"name": "binding-14", "namespace": "rabbitlab"}, "spec": {"vhost": "commerce", "source": "commerce.events", "destination": "commerce.inventory.v1", "destinationType": "queue", "routingKey": "order.created.v1", "rabbitmqClusterReference": {"name": "broker"}}}
+---
+{"apiVersion": "rabbitmq.com/v1beta1", "kind": "Binding", "metadata": {"name": "binding-15", "namespace": "rabbitlab"}, "spec": {"vhost": "commerce", "source": "commerce.events", "destination": "commerce.inventory.v1", "destinationType": "queue", "routingKey": "payment.captured.v1", "rabbitmqClusterReference": {"name": "broker"}}}
+---
+{"apiVersion": "rabbitmq.com/v1beta1", "kind": "Binding", "metadata": {"name": "binding-16", "namespace": "rabbitlab"}, "spec": {"vhost": "commerce", "source": "commerce.events", "destination": "commerce.inventory.v1", "destinationType": "queue", "routingKey": "payment.declined.v1", "rabbitmqClusterReference": {"name": "broker"}}}
+---
+{"apiVersion": "rabbitmq.com/v1beta1", "kind": "Binding", "metadata": {"name": "binding-17", "namespace": "rabbitlab"}, "spec": {"vhost": "commerce", "source": "commerce.inventory.control", "destination": "commerce.inventory.v1", "destinationType": "queue", "routingKey": "deliver", "rabbitmqClusterReference": {"name": "broker"}}}
+---
+{"apiVersion": "rabbitmq.com/v1beta1", "kind": "Binding", "metadata": {"name": "binding-18", "namespace": "rabbitlab"}, "spec": {"vhost": "commerce", "source": "commerce.inventory.control", "destination": "commerce.inventory.dead.v1", "destinationType": "queue", "routingKey": "dead", "rabbitmqClusterReference": {"name": "broker"}}}
+---
+{"apiVersion": "rabbitmq.com/v1beta1", "kind": "Binding", "metadata": {"name": "binding-19", "namespace": "rabbitlab"}, "spec": {"vhost": "commerce", "source": "commerce.inventory.control", "destination": "commerce.inventory.retry-5.v1", "destinationType": "queue", "routingKey": "retry.5", "rabbitmqClusterReference": {"name": "broker"}}}
+---
+{"apiVersion": "rabbitmq.com/v1beta1", "kind": "Binding", "metadata": {"name": "binding-20", "namespace": "rabbitlab"}, "spec": {"vhost": "commerce", "source": "commerce.inventory.control", "destination": "commerce.inventory.retry-30.v1", "destinationType": "queue", "routingKey": "retry.30", "rabbitmqClusterReference": {"name": "broker"}}}
+---
+{"apiVersion": "rabbitmq.com/v1beta1", "kind": "Binding", "metadata": {"name": "binding-21", "namespace": "rabbitlab"}, "spec": {"vhost": "commerce", "source": "commerce.inventory.control", "destination": "commerce.inventory.retry-120.v1", "destinationType": "queue", "routingKey": "retry.120", "rabbitmqClusterReference": {"name": "broker"}}}
+---
+{"apiVersion": "rabbitmq.com/v1beta1", "kind": "Binding", "metadata": {"name": "binding-22", "namespace": "rabbitlab"}, "spec": {"vhost": "commerce", "source": "commerce.events", "destination": "commerce.payment.v1", "destinationType": "queue", "routingKey": "inventory.reserved.v1", "rabbitmqClusterReference": {"name": "broker"}}}
+---
+{"apiVersion": "rabbitmq.com/v1beta1", "kind": "Binding", "metadata": {"name": "binding-23", "namespace": "rabbitlab"}, "spec": {"vhost": "commerce", "source": "commerce.payment.control", "destination": "commerce.payment.v1", "destinationType": "queue", "routingKey": "deliver", "rabbitmqClusterReference": {"name": "broker"}}}
+---
+{"apiVersion": "rabbitmq.com/v1beta1", "kind": "Binding", "metadata": {"name": "binding-24", "namespace": "rabbitlab"}, "spec": {"vhost": "commerce", "source": "commerce.payment.control", "destination": "commerce.payment.dead.v1", "destinationType": "queue", "routingKey": "dead", "rabbitmqClusterReference": {"name": "broker"}}}
+---
+{"apiVersion": "rabbitmq.com/v1beta1", "kind": "Binding", "metadata": {"name": "binding-25", "namespace": "rabbitlab"}, "spec": {"vhost": "commerce", "source": "commerce.payment.control", "destination": "commerce.payment.retry-5.v1", "destinationType": "queue", "routingKey": "retry.5", "rabbitmqClusterReference": {"name": "broker"}}}
+---
+{"apiVersion": "rabbitmq.com/v1beta1", "kind": "Binding", "metadata": {"name": "binding-26", "namespace": "rabbitlab"}, "spec": {"vhost": "commerce", "source": "commerce.payment.control", "destination": "commerce.payment.retry-30.v1", "destinationType": "queue", "routingKey": "retry.30", "rabbitmqClusterReference": {"name": "broker"}}}
+---
+{"apiVersion": "rabbitmq.com/v1beta1", "kind": "Binding", "metadata": {"name": "binding-27", "namespace": "rabbitlab"}, "spec": {"vhost": "commerce", "source": "commerce.payment.control", "destination": "commerce.payment.retry-120.v1", "destinationType": "queue", "routingKey": "retry.120", "rabbitmqClusterReference": {"name": "broker"}}}
+---
+{"apiVersion": "rabbitmq.com/v1beta1", "kind": "Binding", "metadata": {"name": "binding-28", "namespace": "rabbitlab"}, "spec": {"vhost": "commerce", "source": "commerce.events", "destination": "commerce.notification.v1", "destinationType": "queue", "routingKey": "order.completed.v1", "rabbitmqClusterReference": {"name": "broker"}}}
+---
+{"apiVersion": "rabbitmq.com/v1beta1", "kind": "Binding", "metadata": {"name": "binding-29", "namespace": "rabbitlab"}, "spec": {"vhost": "commerce", "source": "commerce.events", "destination": "commerce.notification.v1", "destinationType": "queue", "routingKey": "order.cancelled.v1", "rabbitmqClusterReference": {"name": "broker"}}}
+---
+{"apiVersion": "rabbitmq.com/v1beta1", "kind": "Binding", "metadata": {"name": "binding-30", "namespace": "rabbitlab"}, "spec": {"vhost": "commerce", "source": "commerce.notification.control", "destination": "commerce.notification.v1", "destinationType": "queue", "routingKey": "deliver", "rabbitmqClusterReference": {"name": "broker"}}}
+---
+{"apiVersion": "rabbitmq.com/v1beta1", "kind": "Binding", "metadata": {"name": "binding-31", "namespace": "rabbitlab"}, "spec": {"vhost": "commerce", "source": "commerce.notification.control", "destination": "commerce.notification.dead.v1", "destinationType": "queue", "routingKey": "dead", "rabbitmqClusterReference": {"name": "broker"}}}
+---
+{"apiVersion": "rabbitmq.com/v1beta1", "kind": "Binding", "metadata": {"name": "binding-32", "namespace": "rabbitlab"}, "spec": {"vhost": "commerce", "source": "commerce.notification.control", "destination": "commerce.notification.retry-5.v1", "destinationType": "queue", "routingKey": "retry.5", "rabbitmqClusterReference": {"name": "broker"}}}
+---
+{"apiVersion": "rabbitmq.com/v1beta1", "kind": "Binding", "metadata": {"name": "binding-33", "namespace": "rabbitlab"}, "spec": {"vhost": "commerce", "source": "commerce.notification.control", "destination": "commerce.notification.retry-30.v1", "destinationType": "queue", "routingKey": "retry.30", "rabbitmqClusterReference": {"name": "broker"}}}
+---
+{"apiVersion": "rabbitmq.com/v1beta1", "kind": "Binding", "metadata": {"name": "binding-34", "namespace": "rabbitlab"}, "spec": {"vhost": "commerce", "source": "commerce.notification.control", "destination": "commerce.notification.retry-120.v1", "destinationType": "queue", "routingKey": "retry.120", "rabbitmqClusterReference": {"name": "broker"}}}
+---
+{"apiVersion": "rabbitmq.com/v1beta1", "kind": "Binding", "metadata": {"name": "binding-35", "namespace": "rabbitlab"}, "spec": {"vhost": "commerce", "source": "commerce.events", "destination": "commerce.audit.v1", "destinationType": "queue", "routingKey": "#", "rabbitmqClusterReference": {"name": "broker"}}}
+---
+{"apiVersion": "rabbitmq.com/v1beta1", "kind": "Binding", "metadata": {"name": "binding-36", "namespace": "rabbitlab"}, "spec": {"vhost": "commerce", "source": "commerce.audit.control", "destination": "commerce.audit.v1", "destinationType": "queue", "routingKey": "deliver", "rabbitmqClusterReference": {"name": "broker"}}}
+---
+{"apiVersion": "rabbitmq.com/v1beta1", "kind": "Binding", "metadata": {"name": "binding-37", "namespace": "rabbitlab"}, "spec": {"vhost": "commerce", "source": "commerce.audit.control", "destination": "commerce.audit.dead.v1", "destinationType": "queue", "routingKey": "dead", "rabbitmqClusterReference": {"name": "broker"}}}
+---
+{"apiVersion": "rabbitmq.com/v1beta1", "kind": "Binding", "metadata": {"name": "binding-38", "namespace": "rabbitlab"}, "spec": {"vhost": "commerce", "source": "commerce.audit.control", "destination": "commerce.audit.retry-5.v1", "destinationType": "queue", "routingKey": "retry.5", "rabbitmqClusterReference": {"name": "broker"}}}
+---
+{"apiVersion": "rabbitmq.com/v1beta1", "kind": "Binding", "metadata": {"name": "binding-39", "namespace": "rabbitlab"}, "spec": {"vhost": "commerce", "source": "commerce.audit.control", "destination": "commerce.audit.retry-30.v1", "destinationType": "queue", "routingKey": "retry.30", "rabbitmqClusterReference": {"name": "broker"}}}
+---
+{"apiVersion": "rabbitmq.com/v1beta1", "kind": "Binding", "metadata": {"name": "binding-40", "namespace": "rabbitlab"}, "spec": {"vhost": "commerce", "source": "commerce.audit.control", "destination": "commerce.audit.retry-120.v1", "destinationType": "queue", "routingKey": "retry.120", "rabbitmqClusterReference": {"name": "broker"}}}
+---
+{"apiVersion": "rabbitmq.com/v1beta1", "kind": "Policy", "metadata": {"name": "commerce-order-v1", "namespace": "rabbitlab"}, "spec": {"vhost": "commerce", "name": "commerce.order.v1", "pattern": "^commerce\\.order\\.v1$", "applyTo": "quorum_queues", "priority": 10, "definition": {"dead-letter-strategy": "at-least-once", "overflow": "reject-publish", "max-length-bytes": 67108864, "delivery-limit": 12, "dead-letter-exchange": "commerce.order.control", "dead-letter-routing-key": "dead"}, "rabbitmqClusterReference": {"name": "broker"}}}
+---
+{"apiVersion": "rabbitmq.com/v1beta1", "kind": "Policy", "metadata": {"name": "commerce-order-dead-v1", "namespace": "rabbitlab"}, "spec": {"vhost": "commerce", "name": "commerce.order.dead.v1", "pattern": "^commerce\\.order\\.dead\\.v1$", "applyTo": "quorum_queues", "priority": 10, "definition": {"overflow": "reject-publish", "max-length-bytes": 134217728}, "rabbitmqClusterReference": {"name": "broker"}}}
+---
+{"apiVersion": "rabbitmq.com/v1beta1", "kind": "Policy", "metadata": {"name": "commerce-order-retry-5-v1", "namespace": "rabbitlab"}, "spec": {"vhost": "commerce", "name": "commerce.order.retry-5.v1", "pattern": "^commerce\\.order\\.retry-5\\.v1$", "applyTo": "quorum_queues", "priority": 10, "definition": {"dead-letter-strategy": "at-least-once", "overflow": "reject-publish", "max-length-bytes": 67108864, "delivery-limit": 12, "message-ttl": 5000, "dead-letter-exchange": "commerce.order.control", "dead-letter-routing-key": "deliver"}, "rabbitmqClusterReference": {"name": "broker"}}}
+---
+{"apiVersion": "rabbitmq.com/v1beta1", "kind": "Policy", "metadata": {"name": "commerce-order-retry-30-v1", "namespace": "rabbitlab"}, "spec": {"vhost": "commerce", "name": "commerce.order.retry-30.v1", "pattern": "^commerce\\.order\\.retry-30\\.v1$", "applyTo": "quorum_queues", "priority": 10, "definition": {"dead-letter-strategy": "at-least-once", "overflow": "reject-publish", "max-length-bytes": 67108864, "delivery-limit": 12, "message-ttl": 30000, "dead-letter-exchange": "commerce.order.control", "dead-letter-routing-key": "deliver"}, "rabbitmqClusterReference": {"name": "broker"}}}
+---
+{"apiVersion": "rabbitmq.com/v1beta1", "kind": "Policy", "metadata": {"name": "commerce-order-retry-120-v1", "namespace": "rabbitlab"}, "spec": {"vhost": "commerce", "name": "commerce.order.retry-120.v1", "pattern": "^commerce\\.order\\.retry-120\\.v1$", "applyTo": "quorum_queues", "priority": 10, "definition": {"dead-letter-strategy": "at-least-once", "overflow": "reject-publish", "max-length-bytes": 67108864, "delivery-limit": 12, "message-ttl": 120000, "dead-letter-exchange": "commerce.order.control", "dead-letter-routing-key": "deliver"}, "rabbitmqClusterReference": {"name": "broker"}}}
+---
+{"apiVersion": "rabbitmq.com/v1beta1", "kind": "Policy", "metadata": {"name": "commerce-inventory-v1", "namespace": "rabbitlab"}, "spec": {"vhost": "commerce", "name": "commerce.inventory.v1", "pattern": "^commerce\\.inventory\\.v1$", "applyTo": "quorum_queues", "priority": 10, "definition": {"dead-letter-strategy": "at-least-once", "overflow": "reject-publish", "max-length-bytes": 67108864, "delivery-limit": 12, "dead-letter-exchange": "commerce.inventory.control", "dead-letter-routing-key": "dead"}, "rabbitmqClusterReference": {"name": "broker"}}}
+---
+{"apiVersion": "rabbitmq.com/v1beta1", "kind": "Policy", "metadata": {"name": "commerce-inventory-dead-v1", "namespace": "rabbitlab"}, "spec": {"vhost": "commerce", "name": "commerce.inventory.dead.v1", "pattern": "^commerce\\.inventory\\.dead\\.v1$", "applyTo": "quorum_queues", "priority": 10, "definition": {"overflow": "reject-publish", "max-length-bytes": 134217728}, "rabbitmqClusterReference": {"name": "broker"}}}
+---
+{"apiVersion": "rabbitmq.com/v1beta1", "kind": "Policy", "metadata": {"name": "commerce-inventory-retry-5-v1", "namespace": "rabbitlab"}, "spec": {"vhost": "commerce", "name": "commerce.inventory.retry-5.v1", "pattern": "^commerce\\.inventory\\.retry-5\\.v1$", "applyTo": "quorum_queues", "priority": 10, "definition": {"dead-letter-strategy": "at-least-once", "overflow": "reject-publish", "max-length-bytes": 67108864, "delivery-limit": 12, "message-ttl": 5000, "dead-letter-exchange": "commerce.inventory.control", "dead-letter-routing-key": "deliver"}, "rabbitmqClusterReference": {"name": "broker"}}}
+---
+{"apiVersion": "rabbitmq.com/v1beta1", "kind": "Policy", "metadata": {"name": "commerce-inventory-retry-30-v1", "namespace": "rabbitlab"}, "spec": {"vhost": "commerce", "name": "commerce.inventory.retry-30.v1", "pattern": "^commerce\\.inventory\\.retry-30\\.v1$", "applyTo": "quorum_queues", "priority": 10, "definition": {"dead-letter-strategy": "at-least-once", "overflow": "reject-publish", "max-length-bytes": 67108864, "delivery-limit": 12, "message-ttl": 30000, "dead-letter-exchange": "commerce.inventory.control", "dead-letter-routing-key": "deliver"}, "rabbitmqClusterReference": {"name": "broker"}}}
+---
+{"apiVersion": "rabbitmq.com/v1beta1", "kind": "Policy", "metadata": {"name": "commerce-inventory-retry-120-v1", "namespace": "rabbitlab"}, "spec": {"vhost": "commerce", "name": "commerce.inventory.retry-120.v1", "pattern": "^commerce\\.inventory\\.retry-120\\.v1$", "applyTo": "quorum_queues", "priority": 10, "definition": {"dead-letter-strategy": "at-least-once", "overflow": "reject-publish", "max-length-bytes": 67108864, "delivery-limit": 12, "message-ttl": 120000, "dead-letter-exchange": "commerce.inventory.control", "dead-letter-routing-key": "deliver"}, "rabbitmqClusterReference": {"name": "broker"}}}
+---
+{"apiVersion": "rabbitmq.com/v1beta1", "kind": "Policy", "metadata": {"name": "commerce-payment-v1", "namespace": "rabbitlab"}, "spec": {"vhost": "commerce", "name": "commerce.payment.v1", "pattern": "^commerce\\.payment\\.v1$", "applyTo": "quorum_queues", "priority": 10, "definition": {"dead-letter-strategy": "at-least-once", "overflow": "reject-publish", "max-length-bytes": 67108864, "delivery-limit": 12, "dead-letter-exchange": "commerce.payment.control", "dead-letter-routing-key": "dead"}, "rabbitmqClusterReference": {"name": "broker"}}}
+---
+{"apiVersion": "rabbitmq.com/v1beta1", "kind": "Policy", "metadata": {"name": "commerce-payment-dead-v1", "namespace": "rabbitlab"}, "spec": {"vhost": "commerce", "name": "commerce.payment.dead.v1", "pattern": "^commerce\\.payment\\.dead\\.v1$", "applyTo": "quorum_queues", "priority": 10, "definition": {"overflow": "reject-publish", "max-length-bytes": 134217728}, "rabbitmqClusterReference": {"name": "broker"}}}
+---
+{"apiVersion": "rabbitmq.com/v1beta1", "kind": "Policy", "metadata": {"name": "commerce-payment-retry-5-v1", "namespace": "rabbitlab"}, "spec": {"vhost": "commerce", "name": "commerce.payment.retry-5.v1", "pattern": "^commerce\\.payment\\.retry-5\\.v1$", "applyTo": "quorum_queues", "priority": 10, "definition": {"dead-letter-strategy": "at-least-once", "overflow": "reject-publish", "max-length-bytes": 67108864, "delivery-limit": 12, "message-ttl": 5000, "dead-letter-exchange": "commerce.payment.control", "dead-letter-routing-key": "deliver"}, "rabbitmqClusterReference": {"name": "broker"}}}
+---
+{"apiVersion": "rabbitmq.com/v1beta1", "kind": "Policy", "metadata": {"name": "commerce-payment-retry-30-v1", "namespace": "rabbitlab"}, "spec": {"vhost": "commerce", "name": "commerce.payment.retry-30.v1", "pattern": "^commerce\\.payment\\.retry-30\\.v1$", "applyTo": "quorum_queues", "priority": 10, "definition": {"dead-letter-strategy": "at-least-once", "overflow": "reject-publish", "max-length-bytes": 67108864, "delivery-limit": 12, "message-ttl": 30000, "dead-letter-exchange": "commerce.payment.control", "dead-letter-routing-key": "deliver"}, "rabbitmqClusterReference": {"name": "broker"}}}
+---
+{"apiVersion": "rabbitmq.com/v1beta1", "kind": "Policy", "metadata": {"name": "commerce-payment-retry-120-v1", "namespace": "rabbitlab"}, "spec": {"vhost": "commerce", "name": "commerce.payment.retry-120.v1", "pattern": "^commerce\\.payment\\.retry-120\\.v1$", "applyTo": "quorum_queues", "priority": 10, "definition": {"dead-letter-strategy": "at-least-once", "overflow": "reject-publish", "max-length-bytes": 67108864, "delivery-limit": 12, "message-ttl": 120000, "dead-letter-exchange": "commerce.payment.control", "dead-letter-routing-key": "deliver"}, "rabbitmqClusterReference": {"name": "broker"}}}
+---
+{"apiVersion": "rabbitmq.com/v1beta1", "kind": "Policy", "metadata": {"name": "commerce-notification-v1", "namespace": "rabbitlab"}, "spec": {"vhost": "commerce", "name": "commerce.notification.v1", "pattern": "^commerce\\.notification\\.v1$", "applyTo": "quorum_queues", "priority": 10, "definition": {"dead-letter-strategy": "at-least-once", "overflow": "reject-publish", "max-length-bytes": 67108864, "delivery-limit": 12, "dead-letter-exchange": "commerce.notification.control", "dead-letter-routing-key": "dead"}, "rabbitmqClusterReference": {"name": "broker"}}}
+---
+{"apiVersion": "rabbitmq.com/v1beta1", "kind": "Policy", "metadata": {"name": "commerce-notification-dead-v1", "namespace": "rabbitlab"}, "spec": {"vhost": "commerce", "name": "commerce.notification.dead.v1", "pattern": "^commerce\\.notification\\.dead\\.v1$", "applyTo": "quorum_queues", "priority": 10, "definition": {"overflow": "reject-publish", "max-length-bytes": 134217728}, "rabbitmqClusterReference": {"name": "broker"}}}
+---
+{"apiVersion": "rabbitmq.com/v1beta1", "kind": "Policy", "metadata": {"name": "commerce-notification-retry-5-v1", "namespace": "rabbitlab"}, "spec": {"vhost": "commerce", "name": "commerce.notification.retry-5.v1", "pattern": "^commerce\\.notification\\.retry-5\\.v1$", "applyTo": "quorum_queues", "priority": 10, "definition": {"dead-letter-strategy": "at-least-once", "overflow": "reject-publish", "max-length-bytes": 67108864, "delivery-limit": 12, "message-ttl": 5000, "dead-letter-exchange": "commerce.notification.control", "dead-letter-routing-key": "deliver"}, "rabbitmqClusterReference": {"name": "broker"}}}
+---
+{"apiVersion": "rabbitmq.com/v1beta1", "kind": "Policy", "metadata": {"name": "commerce-notification-retry-30-v1", "namespace": "rabbitlab"}, "spec": {"vhost": "commerce", "name": "commerce.notification.retry-30.v1", "pattern": "^commerce\\.notification\\.retry-30\\.v1$", "applyTo": "quorum_queues", "priority": 10, "definition": {"dead-letter-strategy": "at-least-once", "overflow": "reject-publish", "max-length-bytes": 67108864, "delivery-limit": 12, "message-ttl": 30000, "dead-letter-exchange": "commerce.notification.control", "dead-letter-routing-key": "deliver"}, "rabbitmqClusterReference": {"name": "broker"}}}
+---
+{"apiVersion": "rabbitmq.com/v1beta1", "kind": "Policy", "metadata": {"name": "commerce-notification-retry-120-v1", "namespace": "rabbitlab"}, "spec": {"vhost": "commerce", "name": "commerce.notification.retry-120.v1", "pattern": "^commerce\\.notification\\.retry-120\\.v1$", "applyTo": "quorum_queues", "priority": 10, "definition": {"dead-letter-strategy": "at-least-once", "overflow": "reject-publish", "max-length-bytes": 67108864, "delivery-limit": 12, "message-ttl": 120000, "dead-letter-exchange": "commerce.notification.control", "dead-letter-routing-key": "deliver"}, "rabbitmqClusterReference": {"name": "broker"}}}
+---
+{"apiVersion": "rabbitmq.com/v1beta1", "kind": "Policy", "metadata": {"name": "commerce-audit-v1", "namespace": "rabbitlab"}, "spec": {"vhost": "commerce", "name": "commerce.audit.v1", "pattern": "^commerce\\.audit\\.v1$", "applyTo": "quorum_queues", "priority": 10, "definition": {"dead-letter-strategy": "at-least-once", "overflow": "reject-publish", "max-length-bytes": 67108864, "delivery-limit": 12, "dead-letter-exchange": "commerce.audit.control", "dead-letter-routing-key": "dead"}, "rabbitmqClusterReference": {"name": "broker"}}}
+---
+{"apiVersion": "rabbitmq.com/v1beta1", "kind": "Policy", "metadata": {"name": "commerce-audit-dead-v1", "namespace": "rabbitlab"}, "spec": {"vhost": "commerce", "name": "commerce.audit.dead.v1", "pattern": "^commerce\\.audit\\.dead\\.v1$", "applyTo": "quorum_queues", "priority": 10, "definition": {"overflow": "reject-publish", "max-length-bytes": 134217728}, "rabbitmqClusterReference": {"name": "broker"}}}
+---
+{"apiVersion": "rabbitmq.com/v1beta1", "kind": "Policy", "metadata": {"name": "commerce-audit-retry-5-v1", "namespace": "rabbitlab"}, "spec": {"vhost": "commerce", "name": "commerce.audit.retry-5.v1", "pattern": "^commerce\\.audit\\.retry-5\\.v1$", "applyTo": "quorum_queues", "priority": 10, "definition": {"dead-letter-strategy": "at-least-once", "overflow": "reject-publish", "max-length-bytes": 67108864, "delivery-limit": 12, "message-ttl": 5000, "dead-letter-exchange": "commerce.audit.control", "dead-letter-routing-key": "deliver"}, "rabbitmqClusterReference": {"name": "broker"}}}
+---
+{"apiVersion": "rabbitmq.com/v1beta1", "kind": "Policy", "metadata": {"name": "commerce-audit-retry-30-v1", "namespace": "rabbitlab"}, "spec": {"vhost": "commerce", "name": "commerce.audit.retry-30.v1", "pattern": "^commerce\\.audit\\.retry-30\\.v1$", "applyTo": "quorum_queues", "priority": 10, "definition": {"dead-letter-strategy": "at-least-once", "overflow": "reject-publish", "max-length-bytes": 67108864, "delivery-limit": 12, "message-ttl": 30000, "dead-letter-exchange": "commerce.audit.control", "dead-letter-routing-key": "deliver"}, "rabbitmqClusterReference": {"name": "broker"}}}
+---
+{"apiVersion": "rabbitmq.com/v1beta1", "kind": "Policy", "metadata": {"name": "commerce-audit-retry-120-v1", "namespace": "rabbitlab"}, "spec": {"vhost": "commerce", "name": "commerce.audit.retry-120.v1", "pattern": "^commerce\\.audit\\.retry-120\\.v1$", "applyTo": "quorum_queues", "priority": 10, "definition": {"dead-letter-strategy": "at-least-once", "overflow": "reject-publish", "max-length-bytes": 67108864, "delivery-limit": 12, "message-ttl": 120000, "dead-letter-exchange": "commerce.audit.control", "dead-letter-routing-key": "deliver"}, "rabbitmqClusterReference": {"name": "broker"}}}
+---
+{"apiVersion": "rabbitmq.com/v1beta1", "kind": "User", "metadata": {"name": "amqp-order-consumer", "namespace": "rabbitlab"}, "spec": {"importCredentialsSecret": {"name": "amqp-order-consumer"}, "rabbitmqClusterReference": {"name": "broker"}}}
+---
+{"apiVersion": "rabbitmq.com/v1beta1", "kind": "Permission", "metadata": {"name": "amqp-order-consumer", "namespace": "rabbitlab"}, "spec": {"vhost": "commerce", "userReference": {"name": "amqp-order-consumer"}, "permissions": {"configure": "^$", "write": "^$", "read": "^commerce\\.order\\.v1$"}, "rabbitmqClusterReference": {"name": "broker"}}}
+---
+{"apiVersion": "rabbitmq.com/v1beta1", "kind": "User", "metadata": {"name": "amqp-order-publisher", "namespace": "rabbitlab"}, "spec": {"importCredentialsSecret": {"name": "amqp-order-publisher"}, "rabbitmqClusterReference": {"name": "broker"}}}
+---
+{"apiVersion": "rabbitmq.com/v1beta1", "kind": "Permission", "metadata": {"name": "amqp-order-publisher", "namespace": "rabbitlab"}, "spec": {"vhost": "commerce", "userReference": {"name": "amqp-order-publisher"}, "permissions": {"configure": "^$", "read": "^$", "write": "^(?:commerce\\.order\\.control|commerce\\.events)$"}, "rabbitmqClusterReference": {"name": "broker"}}}
+---
+{"apiVersion": "rabbitmq.com/v1beta1", "kind": "TopicPermission", "metadata": {"name": "amqp-order-publisher", "namespace": "rabbitlab"}, "spec": {"vhost": "commerce", "userReference": {"name": "amqp-order-publisher"}, "permissions": {"exchange": "commerce.events", "write": "^order\\.[a-z_]+\\.v1$", "read": "^$"}, "rabbitmqClusterReference": {"name": "broker"}}}
+---
+{"apiVersion": "rabbitmq.com/v1beta1", "kind": "User", "metadata": {"name": "amqp-inventory-consumer", "namespace": "rabbitlab"}, "spec": {"importCredentialsSecret": {"name": "amqp-inventory-consumer"}, "rabbitmqClusterReference": {"name": "broker"}}}
+---
+{"apiVersion": "rabbitmq.com/v1beta1", "kind": "Permission", "metadata": {"name": "amqp-inventory-consumer", "namespace": "rabbitlab"}, "spec": {"vhost": "commerce", "userReference": {"name": "amqp-inventory-consumer"}, "permissions": {"configure": "^$", "write": "^$", "read": "^commerce\\.inventory\\.v1$"}, "rabbitmqClusterReference": {"name": "broker"}}}
+---
+{"apiVersion": "rabbitmq.com/v1beta1", "kind": "User", "metadata": {"name": "amqp-inventory-publisher", "namespace": "rabbitlab"}, "spec": {"importCredentialsSecret": {"name": "amqp-inventory-publisher"}, "rabbitmqClusterReference": {"name": "broker"}}}
+---
+{"apiVersion": "rabbitmq.com/v1beta1", "kind": "Permission", "metadata": {"name": "amqp-inventory-publisher", "namespace": "rabbitlab"}, "spec": {"vhost": "commerce", "userReference": {"name": "amqp-inventory-publisher"}, "permissions": {"configure": "^$", "read": "^$", "write": "^(?:commerce\\.inventory\\.control|commerce\\.events)$"}, "rabbitmqClusterReference": {"name": "broker"}}}
+---
+{"apiVersion": "rabbitmq.com/v1beta1", "kind": "TopicPermission", "metadata": {"name": "amqp-inventory-publisher", "namespace": "rabbitlab"}, "spec": {"vhost": "commerce", "userReference": {"name": "amqp-inventory-publisher"}, "permissions": {"exchange": "commerce.events", "write": "^inventory\\.[a-z_]+\\.v1$", "read": "^$"}, "rabbitmqClusterReference": {"name": "broker"}}}
+---
+{"apiVersion": "rabbitmq.com/v1beta1", "kind": "User", "metadata": {"name": "amqp-payment-consumer", "namespace": "rabbitlab"}, "spec": {"importCredentialsSecret": {"name": "amqp-payment-consumer"}, "rabbitmqClusterReference": {"name": "broker"}}}
+---
+{"apiVersion": "rabbitmq.com/v1beta1", "kind": "Permission", "metadata": {"name": "amqp-payment-consumer", "namespace": "rabbitlab"}, "spec": {"vhost": "commerce", "userReference": {"name": "amqp-payment-consumer"}, "permissions": {"configure": "^$", "write": "^$", "read": "^commerce\\.payment\\.v1$"}, "rabbitmqClusterReference": {"name": "broker"}}}
+---
+{"apiVersion": "rabbitmq.com/v1beta1", "kind": "User", "metadata": {"name": "amqp-payment-publisher", "namespace": "rabbitlab"}, "spec": {"importCredentialsSecret": {"name": "amqp-payment-publisher"}, "rabbitmqClusterReference": {"name": "broker"}}}
+---
+{"apiVersion": "rabbitmq.com/v1beta1", "kind": "Permission", "metadata": {"name": "amqp-payment-publisher", "namespace": "rabbitlab"}, "spec": {"vhost": "commerce", "userReference": {"name": "amqp-payment-publisher"}, "permissions": {"configure": "^$", "read": "^$", "write": "^(?:commerce\\.payment\\.control|commerce\\.events)$"}, "rabbitmqClusterReference": {"name": "broker"}}}
+---
+{"apiVersion": "rabbitmq.com/v1beta1", "kind": "TopicPermission", "metadata": {"name": "amqp-payment-publisher", "namespace": "rabbitlab"}, "spec": {"vhost": "commerce", "userReference": {"name": "amqp-payment-publisher"}, "permissions": {"exchange": "commerce.events", "write": "^payment\\.[a-z_]+\\.v1$", "read": "^$"}, "rabbitmqClusterReference": {"name": "broker"}}}
+---
+{"apiVersion": "rabbitmq.com/v1beta1", "kind": "User", "metadata": {"name": "amqp-notification-consumer", "namespace": "rabbitlab"}, "spec": {"importCredentialsSecret": {"name": "amqp-notification-consumer"}, "rabbitmqClusterReference": {"name": "broker"}}}
+---
+{"apiVersion": "rabbitmq.com/v1beta1", "kind": "Permission", "metadata": {"name": "amqp-notification-consumer", "namespace": "rabbitlab"}, "spec": {"vhost": "commerce", "userReference": {"name": "amqp-notification-consumer"}, "permissions": {"configure": "^$", "write": "^$", "read": "^commerce\\.notification\\.v1$"}, "rabbitmqClusterReference": {"name": "broker"}}}
+---
+{"apiVersion": "rabbitmq.com/v1beta1", "kind": "User", "metadata": {"name": "amqp-notification-publisher", "namespace": "rabbitlab"}, "spec": {"importCredentialsSecret": {"name": "amqp-notification-publisher"}, "rabbitmqClusterReference": {"name": "broker"}}}
+---
+{"apiVersion": "rabbitmq.com/v1beta1", "kind": "Permission", "metadata": {"name": "amqp-notification-publisher", "namespace": "rabbitlab"}, "spec": {"vhost": "commerce", "userReference": {"name": "amqp-notification-publisher"}, "permissions": {"configure": "^$", "read": "^$", "write": "^(?:commerce\\.notification\\.control|commerce\\.events)$"}, "rabbitmqClusterReference": {"name": "broker"}}}
+---
+{"apiVersion": "rabbitmq.com/v1beta1", "kind": "TopicPermission", "metadata": {"name": "amqp-notification-publisher", "namespace": "rabbitlab"}, "spec": {"vhost": "commerce", "userReference": {"name": "amqp-notification-publisher"}, "permissions": {"exchange": "commerce.events", "write": "^notification\\.[a-z_]+\\.v1$", "read": "^$"}, "rabbitmqClusterReference": {"name": "broker"}}}
+---
+{"apiVersion": "rabbitmq.com/v1beta1", "kind": "User", "metadata": {"name": "amqp-audit-consumer", "namespace": "rabbitlab"}, "spec": {"importCredentialsSecret": {"name": "amqp-audit-consumer"}, "rabbitmqClusterReference": {"name": "broker"}}}
+---
+{"apiVersion": "rabbitmq.com/v1beta1", "kind": "Permission", "metadata": {"name": "amqp-audit-consumer", "namespace": "rabbitlab"}, "spec": {"vhost": "commerce", "userReference": {"name": "amqp-audit-consumer"}, "permissions": {"configure": "^$", "write": "^$", "read": "^commerce\\.audit\\.v1$"}, "rabbitmqClusterReference": {"name": "broker"}}}
+---
+{"apiVersion": "rabbitmq.com/v1beta1", "kind": "User", "metadata": {"name": "amqp-audit-publisher", "namespace": "rabbitlab"}, "spec": {"importCredentialsSecret": {"name": "amqp-audit-publisher"}, "rabbitmqClusterReference": {"name": "broker"}}}
+---
+{"apiVersion": "rabbitmq.com/v1beta1", "kind": "Permission", "metadata": {"name": "amqp-audit-publisher", "namespace": "rabbitlab"}, "spec": {"vhost": "commerce", "userReference": {"name": "amqp-audit-publisher"}, "permissions": {"configure": "^$", "read": "^$", "write": "^(?:commerce\\.audit\\.control)$"}, "rabbitmqClusterReference": {"name": "broker"}}}
+---
+{"apiVersion": "rabbitmq.com/v1beta1", "kind": "User", "metadata": {"name": "amqp-keda", "namespace": "rabbitlab"}, "spec": {"importCredentialsSecret": {"name": "amqp-keda"}, "rabbitmqClusterReference": {"name": "broker"}}}
+---
+{"apiVersion": "rabbitmq.com/v1beta1", "kind": "Permission", "metadata": {"name": "amqp-keda", "namespace": "rabbitlab"}, "spec": {"vhost": "commerce", "userReference": {"name": "amqp-keda"}, "permissions": {"configure": "^commerce\\.inventory\\.v1$", "write": "^$", "read": "^commerce\\.inventory\\.v1$"}, "rabbitmqClusterReference": {"name": "broker"}}}

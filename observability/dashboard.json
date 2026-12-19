@@ -1,0 +1,392 @@
+{
+  "title": "RabbitLab \u00b7 RabbitMQ dan worker",
+  "uid": "rabbitlab",
+  "schemaVersion": 39,
+  "version": 1,
+  "timezone": "Asia/Jakarta",
+  "refresh": "15s",
+  "time": {
+    "from": "now-30m",
+    "to": "now"
+  },
+  "panels": [
+    {
+      "id": 1,
+      "title": "Ready",
+      "type": "timeseries",
+      "datasource": {
+        "type": "prometheus",
+        "uid": "rabbit-vm"
+      },
+      "gridPos": {
+        "h": 8,
+        "w": 12,
+        "x": 0,
+        "y": 0
+      },
+      "targets": [
+        {
+          "refId": "A",
+          "expr": "rabbitmq_queue_messages_ready"
+        }
+      ]
+    },
+    {
+      "id": 2,
+      "title": "Belum di-ACK",
+      "type": "timeseries",
+      "datasource": {
+        "type": "prometheus",
+        "uid": "rabbit-vm"
+      },
+      "gridPos": {
+        "h": 8,
+        "w": 12,
+        "x": 12,
+        "y": 0
+      },
+      "targets": [
+        {
+          "refId": "A",
+          "expr": "rabbitmq_queue_messages_unacked"
+        }
+      ]
+    },
+    {
+      "id": 3,
+      "title": "Publish / detik",
+      "type": "timeseries",
+      "datasource": {
+        "type": "prometheus",
+        "uid": "rabbit-vm"
+      },
+      "gridPos": {
+        "h": 8,
+        "w": 12,
+        "x": 0,
+        "y": 8
+      },
+      "targets": [
+        {
+          "refId": "A",
+          "expr": "sum by (queue) (rate(rabbitmq_queue_messages_published_total[2m]))"
+        }
+      ]
+    },
+    {
+      "id": 4,
+      "title": "ACK / detik",
+      "type": "timeseries",
+      "datasource": {
+        "type": "prometheus",
+        "uid": "rabbit-vm"
+      },
+      "gridPos": {
+        "h": 8,
+        "w": 12,
+        "x": 12,
+        "y": 8
+      },
+      "targets": [
+        {
+          "refId": "A",
+          "expr": "sum by (queue) (rate(rabbitmq_queue_messages_acked_total[2m]))"
+        }
+      ]
+    },
+    {
+      "id": 5,
+      "title": "Redelivery / detik",
+      "type": "timeseries",
+      "datasource": {
+        "type": "prometheus",
+        "uid": "rabbit-vm"
+      },
+      "gridPos": {
+        "h": 8,
+        "w": 12,
+        "x": 0,
+        "y": 16
+      },
+      "targets": [
+        {
+          "refId": "A",
+          "expr": "sum by (queue) (rate(rabbitmq_queue_messages_redelivered_total[2m]))"
+        }
+      ]
+    },
+    {
+      "id": 6,
+      "title": "DLQ",
+      "type": "timeseries",
+      "datasource": {
+        "type": "prometheus",
+        "uid": "rabbit-vm"
+      },
+      "gridPos": {
+        "h": 8,
+        "w": 12,
+        "x": 12,
+        "y": 16
+      },
+      "targets": [
+        {
+          "refId": "A",
+          "expr": "rabbitmq_queue_messages_ready{queue=~\".*\\\\.dead\\\\.v1\"}"
+        }
+      ]
+    },
+    {
+      "id": 7,
+      "title": "Disk tersisa (byte)",
+      "type": "timeseries",
+      "datasource": {
+        "type": "prometheus",
+        "uid": "rabbit-vm"
+      },
+      "gridPos": {
+        "h": 8,
+        "w": 12,
+        "x": 0,
+        "y": 24
+      },
+      "targets": [
+        {
+          "refId": "A",
+          "expr": "rabbitmq_disk_space_available_bytes"
+        }
+      ]
+    },
+    {
+      "id": 8,
+      "title": "Memori resident (byte)",
+      "type": "timeseries",
+      "datasource": {
+        "type": "prometheus",
+        "uid": "rabbit-vm"
+      },
+      "gridPos": {
+        "h": 8,
+        "w": 12,
+        "x": 12,
+        "y": 24
+      },
+      "targets": [
+        {
+          "refId": "A",
+          "expr": "rabbitmq_process_resident_memory_bytes"
+        }
+      ]
+    },
+    {
+      "id": 9,
+      "title": "Kapasitas konsumen",
+      "type": "timeseries",
+      "datasource": {
+        "type": "prometheus",
+        "uid": "rabbit-vm"
+      },
+      "gridPos": {
+        "h": 8,
+        "w": 12,
+        "x": 0,
+        "y": 32
+      },
+      "targets": [
+        {
+          "refId": "A",
+          "expr": "rabbitmq_queue_consumer_capacity"
+        }
+      ]
+    },
+    {
+      "id": 10,
+      "title": "Koneksi",
+      "type": "timeseries",
+      "datasource": {
+        "type": "prometheus",
+        "uid": "rabbit-vm"
+      },
+      "gridPos": {
+        "h": 8,
+        "w": 12,
+        "x": 12,
+        "y": 32
+      },
+      "targets": [
+        {
+          "refId": "A",
+          "expr": "rabbitmq_connections"
+        }
+      ]
+    },
+    {
+      "id": 11,
+      "title": "Replika worker siap",
+      "type": "timeseries",
+      "datasource": {
+        "type": "prometheus",
+        "uid": "rabbit-vm"
+      },
+      "gridPos": {
+        "h": 8,
+        "w": 12,
+        "x": 0,
+        "y": 40
+      },
+      "targets": [
+        {
+          "refId": "A",
+          "expr": "kube_deployment_status_replicas_available{namespace=\"rabbitlab\"}"
+        }
+      ]
+    },
+    {
+      "id": 12,
+      "title": "Penerbitan tidak dapat dirutekan",
+      "type": "timeseries",
+      "datasource": {
+        "type": "prometheus",
+        "uid": "rabbit-vm"
+      },
+      "gridPos": {
+        "h": 8,
+        "w": 12,
+        "x": 12,
+        "y": 40
+      },
+      "targets": [
+        {
+          "refId": "A",
+          "expr": "sum(rate(rabbitmq_channel_messages_unroutable_returned_total[2m]))"
+        }
+      ]
+    },
+    {
+      "id": 13,
+      "title": "Outbox tertua (detik)",
+      "type": "timeseries",
+      "datasource": {
+        "type": "prometheus",
+        "uid": "rabbit-vm"
+      },
+      "gridPos": {
+        "h": 8,
+        "w": 12,
+        "x": 0,
+        "y": 48
+      },
+      "targets": [
+        {
+          "refId": "A",
+          "expr": "max by (service) (rabbitlab_outbox_oldest_seconds)"
+        }
+      ]
+    },
+    {
+      "id": 14,
+      "title": "Outbox menunggu",
+      "type": "timeseries",
+      "datasource": {
+        "type": "prometheus",
+        "uid": "rabbit-vm"
+      },
+      "gridPos": {
+        "h": 8,
+        "w": 12,
+        "x": 12,
+        "y": 48
+      },
+      "targets": [
+        {
+          "refId": "A",
+          "expr": "sum by (service) (rabbitlab_outbox_pending)"
+        }
+      ]
+    },
+    {
+      "id": 15,
+      "title": "Pool database per pod",
+      "type": "timeseries",
+      "datasource": {
+        "type": "prometheus",
+        "uid": "rabbit-vm"
+      },
+      "gridPos": {
+        "h": 8,
+        "w": 12,
+        "x": 0,
+        "y": 56
+      },
+      "targets": [
+        {
+          "refId": "A",
+          "expr": "rabbitlab_db_pool_connections"
+        }
+      ]
+    },
+    {
+      "id": 16,
+      "title": "Retry handoff per tingkat",
+      "type": "timeseries",
+      "datasource": {
+        "type": "prometheus",
+        "uid": "rabbit-vm"
+      },
+      "gridPos": {
+        "h": 8,
+        "w": 12,
+        "x": 12,
+        "y": 56
+      },
+      "targets": [
+        {
+          "refId": "A",
+          "expr": "sum by (service,attempt) (rabbitlab_retry_handoffs)"
+        }
+      ]
+    },
+    {
+      "id": 17,
+      "title": "Saga nonterminal tertua",
+      "type": "timeseries",
+      "datasource": {
+        "type": "prometheus",
+        "uid": "rabbit-vm"
+      },
+      "gridPos": {
+        "h": 8,
+        "w": 12,
+        "x": 0,
+        "y": 64
+      },
+      "targets": [
+        {
+          "refId": "A",
+          "expr": "max by(status) (rabbitlab_order_oldest_seconds{status!~\"COMPLETED|CANCELLED\"})"
+        }
+      ]
+    },
+    {
+      "id": 18,
+      "title": "Intent perlu rekonsiliasi",
+      "type": "timeseries",
+      "datasource": {
+        "type": "prometheus",
+        "uid": "rabbit-vm"
+      },
+      "gridPos": {
+        "h": 8,
+        "w": 12,
+        "x": 12,
+        "y": 64
+      },
+      "targets": [
+        {
+          "refId": "A",
+          "expr": "sum by(status) (rabbitlab_payment_intents{status=~\"REVIEW|ESCALATED\"})"
+        }
+      ]
+    }
+  ]
+}

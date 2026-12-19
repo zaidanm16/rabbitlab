@@ -1,0 +1,19 @@
+{
+  "specversion": "1.0",
+  "id": "860334b5-c404-4c96-8e06-707bd5e4735b",
+  "source": "/rabbitlab/order",
+  "type": "order.created.v1",
+  "subject": "f8919fcc-4e40-4857-b0f7-28696d4d73fc",
+  "time": "2026-01-01T00:00:00Z",
+  "datacontenttype": "application/json",
+  "data": {
+    "items": [
+      {
+        "sku": "KEI-75",
+        "quantity": 2
+      }
+    ],
+    "total": 1598000,
+    "mode": "success"
+  }
+}

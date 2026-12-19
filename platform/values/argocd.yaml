@@ -1,0 +1,14 @@
+configs:
+  params:
+    server.insecure: "false"
+  cm:
+    timeout.reconciliation: 120s
+  secret:
+    createSecret: true
+server:
+  service: {type: ClusterIP}
+  ingress: {enabled: false}
+applicationset:
+  enabled: false
+notifications:
+  enabled: false

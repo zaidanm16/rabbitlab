@@ -1,0 +1,51 @@
+apiVersion: cert-manager.io/v1
+kind: ClusterIssuer
+metadata:
+  name: rabbitlab-ca
+spec:
+  ca:
+    secretName: rabbitlab-ca
+---
+apiVersion: cert-manager.io/v1
+kind: Certificate
+metadata:
+  name: rabbitlab-edge
+  namespace: rabbitlab
+spec:
+  secretName: rabbitlab-edge-tls
+  issuerRef: {name: rabbitlab-ca, kind: ClusterIssuer}
+  dnsNames: [rabbitlab.test]
+  duration: 720h
+  renewBefore: 168h
+---
+apiVersion: cert-manager.io/v1
+kind: Certificate
+metadata:
+  name: broker
+  namespace: rabbitlab
+spec:
+  secretName: broker-tls
+  issuerRef: {name: rabbitlab-ca, kind: ClusterIssuer}
+  dnsNames:
+    - broker.rabbitlab.svc
+    - broker.rabbitlab.svc.cluster.local
+    - '*.broker-nodes.rabbitlab.svc'
+  duration: 720h
+  renewBefore: 168h
+---
+apiVersion: cert-manager.io/v1
+kind: Certificate
+metadata:
+  name: vault
+  namespace: rabbitlab-vault
+spec:
+  secretName: vault-tls
+  issuerRef: {name: rabbitlab-ca, kind: ClusterIssuer}
+  dnsNames:
+    - vault.rabbitlab-vault.svc
+    - vault-active.rabbitlab-vault.svc
+    - vault-active.rabbitlab-vault.svc.cluster.local
+    - '*.vault-internal.rabbitlab-vault.svc'
+    - '*.vault-internal.rabbitlab-vault.svc.cluster.local'
+  duration: 720h
+  renewBefore: 168h

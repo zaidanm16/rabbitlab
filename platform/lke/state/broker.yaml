@@ -1,0 +1,39 @@
+apiVersion: rabbitmq.com/v1beta1
+kind: RabbitmqCluster
+metadata:
+  name: broker
+  namespace: rabbitlab
+spec:
+  replicas: 3
+  image: rabbitmq:4.2.2-management@sha256:ec89397aca0559e8bfe6df98f633ae120abf5301dfb7356fae138aed4c011e89
+  service: {type: ClusterIP}
+  persistence:
+    storageClassName: linode-block-storage
+    storage: 20Gi
+  resources:
+    requests: {cpu: 350m, memory: 1Gi}
+    limits: {cpu: "2", memory: 2Gi}
+  terminationGracePeriodSeconds: 120
+  tls:
+    secretName: broker-tls
+    caSecretName: broker-tls
+    disableNonTLSListeners: true
+  affinity:
+    podAntiAffinity:
+      requiredDuringSchedulingIgnoredDuringExecution:
+        - labelSelector:
+            matchLabels: {app.kubernetes.io/name: broker}
+          topologyKey: kubernetes.io/hostname
+  rabbitmq:
+    additionalPlugins: [rabbitmq_prometheus]
+    additionalConfig: |
+      disk_free_limit.absolute = 2GB
+      vm_memory_high_watermark.absolute = 1200MiB
+      heartbeat = 15
+      channel_max = 128
+      max_message_size = 131072
+      queue_leader_locator = balanced
+      ssl_options.verify = verify_none
+      ssl_options.fail_if_no_peer_cert = false
+    advancedConfig: |
+      [{rabbit,[{dead_letter_worker_publisher_confirm_timeout,30000}]}].

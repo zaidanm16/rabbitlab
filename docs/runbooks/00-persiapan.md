@@ -1,0 +1,17 @@
+# 00 · Persiapan
+
+Siapkan WSL Arch, repo GitHub privat dan akses baca GHCR. Mulai di root repo. Jalankan Bash dari zsh dengan **bash --noprofile --norc**. Simpan file kubeconfig, token, state, dan arsip di luar checkout.
+
+1. Siapkan Bash, curl, jq, Git, OpenSSL, Python, uv, Docker, kubectl, Helm, Node, Go, Rust, Task dan Terraform. Cocokkan pin di [matriks](../compatibility.md). Pasang paket Arch setelah sinkronisasi penuh.
+2. Bandingkan checksum atau tanda tangan publisher untuk arsip [Task](https://github.com/go-task/task/releases), [Helm](https://github.com/helm/helm/releases) dan [Terraform](https://releases.hashicorp.com/terraform/1.14.7/). Contoh cek SHA Terraform ada di [pipeline](../../.github/workflows/check.yml).
+3. Lihat Billing, SKU Dedicated 8 GB Jakarta, IP, dan quota storage. [Runbook biaya](../../RUNBOOK-LKE.md#1-tentukan-kondisi-awal) memuat ilustrasi 6, 12, 24, dan 48 jam. Harga aktual dipilih dari akun.
+4. Jalankan latihan berikut sebelum provisioning.
+
+~~~bash
+task preflight
+task verify
+task render-platform
+task test
+~~~
+
+**Output ilustrasi** stok 10 → 8 pada sukses. Jika render gagal, perbaiki versi atau koneksi, ulangi langkah itu. Satu container lokal RabbitMQ cukup untuk consistency test dan tidak mewakili quorum 3 broker. Lanjutkan ke [Cloud Manager](01-cloud-manager.md).

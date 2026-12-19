@@ -1,0 +1,92 @@
+version: '3'
+
+tasks:
+  preflight:
+    cmds: [bash scripts/preflight.sh]
+  deps:
+    cmds:
+      - npm --prefix apps/node ci --ignore-scripts
+      - npm --prefix apps/store ci --ignore-scripts
+      - go -C apps/go mod download
+      - cargo fetch --locked --manifest-path apps/payment/Cargo.toml
+  verify:
+    deps: [deps]
+    cmds:
+      - npm --prefix apps/node run check
+      - npm --prefix apps/node test
+      - npm --prefix apps/store run build
+      - go -C apps/go vet ./...
+      - go -C apps/go test -mod=readonly -race ./...
+      - cargo fmt --check --manifest-path apps/payment/Cargo.toml
+      - cargo test --locked --manifest-path apps/payment/Cargo.toml
+      - python3 scripts/render-lke.py --check
+      - bash -c 'for dir in platform/lke/*; do kubectl kustomize "$dir" >/dev/null || exit; done'
+      - bash -c 'for script in scripts/*.sh; do bash -n "$script" || exit; done'
+  local:
+    cmds: [python3 scripts/local.py serve]
+  test:
+    cmds: [python3 scripts/local.py test]
+  test-chaos:
+    env: {RABBITLAB_CHAOS: "1"}
+    cmds: [python3 scripts/local.py test]
+  test-ui:
+    env: {RABBITLAB_BROWSER: "1"}
+    cmds: [python3 scripts/local.py test]
+  demo:
+    cmds:
+      - python3 scripts/demo.py {{.CLI_ARGS}}
+  inspect-order:
+    cmds:
+      - python3 scripts/demo.py --order {{.CLI_ARGS}}
+  resolve:
+    cmds:
+      - uv run --no-project --with PyYAML==6.0.3 python scripts/resolve-platform.py resolve
+  render-platform:
+    cmds:
+      - uv run --no-project --with PyYAML==6.0.3 python scripts/resolve-platform.py render
+      - uv run --no-project --with PyYAML==6.0.3 --with jsonschema==4.26.0 python scripts/check-crds.py
+  bootstrap:
+    cmds:
+      - bash scripts/bootstrap.sh {{.CLI_ARGS}}
+  deploy:
+    cmds:
+      - bash scripts/sync-lke.sh {{.CLI_ARGS}}
+  bindings:
+    cmds: [python3 scripts/verify-bindings.py]
+  dlq:
+    cmds:
+      - node apps/node/src/redrive.ts {{.CLI_ARGS}}
+  scale-test:
+    cmds: [k6 run tests/k6.js]
+  backup:
+    cmds:
+      - bash scripts/data.sh backup {{.CLI_ARGS}}
+  restore:
+    cmds:
+      - bash scripts/data.sh restore {{.CLI_ARGS}}
+  cost:
+    cmds:
+      - bash scripts/inventory.sh {{.CLI_ARGS}}
+  cleanup:
+    cmds:
+      - bash scripts/inventory.sh {{.CLI_ARGS}}
+  test-retry:
+    env: {RABBITLAB_RETRY_WINDOWS: "1"}
+    cmds: [python3 scripts/local.py test]
+  capacity:
+    cmds:
+      - uv run --no-project --with PyYAML==6.0.3 python scripts/capacity.py {{.CLI_ARGS}}
+  benchmark:
+    env: {RABBITLAB_BENCHMARK: "1"}
+    cmds: [python3 scripts/local.py test]
+  test-trace:
+    env: {RABBITLAB_TRACE: "1"}
+    cmds: [python3 scripts/local.py test]
+  test-alert:
+    cmds:
+      - uv run --no-project --with PyYAML==6.0.3 python tests/alert.py
+  verify-lke:
+    cmds: [bash scripts/verify-lke.sh]
+  test-connectivity:
+    env: {RABBITLAB_CONNECTIVITY: "1"}
+    cmds: [python3 scripts/local.py test]

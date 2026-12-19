@@ -1,0 +1,80 @@
+name: Validate RabbitLab
+on:
+  pull_request:
+  push:
+    branches: [main]
+    paths-ignore: ['evidence/**']
+
+permissions:
+  contents: read
+
+jobs:
+  check:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
+      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce
+        with:
+          node-version: 26.13.1
+          cache: npm
+          cache-dependency-path: |
+            apps/node/package-lock.json
+            apps/store/package-lock.json
+      - uses: actions/setup-go@d8cbb8045d7f43706b9177cceb36c1f91a6644d5
+        with:
+          go-version: 1.25.11
+          cache-dependency-path: apps/go/go.sum
+      - name: Install tools
+        run: |
+          rustup toolchain install 1.96.0 --profile minimal --component rustfmt,clippy
+          rustup default 1.96.0
+          python3 -m pip install --user uv==0.10.10
+          go install github.com/go-task/task/v3/cmd/task@v3.55.0
+          mkdir -p "$RUNNER_TEMP/rabbitlab-tools"
+          cd "$RUNNER_TEMP/rabbitlab-tools"
+          curl -fsSLO https://releases.hashicorp.com/terraform/1.14.7/terraform_1.14.7_linux_amd64.zip
+          curl -fsSLO https://releases.hashicorp.com/terraform/1.14.7/terraform_1.14.7_SHA256SUMS
+          awk '/terraform_1.14.7_linux_amd64.zip$/' terraform_1.14.7_SHA256SUMS | sha256sum --check
+          unzip terraform_1.14.7_linux_amd64.zip terraform
+          printf '%s\n' "$RUNNER_TEMP/rabbitlab-tools" "$HOME/.local/bin" "$(go env GOPATH)/bin" >> "$GITHUB_PATH"
+      - run: task preflight verify render-platform
+      - run: |
+          cargo clippy --locked --manifest-path apps/payment/Cargo.toml --all-targets -- -D warnings
+          terraform -chdir=infra/terraform/lke fmt -check
+          terraform -chdir=infra/terraform/lke init -backend=false -lockfile=readonly
+          terraform -chdir=infra/terraform/lke validate
+          npm --prefix apps/node audit --audit-level=high
+          npm --prefix apps/store audit --audit-level=high
+      - run: |
+          npm --prefix apps/store exec -- playwright install --with-deps chromium
+          RABBITLAB_BROWSER=1 RABBITLAB_CHAOS=1 RABBITLAB_BROWSER_EVIDENCE="$RUNNER_TEMP/rabbitlab-browser" python3 scripts/local.py test
+      - uses: aquasecurity/trivy-action@ed142fd0673e97e23eac54620cfb913e5ce36c25
+        with:
+          scan-type: fs
+          scan-ref: .
+          scanners: vuln,secret,misconfig
+          severity: HIGH,CRITICAL
+          exit-code: '1'
+
+  smoke-image:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 25
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - {name: node, file: apps/node/Dockerfile}
+          - {name: go, file: apps/go/Dockerfile}
+          - {name: payment, file: apps/payment/Dockerfile}
+          - {name: store, file: apps/store/Dockerfile}
+          - {name: migrations, file: scripts/migration.Dockerfile}
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
+      - run: docker build --platform linux/amd64 -t rabbitlab-ci:${{ matrix.name }} -f "${{ matrix.file }}" .
+      - uses: aquasecurity/trivy-action@ed142fd0673e97e23eac54620cfb913e5ce36c25
+        with:
+          image-ref: rabbitlab-ci:${{ matrix.name }}
+          scanners: vuln
+          severity: HIGH,CRITICAL
+          exit-code: '1'

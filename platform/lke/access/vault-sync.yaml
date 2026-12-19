@@ -1,0 +1,1182 @@
+---
+{
+  "apiVersion": "v1",
+  "automountServiceAccountToken": false,
+  "kind": "ServiceAccount",
+  "metadata": {
+    "name": "vault-sync",
+    "namespace": "rabbitlab"
+  }
+}
+---
+{
+  "apiVersion": "secrets.hashicorp.com/v1beta1",
+  "kind": "VaultConnection",
+  "metadata": {
+    "name": "vault",
+    "namespace": "rabbitlab"
+  },
+  "spec": {
+    "address": "https://vault-active.rabbitlab-vault.svc:8200",
+    "caCertSecretRef": "vault-ca",
+    "skipTLSVerify": false,
+    "tlsServerName": "vault-active.rabbitlab-vault.svc"
+  }
+}
+---
+{
+  "apiVersion": "secrets.hashicorp.com/v1beta1",
+  "kind": "VaultAuth",
+  "metadata": {
+    "name": "order-auth",
+    "namespace": "rabbitlab"
+  },
+  "spec": {
+    "kubernetes": {
+      "audiences": [
+        "vault"
+      ],
+      "role": "order-auth",
+      "serviceAccount": "vault-sync",
+      "tokenExpirationSeconds": 600
+    },
+    "method": "kubernetes",
+    "mount": "kubernetes",
+    "vaultConnectionRef": "vault"
+  }
+}
+---
+{
+  "apiVersion": "secrets.hashicorp.com/v1beta1",
+  "kind": "VaultStaticSecret",
+  "metadata": {
+    "name": "order-auth",
+    "namespace": "rabbitlab"
+  },
+  "spec": {
+    "destination": {
+      "create": true,
+      "name": "order-auth",
+      "type": "Opaque"
+    },
+    "mount": "kv",
+    "path": "rabbitlab/order-auth",
+    "refreshAfter": "60s",
+    "type": "kv-v2",
+    "vaultAuthRef": "order-auth"
+  }
+}
+---
+{
+  "apiVersion": "secrets.hashicorp.com/v1beta1",
+  "kind": "VaultAuth",
+  "metadata": {
+    "name": "ghcr-pull",
+    "namespace": "rabbitlab"
+  },
+  "spec": {
+    "kubernetes": {
+      "audiences": [
+        "vault"
+      ],
+      "role": "ghcr-pull",
+      "serviceAccount": "vault-sync",
+      "tokenExpirationSeconds": 600
+    },
+    "method": "kubernetes",
+    "mount": "kubernetes",
+    "vaultConnectionRef": "vault"
+  }
+}
+---
+{
+  "apiVersion": "secrets.hashicorp.com/v1beta1",
+  "kind": "VaultStaticSecret",
+  "metadata": {
+    "name": "ghcr-pull",
+    "namespace": "rabbitlab"
+  },
+  "spec": {
+    "destination": {
+      "create": true,
+      "name": "ghcr-pull",
+      "type": "kubernetes.io/dockerconfigjson"
+    },
+    "mount": "kv",
+    "path": "rabbitlab/ghcr-pull",
+    "refreshAfter": "60s",
+    "type": "kv-v2",
+    "vaultAuthRef": "ghcr-pull"
+  }
+}
+---
+{
+  "apiVersion": "secrets.hashicorp.com/v1beta1",
+  "kind": "VaultAuth",
+  "metadata": {
+    "name": "amqp-keda",
+    "namespace": "rabbitlab"
+  },
+  "spec": {
+    "kubernetes": {
+      "audiences": [
+        "vault"
+      ],
+      "role": "amqp-keda",
+      "serviceAccount": "vault-sync",
+      "tokenExpirationSeconds": 600
+    },
+    "method": "kubernetes",
+    "mount": "kubernetes",
+    "vaultConnectionRef": "vault"
+  }
+}
+---
+{
+  "apiVersion": "secrets.hashicorp.com/v1beta1",
+  "kind": "VaultStaticSecret",
+  "metadata": {
+    "name": "amqp-keda",
+    "namespace": "rabbitlab"
+  },
+  "spec": {
+    "destination": {
+      "create": true,
+      "name": "amqp-keda",
+      "type": "Opaque"
+    },
+    "mount": "kv",
+    "path": "rabbitlab/amqp-keda",
+    "refreshAfter": "60s",
+    "type": "kv-v2",
+    "vaultAuthRef": "amqp-keda"
+  }
+}
+---
+{
+  "apiVersion": "secrets.hashicorp.com/v1beta1",
+  "kind": "VaultAuth",
+  "metadata": {
+    "name": "db-audit-read",
+    "namespace": "rabbitlab"
+  },
+  "spec": {
+    "kubernetes": {
+      "audiences": [
+        "vault"
+      ],
+      "role": "db-audit-read",
+      "serviceAccount": "vault-sync",
+      "tokenExpirationSeconds": 600
+    },
+    "method": "kubernetes",
+    "mount": "kubernetes",
+    "vaultConnectionRef": "vault"
+  }
+}
+---
+{
+  "apiVersion": "secrets.hashicorp.com/v1beta1",
+  "kind": "VaultStaticSecret",
+  "metadata": {
+    "name": "db-audit-read",
+    "namespace": "rabbitlab"
+  },
+  "spec": {
+    "destination": {
+      "create": true,
+      "labels": {
+        "cnpg.io/reload": "true"
+      },
+      "name": "db-audit-read",
+      "type": "kubernetes.io/basic-auth"
+    },
+    "mount": "kv",
+    "path": "rabbitlab/db-audit-read",
+    "refreshAfter": "60s",
+    "type": "kv-v2",
+    "vaultAuthRef": "db-audit-read"
+  }
+}
+---
+{
+  "apiVersion": "secrets.hashicorp.com/v1beta1",
+  "kind": "VaultAuth",
+  "metadata": {
+    "name": "db-order",
+    "namespace": "rabbitlab"
+  },
+  "spec": {
+    "kubernetes": {
+      "audiences": [
+        "vault"
+      ],
+      "role": "db-order",
+      "serviceAccount": "vault-sync",
+      "tokenExpirationSeconds": 600
+    },
+    "method": "kubernetes",
+    "mount": "kubernetes",
+    "vaultConnectionRef": "vault"
+  }
+}
+---
+{
+  "apiVersion": "secrets.hashicorp.com/v1beta1",
+  "kind": "VaultStaticSecret",
+  "metadata": {
+    "name": "db-order",
+    "namespace": "rabbitlab"
+  },
+  "spec": {
+    "destination": {
+      "create": true,
+      "labels": {
+        "cnpg.io/reload": "true"
+      },
+      "name": "db-order",
+      "type": "kubernetes.io/basic-auth"
+    },
+    "mount": "kv",
+    "path": "rabbitlab/db-order",
+    "refreshAfter": "60s",
+    "type": "kv-v2",
+    "vaultAuthRef": "db-order"
+  }
+}
+---
+{
+  "apiVersion": "secrets.hashicorp.com/v1beta1",
+  "kind": "VaultAuth",
+  "metadata": {
+    "name": "db-order-migration",
+    "namespace": "rabbitlab"
+  },
+  "spec": {
+    "kubernetes": {
+      "audiences": [
+        "vault"
+      ],
+      "role": "db-order-migration",
+      "serviceAccount": "vault-sync",
+      "tokenExpirationSeconds": 600
+    },
+    "method": "kubernetes",
+    "mount": "kubernetes",
+    "vaultConnectionRef": "vault"
+  }
+}
+---
+{
+  "apiVersion": "secrets.hashicorp.com/v1beta1",
+  "kind": "VaultStaticSecret",
+  "metadata": {
+    "name": "db-order-migration",
+    "namespace": "rabbitlab"
+  },
+  "spec": {
+    "destination": {
+      "create": true,
+      "labels": {
+        "cnpg.io/reload": "true"
+      },
+      "name": "db-order-migration",
+      "type": "kubernetes.io/basic-auth"
+    },
+    "mount": "kv",
+    "path": "rabbitlab/db-order-migration",
+    "refreshAfter": "60s",
+    "type": "kv-v2",
+    "vaultAuthRef": "db-order-migration"
+  }
+}
+---
+{
+  "apiVersion": "secrets.hashicorp.com/v1beta1",
+  "kind": "VaultAuth",
+  "metadata": {
+    "name": "db-inventory",
+    "namespace": "rabbitlab"
+  },
+  "spec": {
+    "kubernetes": {
+      "audiences": [
+        "vault"
+      ],
+      "role": "db-inventory",
+      "serviceAccount": "vault-sync",
+      "tokenExpirationSeconds": 600
+    },
+    "method": "kubernetes",
+    "mount": "kubernetes",
+    "vaultConnectionRef": "vault"
+  }
+}
+---
+{
+  "apiVersion": "secrets.hashicorp.com/v1beta1",
+  "kind": "VaultStaticSecret",
+  "metadata": {
+    "name": "db-inventory",
+    "namespace": "rabbitlab"
+  },
+  "spec": {
+    "destination": {
+      "create": true,
+      "labels": {
+        "cnpg.io/reload": "true"
+      },
+      "name": "db-inventory",
+      "type": "kubernetes.io/basic-auth"
+    },
+    "mount": "kv",
+    "path": "rabbitlab/db-inventory",
+    "refreshAfter": "60s",
+    "type": "kv-v2",
+    "vaultAuthRef": "db-inventory"
+  }
+}
+---
+{
+  "apiVersion": "secrets.hashicorp.com/v1beta1",
+  "kind": "VaultAuth",
+  "metadata": {
+    "name": "db-inventory-migration",
+    "namespace": "rabbitlab"
+  },
+  "spec": {
+    "kubernetes": {
+      "audiences": [
+        "vault"
+      ],
+      "role": "db-inventory-migration",
+      "serviceAccount": "vault-sync",
+      "tokenExpirationSeconds": 600
+    },
+    "method": "kubernetes",
+    "mount": "kubernetes",
+    "vaultConnectionRef": "vault"
+  }
+}
+---
+{
+  "apiVersion": "secrets.hashicorp.com/v1beta1",
+  "kind": "VaultStaticSecret",
+  "metadata": {
+    "name": "db-inventory-migration",
+    "namespace": "rabbitlab"
+  },
+  "spec": {
+    "destination": {
+      "create": true,
+      "labels": {
+        "cnpg.io/reload": "true"
+      },
+      "name": "db-inventory-migration",
+      "type": "kubernetes.io/basic-auth"
+    },
+    "mount": "kv",
+    "path": "rabbitlab/db-inventory-migration",
+    "refreshAfter": "60s",
+    "type": "kv-v2",
+    "vaultAuthRef": "db-inventory-migration"
+  }
+}
+---
+{
+  "apiVersion": "secrets.hashicorp.com/v1beta1",
+  "kind": "VaultAuth",
+  "metadata": {
+    "name": "db-payment",
+    "namespace": "rabbitlab"
+  },
+  "spec": {
+    "kubernetes": {
+      "audiences": [
+        "vault"
+      ],
+      "role": "db-payment",
+      "serviceAccount": "vault-sync",
+      "tokenExpirationSeconds": 600
+    },
+    "method": "kubernetes",
+    "mount": "kubernetes",
+    "vaultConnectionRef": "vault"
+  }
+}
+---
+{
+  "apiVersion": "secrets.hashicorp.com/v1beta1",
+  "kind": "VaultStaticSecret",
+  "metadata": {
+    "name": "db-payment",
+    "namespace": "rabbitlab"
+  },
+  "spec": {
+    "destination": {
+      "create": true,
+      "labels": {
+        "cnpg.io/reload": "true"
+      },
+      "name": "db-payment",
+      "type": "kubernetes.io/basic-auth"
+    },
+    "mount": "kv",
+    "path": "rabbitlab/db-payment",
+    "refreshAfter": "60s",
+    "type": "kv-v2",
+    "vaultAuthRef": "db-payment"
+  }
+}
+---
+{
+  "apiVersion": "secrets.hashicorp.com/v1beta1",
+  "kind": "VaultAuth",
+  "metadata": {
+    "name": "db-payment-migration",
+    "namespace": "rabbitlab"
+  },
+  "spec": {
+    "kubernetes": {
+      "audiences": [
+        "vault"
+      ],
+      "role": "db-payment-migration",
+      "serviceAccount": "vault-sync",
+      "tokenExpirationSeconds": 600
+    },
+    "method": "kubernetes",
+    "mount": "kubernetes",
+    "vaultConnectionRef": "vault"
+  }
+}
+---
+{
+  "apiVersion": "secrets.hashicorp.com/v1beta1",
+  "kind": "VaultStaticSecret",
+  "metadata": {
+    "name": "db-payment-migration",
+    "namespace": "rabbitlab"
+  },
+  "spec": {
+    "destination": {
+      "create": true,
+      "labels": {
+        "cnpg.io/reload": "true"
+      },
+      "name": "db-payment-migration",
+      "type": "kubernetes.io/basic-auth"
+    },
+    "mount": "kv",
+    "path": "rabbitlab/db-payment-migration",
+    "refreshAfter": "60s",
+    "type": "kv-v2",
+    "vaultAuthRef": "db-payment-migration"
+  }
+}
+---
+{
+  "apiVersion": "secrets.hashicorp.com/v1beta1",
+  "kind": "VaultAuth",
+  "metadata": {
+    "name": "db-provider",
+    "namespace": "rabbitlab"
+  },
+  "spec": {
+    "kubernetes": {
+      "audiences": [
+        "vault"
+      ],
+      "role": "db-provider",
+      "serviceAccount": "vault-sync",
+      "tokenExpirationSeconds": 600
+    },
+    "method": "kubernetes",
+    "mount": "kubernetes",
+    "vaultConnectionRef": "vault"
+  }
+}
+---
+{
+  "apiVersion": "secrets.hashicorp.com/v1beta1",
+  "kind": "VaultStaticSecret",
+  "metadata": {
+    "name": "db-provider",
+    "namespace": "rabbitlab"
+  },
+  "spec": {
+    "destination": {
+      "create": true,
+      "labels": {
+        "cnpg.io/reload": "true"
+      },
+      "name": "db-provider",
+      "type": "kubernetes.io/basic-auth"
+    },
+    "mount": "kv",
+    "path": "rabbitlab/db-provider",
+    "refreshAfter": "60s",
+    "type": "kv-v2",
+    "vaultAuthRef": "db-provider"
+  }
+}
+---
+{
+  "apiVersion": "secrets.hashicorp.com/v1beta1",
+  "kind": "VaultAuth",
+  "metadata": {
+    "name": "db-provider-migration",
+    "namespace": "rabbitlab"
+  },
+  "spec": {
+    "kubernetes": {
+      "audiences": [
+        "vault"
+      ],
+      "role": "db-provider-migration",
+      "serviceAccount": "vault-sync",
+      "tokenExpirationSeconds": 600
+    },
+    "method": "kubernetes",
+    "mount": "kubernetes",
+    "vaultConnectionRef": "vault"
+  }
+}
+---
+{
+  "apiVersion": "secrets.hashicorp.com/v1beta1",
+  "kind": "VaultStaticSecret",
+  "metadata": {
+    "name": "db-provider-migration",
+    "namespace": "rabbitlab"
+  },
+  "spec": {
+    "destination": {
+      "create": true,
+      "labels": {
+        "cnpg.io/reload": "true"
+      },
+      "name": "db-provider-migration",
+      "type": "kubernetes.io/basic-auth"
+    },
+    "mount": "kv",
+    "path": "rabbitlab/db-provider-migration",
+    "refreshAfter": "60s",
+    "type": "kv-v2",
+    "vaultAuthRef": "db-provider-migration"
+  }
+}
+---
+{
+  "apiVersion": "secrets.hashicorp.com/v1beta1",
+  "kind": "VaultAuth",
+  "metadata": {
+    "name": "db-notification",
+    "namespace": "rabbitlab"
+  },
+  "spec": {
+    "kubernetes": {
+      "audiences": [
+        "vault"
+      ],
+      "role": "db-notification",
+      "serviceAccount": "vault-sync",
+      "tokenExpirationSeconds": 600
+    },
+    "method": "kubernetes",
+    "mount": "kubernetes",
+    "vaultConnectionRef": "vault"
+  }
+}
+---
+{
+  "apiVersion": "secrets.hashicorp.com/v1beta1",
+  "kind": "VaultStaticSecret",
+  "metadata": {
+    "name": "db-notification",
+    "namespace": "rabbitlab"
+  },
+  "spec": {
+    "destination": {
+      "create": true,
+      "labels": {
+        "cnpg.io/reload": "true"
+      },
+      "name": "db-notification",
+      "type": "kubernetes.io/basic-auth"
+    },
+    "mount": "kv",
+    "path": "rabbitlab/db-notification",
+    "refreshAfter": "60s",
+    "type": "kv-v2",
+    "vaultAuthRef": "db-notification"
+  }
+}
+---
+{
+  "apiVersion": "secrets.hashicorp.com/v1beta1",
+  "kind": "VaultAuth",
+  "metadata": {
+    "name": "db-notification-migration",
+    "namespace": "rabbitlab"
+  },
+  "spec": {
+    "kubernetes": {
+      "audiences": [
+        "vault"
+      ],
+      "role": "db-notification-migration",
+      "serviceAccount": "vault-sync",
+      "tokenExpirationSeconds": 600
+    },
+    "method": "kubernetes",
+    "mount": "kubernetes",
+    "vaultConnectionRef": "vault"
+  }
+}
+---
+{
+  "apiVersion": "secrets.hashicorp.com/v1beta1",
+  "kind": "VaultStaticSecret",
+  "metadata": {
+    "name": "db-notification-migration",
+    "namespace": "rabbitlab"
+  },
+  "spec": {
+    "destination": {
+      "create": true,
+      "labels": {
+        "cnpg.io/reload": "true"
+      },
+      "name": "db-notification-migration",
+      "type": "kubernetes.io/basic-auth"
+    },
+    "mount": "kv",
+    "path": "rabbitlab/db-notification-migration",
+    "refreshAfter": "60s",
+    "type": "kv-v2",
+    "vaultAuthRef": "db-notification-migration"
+  }
+}
+---
+{
+  "apiVersion": "secrets.hashicorp.com/v1beta1",
+  "kind": "VaultAuth",
+  "metadata": {
+    "name": "db-audit",
+    "namespace": "rabbitlab"
+  },
+  "spec": {
+    "kubernetes": {
+      "audiences": [
+        "vault"
+      ],
+      "role": "db-audit",
+      "serviceAccount": "vault-sync",
+      "tokenExpirationSeconds": 600
+    },
+    "method": "kubernetes",
+    "mount": "kubernetes",
+    "vaultConnectionRef": "vault"
+  }
+}
+---
+{
+  "apiVersion": "secrets.hashicorp.com/v1beta1",
+  "kind": "VaultStaticSecret",
+  "metadata": {
+    "name": "db-audit",
+    "namespace": "rabbitlab"
+  },
+  "spec": {
+    "destination": {
+      "create": true,
+      "labels": {
+        "cnpg.io/reload": "true"
+      },
+      "name": "db-audit",
+      "type": "kubernetes.io/basic-auth"
+    },
+    "mount": "kv",
+    "path": "rabbitlab/db-audit",
+    "refreshAfter": "60s",
+    "type": "kv-v2",
+    "vaultAuthRef": "db-audit"
+  }
+}
+---
+{
+  "apiVersion": "secrets.hashicorp.com/v1beta1",
+  "kind": "VaultAuth",
+  "metadata": {
+    "name": "db-audit-migration",
+    "namespace": "rabbitlab"
+  },
+  "spec": {
+    "kubernetes": {
+      "audiences": [
+        "vault"
+      ],
+      "role": "db-audit-migration",
+      "serviceAccount": "vault-sync",
+      "tokenExpirationSeconds": 600
+    },
+    "method": "kubernetes",
+    "mount": "kubernetes",
+    "vaultConnectionRef": "vault"
+  }
+}
+---
+{
+  "apiVersion": "secrets.hashicorp.com/v1beta1",
+  "kind": "VaultStaticSecret",
+  "metadata": {
+    "name": "db-audit-migration",
+    "namespace": "rabbitlab"
+  },
+  "spec": {
+    "destination": {
+      "create": true,
+      "labels": {
+        "cnpg.io/reload": "true"
+      },
+      "name": "db-audit-migration",
+      "type": "kubernetes.io/basic-auth"
+    },
+    "mount": "kv",
+    "path": "rabbitlab/db-audit-migration",
+    "refreshAfter": "60s",
+    "type": "kv-v2",
+    "vaultAuthRef": "db-audit-migration"
+  }
+}
+---
+{
+  "apiVersion": "secrets.hashicorp.com/v1beta1",
+  "kind": "VaultAuth",
+  "metadata": {
+    "name": "amqp-order-consumer",
+    "namespace": "rabbitlab"
+  },
+  "spec": {
+    "kubernetes": {
+      "audiences": [
+        "vault"
+      ],
+      "role": "amqp-order-consumer",
+      "serviceAccount": "vault-sync",
+      "tokenExpirationSeconds": 600
+    },
+    "method": "kubernetes",
+    "mount": "kubernetes",
+    "vaultConnectionRef": "vault"
+  }
+}
+---
+{
+  "apiVersion": "secrets.hashicorp.com/v1beta1",
+  "kind": "VaultStaticSecret",
+  "metadata": {
+    "name": "amqp-order-consumer",
+    "namespace": "rabbitlab"
+  },
+  "spec": {
+    "destination": {
+      "create": true,
+      "name": "amqp-order-consumer",
+      "type": "Opaque"
+    },
+    "mount": "kv",
+    "path": "rabbitlab/amqp-order-consumer",
+    "refreshAfter": "60s",
+    "type": "kv-v2",
+    "vaultAuthRef": "amqp-order-consumer"
+  }
+}
+---
+{
+  "apiVersion": "secrets.hashicorp.com/v1beta1",
+  "kind": "VaultAuth",
+  "metadata": {
+    "name": "amqp-order-publisher",
+    "namespace": "rabbitlab"
+  },
+  "spec": {
+    "kubernetes": {
+      "audiences": [
+        "vault"
+      ],
+      "role": "amqp-order-publisher",
+      "serviceAccount": "vault-sync",
+      "tokenExpirationSeconds": 600
+    },
+    "method": "kubernetes",
+    "mount": "kubernetes",
+    "vaultConnectionRef": "vault"
+  }
+}
+---
+{
+  "apiVersion": "secrets.hashicorp.com/v1beta1",
+  "kind": "VaultStaticSecret",
+  "metadata": {
+    "name": "amqp-order-publisher",
+    "namespace": "rabbitlab"
+  },
+  "spec": {
+    "destination": {
+      "create": true,
+      "name": "amqp-order-publisher",
+      "type": "Opaque"
+    },
+    "mount": "kv",
+    "path": "rabbitlab/amqp-order-publisher",
+    "refreshAfter": "60s",
+    "type": "kv-v2",
+    "vaultAuthRef": "amqp-order-publisher"
+  }
+}
+---
+{
+  "apiVersion": "secrets.hashicorp.com/v1beta1",
+  "kind": "VaultAuth",
+  "metadata": {
+    "name": "amqp-inventory-consumer",
+    "namespace": "rabbitlab"
+  },
+  "spec": {
+    "kubernetes": {
+      "audiences": [
+        "vault"
+      ],
+      "role": "amqp-inventory-consumer",
+      "serviceAccount": "vault-sync",
+      "tokenExpirationSeconds": 600
+    },
+    "method": "kubernetes",
+    "mount": "kubernetes",
+    "vaultConnectionRef": "vault"
+  }
+}
+---
+{
+  "apiVersion": "secrets.hashicorp.com/v1beta1",
+  "kind": "VaultStaticSecret",
+  "metadata": {
+    "name": "amqp-inventory-consumer",
+    "namespace": "rabbitlab"
+  },
+  "spec": {
+    "destination": {
+      "create": true,
+      "name": "amqp-inventory-consumer",
+      "type": "Opaque"
+    },
+    "mount": "kv",
+    "path": "rabbitlab/amqp-inventory-consumer",
+    "refreshAfter": "60s",
+    "type": "kv-v2",
+    "vaultAuthRef": "amqp-inventory-consumer"
+  }
+}
+---
+{
+  "apiVersion": "secrets.hashicorp.com/v1beta1",
+  "kind": "VaultAuth",
+  "metadata": {
+    "name": "amqp-inventory-publisher",
+    "namespace": "rabbitlab"
+  },
+  "spec": {
+    "kubernetes": {
+      "audiences": [
+        "vault"
+      ],
+      "role": "amqp-inventory-publisher",
+      "serviceAccount": "vault-sync",
+      "tokenExpirationSeconds": 600
+    },
+    "method": "kubernetes",
+    "mount": "kubernetes",
+    "vaultConnectionRef": "vault"
+  }
+}
+---
+{
+  "apiVersion": "secrets.hashicorp.com/v1beta1",
+  "kind": "VaultStaticSecret",
+  "metadata": {
+    "name": "amqp-inventory-publisher",
+    "namespace": "rabbitlab"
+  },
+  "spec": {
+    "destination": {
+      "create": true,
+      "name": "amqp-inventory-publisher",
+      "type": "Opaque"
+    },
+    "mount": "kv",
+    "path": "rabbitlab/amqp-inventory-publisher",
+    "refreshAfter": "60s",
+    "type": "kv-v2",
+    "vaultAuthRef": "amqp-inventory-publisher"
+  }
+}
+---
+{
+  "apiVersion": "secrets.hashicorp.com/v1beta1",
+  "kind": "VaultAuth",
+  "metadata": {
+    "name": "amqp-payment-consumer",
+    "namespace": "rabbitlab"
+  },
+  "spec": {
+    "kubernetes": {
+      "audiences": [
+        "vault"
+      ],
+      "role": "amqp-payment-consumer",
+      "serviceAccount": "vault-sync",
+      "tokenExpirationSeconds": 600
+    },
+    "method": "kubernetes",
+    "mount": "kubernetes",
+    "vaultConnectionRef": "vault"
+  }
+}
+---
+{
+  "apiVersion": "secrets.hashicorp.com/v1beta1",
+  "kind": "VaultStaticSecret",
+  "metadata": {
+    "name": "amqp-payment-consumer",
+    "namespace": "rabbitlab"
+  },
+  "spec": {
+    "destination": {
+      "create": true,
+      "name": "amqp-payment-consumer",
+      "type": "Opaque"
+    },
+    "mount": "kv",
+    "path": "rabbitlab/amqp-payment-consumer",
+    "refreshAfter": "60s",
+    "type": "kv-v2",
+    "vaultAuthRef": "amqp-payment-consumer"
+  }
+}
+---
+{
+  "apiVersion": "secrets.hashicorp.com/v1beta1",
+  "kind": "VaultAuth",
+  "metadata": {
+    "name": "amqp-payment-publisher",
+    "namespace": "rabbitlab"
+  },
+  "spec": {
+    "kubernetes": {
+      "audiences": [
+        "vault"
+      ],
+      "role": "amqp-payment-publisher",
+      "serviceAccount": "vault-sync",
+      "tokenExpirationSeconds": 600
+    },
+    "method": "kubernetes",
+    "mount": "kubernetes",
+    "vaultConnectionRef": "vault"
+  }
+}
+---
+{
+  "apiVersion": "secrets.hashicorp.com/v1beta1",
+  "kind": "VaultStaticSecret",
+  "metadata": {
+    "name": "amqp-payment-publisher",
+    "namespace": "rabbitlab"
+  },
+  "spec": {
+    "destination": {
+      "create": true,
+      "name": "amqp-payment-publisher",
+      "type": "Opaque"
+    },
+    "mount": "kv",
+    "path": "rabbitlab/amqp-payment-publisher",
+    "refreshAfter": "60s",
+    "type": "kv-v2",
+    "vaultAuthRef": "amqp-payment-publisher"
+  }
+}
+---
+{
+  "apiVersion": "secrets.hashicorp.com/v1beta1",
+  "kind": "VaultAuth",
+  "metadata": {
+    "name": "amqp-notification-consumer",
+    "namespace": "rabbitlab"
+  },
+  "spec": {
+    "kubernetes": {
+      "audiences": [
+        "vault"
+      ],
+      "role": "amqp-notification-consumer",
+      "serviceAccount": "vault-sync",
+      "tokenExpirationSeconds": 600
+    },
+    "method": "kubernetes",
+    "mount": "kubernetes",
+    "vaultConnectionRef": "vault"
+  }
+}
+---
+{
+  "apiVersion": "secrets.hashicorp.com/v1beta1",
+  "kind": "VaultStaticSecret",
+  "metadata": {
+    "name": "amqp-notification-consumer",
+    "namespace": "rabbitlab"
+  },
+  "spec": {
+    "destination": {
+      "create": true,
+      "name": "amqp-notification-consumer",
+      "type": "Opaque"
+    },
+    "mount": "kv",
+    "path": "rabbitlab/amqp-notification-consumer",
+    "refreshAfter": "60s",
+    "type": "kv-v2",
+    "vaultAuthRef": "amqp-notification-consumer"
+  }
+}
+---
+{
+  "apiVersion": "secrets.hashicorp.com/v1beta1",
+  "kind": "VaultAuth",
+  "metadata": {
+    "name": "amqp-notification-publisher",
+    "namespace": "rabbitlab"
+  },
+  "spec": {
+    "kubernetes": {
+      "audiences": [
+        "vault"
+      ],
+      "role": "amqp-notification-publisher",
+      "serviceAccount": "vault-sync",
+      "tokenExpirationSeconds": 600
+    },
+    "method": "kubernetes",
+    "mount": "kubernetes",
+    "vaultConnectionRef": "vault"
+  }
+}
+---
+{
+  "apiVersion": "secrets.hashicorp.com/v1beta1",
+  "kind": "VaultStaticSecret",
+  "metadata": {
+    "name": "amqp-notification-publisher",
+    "namespace": "rabbitlab"
+  },
+  "spec": {
+    "destination": {
+      "create": true,
+      "name": "amqp-notification-publisher",
+      "type": "Opaque"
+    },
+    "mount": "kv",
+    "path": "rabbitlab/amqp-notification-publisher",
+    "refreshAfter": "60s",
+    "type": "kv-v2",
+    "vaultAuthRef": "amqp-notification-publisher"
+  }
+}
+---
+{
+  "apiVersion": "secrets.hashicorp.com/v1beta1",
+  "kind": "VaultAuth",
+  "metadata": {
+    "name": "amqp-audit-consumer",
+    "namespace": "rabbitlab"
+  },
+  "spec": {
+    "kubernetes": {
+      "audiences": [
+        "vault"
+      ],
+      "role": "amqp-audit-consumer",
+      "serviceAccount": "vault-sync",
+      "tokenExpirationSeconds": 600
+    },
+    "method": "kubernetes",
+    "mount": "kubernetes",
+    "vaultConnectionRef": "vault"
+  }
+}
+---
+{
+  "apiVersion": "secrets.hashicorp.com/v1beta1",
+  "kind": "VaultStaticSecret",
+  "metadata": {
+    "name": "amqp-audit-consumer",
+    "namespace": "rabbitlab"
+  },
+  "spec": {
+    "destination": {
+      "create": true,
+      "name": "amqp-audit-consumer",
+      "type": "Opaque"
+    },
+    "mount": "kv",
+    "path": "rabbitlab/amqp-audit-consumer",
+    "refreshAfter": "60s",
+    "type": "kv-v2",
+    "vaultAuthRef": "amqp-audit-consumer"
+  }
+}
+---
+{
+  "apiVersion": "secrets.hashicorp.com/v1beta1",
+  "kind": "VaultAuth",
+  "metadata": {
+    "name": "amqp-audit-publisher",
+    "namespace": "rabbitlab"
+  },
+  "spec": {
+    "kubernetes": {
+      "audiences": [
+        "vault"
+      ],
+      "role": "amqp-audit-publisher",
+      "serviceAccount": "vault-sync",
+      "tokenExpirationSeconds": 600
+    },
+    "method": "kubernetes",
+    "mount": "kubernetes",
+    "vaultConnectionRef": "vault"
+  }
+}
+---
+{
+  "apiVersion": "secrets.hashicorp.com/v1beta1",
+  "kind": "VaultStaticSecret",
+  "metadata": {
+    "name": "amqp-audit-publisher",
+    "namespace": "rabbitlab"
+  },
+  "spec": {
+    "destination": {
+      "create": true,
+      "name": "amqp-audit-publisher",
+      "type": "Opaque"
+    },
+    "mount": "kv",
+    "path": "rabbitlab/amqp-audit-publisher",
+    "refreshAfter": "60s",
+    "type": "kv-v2",
+    "vaultAuthRef": "amqp-audit-publisher"
+  }
+}

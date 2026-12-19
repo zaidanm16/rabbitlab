@@ -1,0 +1,35 @@
+apiVersion: keda.sh/v1alpha1
+kind: TriggerAuthentication
+metadata:
+  name: inventory-rabbitmq
+  namespace: rabbitlab
+spec:
+  secretTargetRef:
+    - {parameter: host, name: amqp-keda, key: url}
+    - {parameter: tls, name: amqp-keda, key: tls}
+    - {parameter: ca, name: broker-tls, key: ca.crt}
+---
+apiVersion: keda.sh/v1alpha1
+kind: ScaledObject
+metadata:
+  name: inventory
+  namespace: rabbitlab
+spec:
+  scaleTargetRef: {name: inventory}
+  pollingInterval: 10
+  cooldownPeriod: 120
+  minReplicaCount: 1
+  maxReplicaCount: 3
+  fallback: {failureThreshold: 3, replicas: 1}
+  advanced:
+    horizontalPodAutoscalerConfig:
+      behavior:
+        scaleDown: {stabilizationWindowSeconds: 120}
+  triggers:
+    - type: rabbitmq
+      metadata:
+        protocol: amqp
+        queueName: commerce.inventory.v1
+        mode: QueueLength
+        value: "20"
+      authenticationRef: {name: inventory-rabbitmq}

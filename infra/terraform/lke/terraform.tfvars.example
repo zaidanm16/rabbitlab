@@ -1,0 +1,5 @@
+# Ilustrasi format. Ganti minor, SKU dan CIDR dengan hasil verifikasi akun.
+kubernetes_minor = "1.35"
+worker_type      = "g6-dedicated-8"
+operator_ipv4    = ["192.0.2.10/32"]
+operator_ipv6    = []

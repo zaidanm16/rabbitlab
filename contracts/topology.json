@@ -1,0 +1,10 @@
+{
+  "exchange": "commerce.events",
+  "subscriptions": {
+    "order": ["inventory.reserved.v1","inventory.rejected.v1","inventory.committed.v1","inventory.released.v1","payment.captured.v1","payment.declined.v1","payment.uncertain.v1","notification.delayed.v1","notification.delivered.v1"],
+    "inventory": ["order.created.v1","payment.captured.v1","payment.declined.v1"],
+    "payment": ["inventory.reserved.v1"],
+    "notification": ["order.completed.v1","order.cancelled.v1"],
+    "audit": ["#"]
+  }
+}

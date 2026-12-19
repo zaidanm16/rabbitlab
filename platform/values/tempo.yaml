@@ -1,0 +1,15 @@
+tempo:
+  retention: 72h
+  reportingEnabled: false
+  resources:
+    requests: {cpu: 100m, memory: 192Mi}
+    limits: {cpu: 600m, memory: 768Mi}
+  receivers:
+    otlp:
+      protocols:
+        grpc: {endpoint: "0.0.0.0:4317"}
+        http: {endpoint: "0.0.0.0:4318"}
+persistence:
+  enabled: true
+  storageClassName: linode-block-storage
+  size: 10Gi

@@ -1,0 +1,114 @@
+logging {
+  level  = "info"
+  format = "json"
+}
+
+discovery.kubernetes "lab" {
+  role = "pod"
+  namespaces {
+    names = ["rabbitlab"]
+  }
+}
+discovery.relabel "logs" {
+  targets = discovery.kubernetes.lab.targets
+  rule {
+    source_labels = ["__meta_kubernetes_namespace"]
+    target_label  = "namespace"
+  }
+  rule {
+    source_labels = ["__meta_kubernetes_pod_name"]
+    target_label  = "pod"
+  }
+  rule {
+    source_labels = ["__meta_kubernetes_pod_container_name"]
+    target_label  = "container"
+  }
+}
+loki.source.kubernetes "rabbitlab" {
+  targets    = discovery.relabel.logs.output
+  forward_to = [loki.write.victoria.receiver]
+}
+loki.write "victoria" {
+  endpoint {
+    url = "http://victoria-logs-victoria-logs-single-server:9428/insert/loki/api/v1/push"
+  }
+}
+discovery.relabel "broker" {
+  targets = discovery.kubernetes.lab.targets
+  rule {
+    source_labels = ["__meta_kubernetes_pod_label_app_kubernetes_io_name"]
+    regex         = "broker"
+    action        = "keep"
+  }
+  rule {
+    source_labels = ["__meta_kubernetes_pod_container_port_number"]
+    regex         = "15692"
+    action        = "keep"
+  }
+  rule {
+    source_labels = ["__meta_kubernetes_pod_name"]
+    target_label  = "instance"
+  }
+}
+prometheus.scrape "rabbitmq" {
+  targets         = discovery.relabel.broker.output
+  metrics_path    = "/metrics/per-object"
+  scrape_interval = "15s"
+  forward_to      = [prometheus.remote_write.metrics.receiver]
+}
+prometheus.scrape "kube_state_metrics" {
+  targets         = [{"__address__" = "kube-state-metrics:8080"}]
+  scrape_interval = "30s"
+  forward_to      = [prometheus.remote_write.metrics.receiver]
+}
+prometheus.remote_write "metrics" {
+  endpoint {
+    url = "http://victoria-metrics-victoria-metrics-single-server:8428/api/v1/write"
+  }
+}
+otelcol.receiver.otlp "rabbitlab" {
+  http {
+    endpoint = "0.0.0.0:4318"
+  }
+  output {
+    traces = [otelcol.processor.batch.rabbitlab.input]
+  }
+}
+otelcol.processor.batch "rabbitlab" {
+  timeout         = "2s"
+  send_batch_size = 256
+  output {
+    traces = [otelcol.exporter.otlp.tempo.input]
+  }
+}
+otelcol.exporter.otlp "tempo" {
+  client {
+    endpoint = "tempo:4317"
+    tls {
+      insecure = true
+    }
+  }
+}
+
+discovery.relabel "services" {
+  targets = discovery.kubernetes.lab.targets
+  rule {
+    source_labels = ["__meta_kubernetes_pod_container_port_name"]
+    regex = "metrics"
+    action = "keep"
+  }
+  rule {
+    source_labels = ["__meta_kubernetes_pod_label_app_kubernetes_io_name"]
+    target_label = "service"
+  }
+  rule {
+    source_labels = ["__meta_kubernetes_pod_name"]
+    target_label = "instance"
+  }
+}
+prometheus.scrape "services" {
+  targets         = discovery.relabel.services.output
+  metrics_path    = "/metrics"
+  scrape_interval = "30s"
+  forward_to      = [prometheus.remote_write.metrics.receiver]
+}

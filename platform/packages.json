@@ -1,0 +1,24 @@
+{
+  "kubernetesRenderVersion":"1.35.0",
+  "manifests":[
+    {"name":"gateway-api","url":"https://github.com/kubernetes-sigs/gateway-api/releases/download/v1.7.0/standard-install.yaml","sha256":"4e2602c4cbe1afbc394d86f4ac6522e1a5263b01133bba1e40a6d1a549e753a1"},
+    {"name":"rabbitmq-cluster","url":"https://github.com/rabbitmq/cluster-operator/releases/download/v2.23.3/cluster-operator.yml","sha256":"3ccd8a7c8a7f319ff21c444f3599829242f3cc1c18ae2dedea170cfcefeb8681"},
+    {"name":"rabbitmq-topology","url":"https://github.com/rabbitmq/messaging-topology-operator/releases/download/v1.20.6/messaging-topology-operator-with-certmanager.yaml","sha256":"1c58de4f838fe49a156cd67b3c6f00ecb2782eef4f6fa9cf95f664fc19f4164f"}
+  ],
+  "charts":[
+    {"name":"argo","namespace":"argocd","repo":"https://argoproj.github.io/argo-helm","chart":"argo-cd","version":"10.20.12","appVersion":"v3.6.6","values":"argocd"},
+    {"name":"cert-manager","namespace":"cert-manager","repo":"https://charts.jetstack.io","chart":"cert-manager","version":"v1.22.0","appVersion":"v1.22.0","values":"cert-manager"},
+    {"name":"vault","namespace":"rabbitlab-vault","repo":"https://helm.releases.hashicorp.com","chart":"vault","version":"0.35.0","appVersion":"2.2.2","values":"vault"},
+    {"name":"vso","namespace":"vault-secrets-operator-system","repo":"https://helm.releases.hashicorp.com","chart":"vault-secrets-operator","version":"2.0.0","appVersion":"2.0.0"},
+    {"name":"cnpg","namespace":"cnpg-system","repo":"https://cloudnative-pg.github.io/charts","chart":"cloudnative-pg","version":"0.30.0","appVersion":"1.31.0"},
+    {"name":"keda","namespace":"keda","repo":"https://kedacore.github.io/charts","chart":"keda","version":"2.21.2","appVersion":"2.21.2"},
+    {"name":"ngf","namespace":"nginx-gateway","chart":"oci://ghcr.io/nginx/charts/nginx-gateway-fabric","version":"2.9.2","appVersion":"2.9.2","ociDigest":"sha256:d3d065faf571ca34f410de7857969ecbdfa0c129f0704dd99b2fd5b24747fcd3","values":"ngf"},
+    {"name":"victoria-metrics","namespace":"observability","repo":"https://victoriametrics.github.io/helm-charts","chart":"victoria-metrics-single","version":"0.53.0","appVersion":"v1.158.0","values":"victoria-metrics"},
+    {"name":"victoria-logs","namespace":"observability","repo":"https://victoriametrics.github.io/helm-charts","chart":"victoria-logs-single","version":"0.13.15","appVersion":"v1.56.0","values":"victoria-logs"},
+    {"name":"tempo","namespace":"observability","repo":"https://grafana.github.io/helm-charts","chart":"tempo","version":"1.24.4","appVersion":"2.9.0","values":"tempo"},
+    {"name":"alloy","namespace":"observability","repo":"https://grafana.github.io/helm-charts","chart":"alloy","version":"1.17.0","appVersion":"v1.23.0","values":"alloy"},
+    {"name":"alerts","namespace":"observability","repo":"https://victoriametrics.github.io/helm-charts","chart":"victoria-metrics-alert","version":"0.55.0","appVersion":"v1.158.0","values":"alerts"},
+    {"name":"grafana","namespace":"observability","repo":"https://grafana.github.io/helm-charts","chart":"grafana","version":"10.5.15","appVersion":"12.3.1","values":"grafana"},
+    {"name":"kube-state-metrics","namespace":"observability","repo":"https://prometheus-community.github.io/helm-charts","chart":"kube-state-metrics","version":"6.3.0","appVersion":"2.17.0"}
+  ]
+}

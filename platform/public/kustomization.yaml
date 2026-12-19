@@ -1,0 +1,36 @@
+apiVersion: kustomize.config.k8s.io/v1beta1
+kind: Kustomization
+resources:
+  - ../lke/edge
+  - ingress.yaml
+patches:
+  - target:
+      kind: NginxProxy
+      name: private-data-plane
+    patch: |-
+      - op: replace
+        path: /spec/kubernetes/service/type
+        value: LoadBalancer
+      - op: add
+        path: /spec/kubernetes/service/externalTrafficPolicy
+        value: Local
+      - op: add
+        path: /spec/kubernetes/service/loadBalancerSourceRanges
+        value: ["192.0.2.10/32"]
+  - target:
+      kind: Gateway
+      name: rabbitlab
+    patch: |-
+      - op: replace
+        path: /spec/listeners/0/hostname
+        value: replace-me.example.invalid
+      - op: replace
+        path: /spec/listeners/0/tls/certificateRefs/0/name
+        value: rabbitlab-public-tls
+  - target:
+      kind: HTTPRoute
+      name: rabbitlab
+    patch: |-
+      - op: replace
+        path: /spec/hostnames/0
+        value: replace-me.example.invalid

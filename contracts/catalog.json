@@ -1,0 +1,5 @@
+[
+  {"sku":"KEI-75","name":"Apple Magic Keyboard","category":"Keyboard nirkabel","description":"Bodi aluminium ramping dengan tata letak ringkas.","price":799000,"initialStock":10},
+  {"sku":"ORBIT-MINI","name":"Logitech MX Master 3S","category":"Mouse nirkabel","description":"Desain ergonomis tangan kanan dan roda gulir MagSpeed.","price":349000,"initialStock":16},
+  {"sku":"LOOP-STUDIO","name":"Audio-Technica ATH-M50","category":"Headphone studio","description":"Headphone over-ear tertutup dengan kabel spiral.","price":629000,"initialStock":7}
+]

@@ -1,0 +1,38 @@
+server:
+  datasource:
+    url: http://victoria-metrics-victoria-metrics-single-server:8428/
+  remoteRead:
+    url: http://victoria-metrics-victoria-metrics-single-server:8428/
+  remoteWrite:
+    url: http://victoria-metrics-victoria-metrics-single-server:8428/
+  resources:
+    requests: {cpu: 60m, memory: 96Mi}
+    limits: {cpu: 300m, memory: 192Mi}
+  extraArgs:
+    notifier.blackhole: "true"
+  config:
+    alerts:
+      groups:
+        - name: rabbitlab
+          interval: 15s
+          rules:
+            - alert: RabbitLabDeadLetter
+              expr: sum by (queue) (rabbitmq_queue_messages_ready{queue=~"commerce\\..*\\.dead\\.v1"}) > 0
+              for: 1m
+              labels: {severity: warning}
+              annotations: {summary: "Antrean DLQ berisi pesan", runbook: "docs/runbooks/07-operasional.md#dlq"}
+            - alert: RabbitLabBrokerScrapeLost
+              expr: absent(up{job=~".*rabbitmq.*"} == 1)
+              for: 2m
+              labels: {severity: critical}
+              annotations: {summary: "Alloy tidak dapat mengambil metrik RabbitMQ", runbook: "docs/runbooks/07-operasional.md#broker"}
+            - alert: RabbitLabOutboxDelayed
+              expr: max by (service) (rabbitlab_outbox_oldest_seconds) > 30
+              for: 2m
+              labels: {severity: warning}
+              annotations: {summary: "Relay belum mengirim event lama", runbook: "docs/runbooks/07-operasional.md#broker"}
+            - alert: RabbitLabPaymentEscalated
+              expr: sum(rabbitlab_payment_intents{status="ESCALATED"}) > 0
+              for: 1m
+              labels: {severity: warning}
+              annotations: {summary: "Pembayaran perlu rekonsiliasi", runbook: "docs/runbooks/07-operasional.md#operasi-dan-diagnosis"}

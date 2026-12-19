@@ -1,0 +1,15 @@
+controller:
+  type: deployment
+  replicas: 1
+alloy:
+  resources:
+    requests: {cpu: 150m, memory: 192Mi}
+    limits: {cpu: 700m, memory: 512Mi}
+  extraPorts:
+    - {name: otlp-http, port: 4318, targetPort: 4318, protocol: TCP}
+  configMap:
+    create: false
+    name: rabbitlab-alloy
+    key: config.alloy
+service:
+  type: ClusterIP

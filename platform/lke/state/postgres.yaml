@@ -1,0 +1,277 @@
+---
+{
+  "apiVersion": "postgresql.cnpg.io/v1",
+  "kind": "Cluster",
+  "metadata": {
+    "name": "postgres",
+    "namespace": "rabbitlab"
+  },
+  "spec": {
+    "affinity": {
+      "enablePodAntiAffinity": true,
+      "podAntiAffinityType": "required",
+      "topologyKey": "kubernetes.io/hostname"
+    },
+    "imageName": "ghcr.io/cloudnative-pg/postgresql:17@sha256:3751df220f3dd3a01c07b532336a6ba63138cea302b9c2fea335de5ef375b1dc",
+    "instances": 3,
+    "managed": {
+      "roles": [
+        {
+          "connectionLimit": 20,
+          "ensure": "present",
+          "login": true,
+          "name": "order_migration",
+          "passwordSecret": {
+            "name": "db-order-migration"
+          }
+        },
+        {
+          "connectionLimit": 20,
+          "ensure": "present",
+          "login": true,
+          "name": "order_runtime",
+          "passwordSecret": {
+            "name": "db-order"
+          }
+        },
+        {
+          "connectionLimit": 20,
+          "ensure": "present",
+          "login": true,
+          "name": "inventory_migration",
+          "passwordSecret": {
+            "name": "db-inventory-migration"
+          }
+        },
+        {
+          "connectionLimit": 20,
+          "ensure": "present",
+          "login": true,
+          "name": "inventory_runtime",
+          "passwordSecret": {
+            "name": "db-inventory"
+          }
+        },
+        {
+          "connectionLimit": 20,
+          "ensure": "present",
+          "login": true,
+          "name": "payment_migration",
+          "passwordSecret": {
+            "name": "db-payment-migration"
+          }
+        },
+        {
+          "connectionLimit": 20,
+          "ensure": "present",
+          "login": true,
+          "name": "payment_runtime",
+          "passwordSecret": {
+            "name": "db-payment"
+          }
+        },
+        {
+          "connectionLimit": 20,
+          "ensure": "present",
+          "login": true,
+          "name": "provider_migration",
+          "passwordSecret": {
+            "name": "db-provider-migration"
+          }
+        },
+        {
+          "connectionLimit": 20,
+          "ensure": "present",
+          "login": true,
+          "name": "provider_runtime",
+          "passwordSecret": {
+            "name": "db-provider"
+          }
+        },
+        {
+          "connectionLimit": 20,
+          "ensure": "present",
+          "login": true,
+          "name": "notification_migration",
+          "passwordSecret": {
+            "name": "db-notification-migration"
+          }
+        },
+        {
+          "connectionLimit": 20,
+          "ensure": "present",
+          "login": true,
+          "name": "notification_runtime",
+          "passwordSecret": {
+            "name": "db-notification"
+          }
+        },
+        {
+          "connectionLimit": 20,
+          "ensure": "present",
+          "login": true,
+          "name": "audit_migration",
+          "passwordSecret": {
+            "name": "db-audit-migration"
+          }
+        },
+        {
+          "connectionLimit": 20,
+          "ensure": "present",
+          "login": true,
+          "name": "audit_runtime",
+          "passwordSecret": {
+            "name": "db-audit"
+          }
+        },
+        {
+          "connectionLimit": 10,
+          "ensure": "present",
+          "login": true,
+          "name": "audit_read",
+          "passwordSecret": {
+            "name": "db-audit-read"
+          }
+        }
+      ]
+    },
+    "postgresql": {
+      "parameters": {
+        "max_connections": "140",
+        "password_encryption": "scram-sha-256",
+        "shared_buffers": "256MB",
+        "wal_keep_size": "256MB"
+      },
+      "pg_hba": [
+        "hostssl order order_runtime,order_migration all scram-sha-256",
+        "hostssl inventory inventory_runtime,inventory_migration all scram-sha-256",
+        "hostssl payment payment_runtime,payment_migration all scram-sha-256",
+        "hostssl provider provider_runtime,provider_migration all scram-sha-256",
+        "hostssl notification notification_runtime,notification_migration all scram-sha-256",
+        "hostssl audit audit_runtime,audit_migration,audit_read all scram-sha-256",
+        "host order all all reject",
+        "host inventory all all reject",
+        "host payment all all reject",
+        "host provider all all reject",
+        "host notification all all reject",
+        "host audit all all reject"
+      ]
+    },
+    "resources": {
+      "limits": {
+        "cpu": "1",
+        "memory": "1Gi"
+      },
+      "requests": {
+        "cpu": "280m",
+        "memory": "512Mi"
+      }
+    },
+    "storage": {
+      "size": "10Gi",
+      "storageClass": "linode-block-storage"
+    }
+  }
+}
+---
+{
+  "apiVersion": "postgresql.cnpg.io/v1",
+  "kind": "Database",
+  "metadata": {
+    "name": "order",
+    "namespace": "rabbitlab"
+  },
+  "spec": {
+    "cluster": {
+      "name": "postgres"
+    },
+    "databaseReclaimPolicy": "retain",
+    "name": "order",
+    "owner": "order_migration"
+  }
+}
+---
+{
+  "apiVersion": "postgresql.cnpg.io/v1",
+  "kind": "Database",
+  "metadata": {
+    "name": "inventory",
+    "namespace": "rabbitlab"
+  },
+  "spec": {
+    "cluster": {
+      "name": "postgres"
+    },
+    "databaseReclaimPolicy": "retain",
+    "name": "inventory",
+    "owner": "inventory_migration"
+  }
+}
+---
+{
+  "apiVersion": "postgresql.cnpg.io/v1",
+  "kind": "Database",
+  "metadata": {
+    "name": "payment",
+    "namespace": "rabbitlab"
+  },
+  "spec": {
+    "cluster": {
+      "name": "postgres"
+    },
+    "databaseReclaimPolicy": "retain",
+    "name": "payment",
+    "owner": "payment_migration"
+  }
+}
+---
+{
+  "apiVersion": "postgresql.cnpg.io/v1",
+  "kind": "Database",
+  "metadata": {
+    "name": "provider",
+    "namespace": "rabbitlab"
+  },
+  "spec": {
+    "cluster": {
+      "name": "postgres"
+    },
+    "databaseReclaimPolicy": "retain",
+    "name": "provider",
+    "owner": "provider_migration"
+  }
+}
+---
+{
+  "apiVersion": "postgresql.cnpg.io/v1",
+  "kind": "Database",
+  "metadata": {
+    "name": "notification",
+    "namespace": "rabbitlab"
+  },
+  "spec": {
+    "cluster": {
+      "name": "postgres"
+    },
+    "databaseReclaimPolicy": "retain",
+    "name": "notification",
+    "owner": "notification_migration"
+  }
+}
+---
+{
+  "apiVersion": "postgresql.cnpg.io/v1",
+  "kind": "Database",
+  "metadata": {
+    "name": "audit",
+    "namespace": "rabbitlab"
+  },
+  "spec": {
+    "cluster": {
+      "name": "postgres"
+    },
+    "databaseReclaimPolicy": "retain",
+    "name": "audit",
+    "owner": "audit_migration"
+  }
+}

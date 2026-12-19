@@ -1,0 +1,64 @@
+Waktu rekam UTC 2026-12-19T09:22:18Z
+Waktu rekam WIB 2026-12-19 16:22:18 WIB
+v26.13.1
+go version go1.27.3-X:nodwarf5 linux/amd64
+rustc 1.98.1 (48a229cea 2026-09-01)
+v4.3.0+gbec5b06
+Terraform v1.14.7
+
+Integrasi lokal, AMQPS, crash, OTLP dan browser
+LULUS decline: stok 10 → 10, sink idempoten
+LULUS batas admission: outbox tua menahan checkout baru, retry key lama tetap aktif
+LULUS success: stok 10 → 8, jumlah Rp1.598.000, 202 ulang, 409 konflik, 404 isolasi
+LULUS response loss: rekonsiliasi GET menemukan satu pembayaran
+LULUS multi-SKU: stok yang cukup tidak ikut tertahan
+LULUS last item: 20 checkout, satu sukses, 0/0 tersisa
+LULUS audit: event bisnis ditemukan dengan satu ID
+LULUS binding hilang + audit wildcard, perbaikan, replay terarah dua kali, sink satu pesan
+LULUS poison payload → DLQ inventory, sampel metrik broker aktual
+LULUS DLX tanpa binding menahan poison hingga tujuan dipulihkan
+LULUS konflik terminal: fakta berlawanan dikarantina tanpa mengubah COMPLETED
+LULUS backup/restore 6 database lokal, data pembanding cocok, durasi 2.14 detik
+LULUS OTLP: satu trace checkout Node → Inventory Go → rekonsiliasi Rust
+LULUS crash-after-commit dan crash-after-confirm: kedua proses keluar, restart, dan saldo tetap benar
+BENCH_RESOURCE user_s=0.3428 system_s=0.0794 max_rss_KiB=95048
+{"language":"node","duplicates":0,"count":1000,"seconds":2.2748363019999998,"p50":28.731000000107088,"p95":51.02000000033513,"p99":79.51500000001488,"throughput_per_second":440,"payload_bytes":1024,"qos":1,"drained":true}
+BENCH_RESOURCE user_s=0.1833 system_s=0.1073 max_rss_KiB=16116
+{"count":1000,"duplicates":0,"language":"go","p50":97.725,"p95":164.057,"p99":484.043,"seconds":2.025147903,"throughput_per_second":494,"payload_bytes":1024,"qos":1,"drained":true}
+BENCH_RESOURCE user_s=0.5243 system_s=0.2310 max_rss_KiB=35328
+{"count":1000,"duplicates":0,"language":"rust","p50":303.374,"p95":485.00300000000004,"p99":797.064,"seconds":2.422810321,"throughput_per_second":413,"payload_bytes":1024,"qos":1,"drained":true}
+LULUS Playwright: empat viewport, fokus drawer, respons 202 putus, key tetap, reload, isolasi, decline, notifikasi tertunda, offline, salin nomor
+
+Retry terukur
+LULUS retry TTL 5/30/120 detik, selisih teramati [7.02, 33.11, 124.19], tanpa broadcast ulang
+
+Evaluator alert
+LULUS vmalert RabbitLabDeadLetter pending → firing → resolved, notifier blackhole
+
+Validasi Kubernetes statis
+Render pinned: 17 packages, 26 image references
+LULUS 194 RabbitLab CRs against pinned CRD schemas (server CEL/admission excluded)
+
+Anggaran kapasitas (nilai awal ilustratif)
+workers	mode	mCPU request incl system	MiB request incl system	mCPU allocatable	MiB allocatable	mCPU headroom	MiB headroom
+3	steady	7160	13234	11400	21000	4240	7766
+3	surge	10560	17956	11400	21000	840	3044
+2	steady	6060	10642	7600	14000	1540	3358
+2	surge	9460	15364	7600	14000	-1860	-1364
+Estimasi agregat. Cek fit satu pod, sebaran aktual, CSI, Webhook serta sidecar di cluster.
+
+Kong dan Alloy
+parse successful
+Alloy validate exit 0 pada konfigurasi repo.
+LULUS CLI redrive: dry-run dan confirm dua kali, sink tetap satu
+
+Build container lokal
+node, go, store, migrations, payment: build multi-stage berhasil.
+
+Pemulihan konektivitas lokal
+LULUS broker tidak tersedia: API 202, outbox tersimpan, lalu selesai setelah broker pulih
+LULUS pemutusan koneksi AMQP: ketiga client kembali memproses pesanan
+LULUS database tidak tersedia: detail gagal sementara, lalu pulih dan checkout baru selesai
+
+Kontrak dan lint
+LULUS OpenAPI 3.1 meta-schema, AsyncAPI 3.0 meta-schema, Go vet/race, Rust clippy dan TypeScript strict.

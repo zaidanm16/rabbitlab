@@ -1,0 +1,9 @@
+crds: {enabled: true, keep: true}
+resources:
+  requests: {cpu: 40m, memory: 64Mi}
+webhook:
+  resources:
+    requests: {cpu: 40m, memory: 64Mi}
+cainjector:
+  resources:
+    requests: {cpu: 40m, memory: 64Mi}

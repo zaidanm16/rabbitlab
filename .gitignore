@@ -1,0 +1,16 @@
+node_modules/
+dist/
+target/
+.terraform/
+*.tfstate*
+*.tfplan
+*.tfvars
+*.auto.tfvars.json
+.env
+*.kubeconfig
+.versions/
+playwright-report/
+test-results/
+evidence/private/
+__pycache__/
+*.pyc
