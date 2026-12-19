@@ -19,4 +19,5 @@ export LAB_CA_CERT="${LAB_CA_CERT:-$LAB_HOME/ca.crt}"
 export LAB_CA_KEY="${LAB_CA_KEY:-$LAB_HOME/ca.key}"
 source "$_lab_env_dir/lab-context.sh" || { unset _lab_env_dir; return 1; }
 rabbitlab_kubectl() { lab_kubectl "$@"; }
+rk() { rabbitlab_kubectl "$@"; }
 unset _lab_env_dir
