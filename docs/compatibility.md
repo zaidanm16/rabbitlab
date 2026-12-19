@@ -1,6 +1,6 @@
 # Matriks kompatibilitas
 
-Verifikasi artefak pada 19 Desember 2026 WIB. Profil render memakai Kubernetes 1.35.0 sebagai target kandidat amd64. Akses GET LKE versions tanpa token saat pemeriksaan mengembalikan 401. Pilihan minor dan patch aktual di akun LKE belum terverifikasi. Minor dari screenshot tidak digunakan sebagai input otomatis. Baca versi dan SKU di Cloud Manager sebelum Terraform atau bootstrap.
+Verifikasi artefak pada 19 Desember 2026 WIB. Profil render memakai Kubernetes 1.36.0 sesuai minor cluster LKE aktif. Akses GET LKE versions tanpa token saat pemeriksaan mengembalikan 401. Pilihan minor dan patch aktual di akun diverifikasi manual di Cloud Manager. Baca versi dan SKU di Cloud Manager sebelum Terraform atau bootstrap.
 
 | Paket | Chart/release | appVersion | Sumber | Status |
 |---|---|---|---|---|
@@ -13,12 +13,12 @@ Verifikasi artefak pada 19 Desember 2026 WIB. Profil render memakai Kubernetes 1
 | ngf | 2.9.2 | 2.9.2 | [Sumber](https://github.com/nginx/nginx-gateway-fabric/releases/tag/v2.9.2) | Render; belum direkonsiliasi LKE |
 | victoria-metrics | 0.53.0 | v1.158.0 | [Sumber](https://victoriametrics.github.io/helm-charts) | Render; belum direkonsiliasi LKE |
 | victoria-logs | 0.13.15 | v1.56.0 | [Sumber](https://victoriametrics.github.io/helm-charts) | Render; belum direkonsiliasi LKE |
-| tempo | 1.24.4 | 2.9.0 | [Sumber](https://grafana.github.io/helm-charts) | Render; belum direkonsiliasi LKE |
+| tempo | 3.2.2 | 3.1.2 | [Sumber](https://grafana-community.github.io/helm-charts) | Render; belum direkonsiliasi LKE |
 | alloy | 1.17.0 | v1.23.0 | [Sumber](https://grafana.github.io/helm-charts) | Render; belum direkonsiliasi LKE |
 | alerts | 0.55.0 | v1.158.0 | [Sumber](https://victoriametrics.github.io/helm-charts) | Render; belum direkonsiliasi LKE |
-| grafana | 10.5.15 | 12.3.1 | [Sumber](https://grafana.github.io/helm-charts) | Render; belum direkonsiliasi LKE |
-| kube-state-metrics | 6.3.0 | 2.17.0 | [Sumber](https://prometheus-community.github.io/helm-charts) | Render; belum direkonsiliasi LKE |
-| gateway-api | v1.7.0 | — | [Manifest](https://github.com/kubernetes-sigs/gateway-api/releases/download/v1.7.0/standard-install.yaml) | SHA256 dan CRD diperiksa |
+| grafana | 15.5.0 | 13.4.0 | [Sumber](https://grafana-community.github.io/helm-charts) | Render; belum direkonsiliasi LKE |
+| kube-state-metrics | 9.2.0 | 2.21.0 | [Sumber](https://prometheus-community.github.io/helm-charts) | Render; belum direkonsiliasi LKE |
+| gateway-api | v1.7.1 | — | [Manifest](https://github.com/kubernetes-sigs/gateway-api/releases/download/v1.7.1/standard-install.yaml) | SHA256 dan CRD diperiksa |
 | rabbitmq-cluster | v2.23.3 | — | [Manifest](https://github.com/rabbitmq/cluster-operator/releases/download/v2.23.3/cluster-operator.yml) | SHA256 dan CRD diperiksa |
 | rabbitmq-topology | v1.20.6 | — | [Manifest](https://github.com/rabbitmq/messaging-topology-operator/releases/download/v1.20.6/messaging-topology-operator-with-certmanager.yaml) | SHA256 dan CRD diperiksa |
 

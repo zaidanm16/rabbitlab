@@ -17,7 +17,7 @@ Workspace menerapkan spesifikasi RabbitLab dengan profil disposable lokal dan pr
 | Trace lintas bahasa | [OTLP receiver test](../tests/trace_capture.py) | task test-trace | LULUS lokal untuk rantai span; belum diverifikasi dalam Tempo LKE |
 | DLX hilang sementara dan konflik terminal | [Tes delivery](../tests/delivery.py) | DLX menerima setelah binding pulih; fakta lawan tersimpan di order_conflicts | LULUS lokal |
 | Alert dan perbandingan consumer | [vmalert](../tests/alert.py), [benchmark](../tests/benchmark.mjs) | task test-alert dan task benchmark; tiga consumer selesai tanpa duplikasi | LULUS lokal |
-| Kustomize dan schema CRD | [Manifests](../platform/lke), [validator](../scripts/check-crds.py) | task render-platform; 17 paket dan 194 CR | LULUS lokal untuk render/schema |
+| Kustomize dan schema CRD | [Manifests](../platform/lke), [validator](../scripts/check-crds.py) | task render-platform; 17 paket dan 192 CR | LULUS lokal untuk render/schema |
 | Terraform | [Modul](../infra/terraform/lke), [runbook](runbooks/02-terraform.md) | fmt, init -backend=false, validate dengan Terraform 1.14.7 | LULUS lokal; plan live/import belum dijalankan |
 | CI/CD dan GHCR | [PR](../.github/workflows/check.yml), [rilis](../.github/workflows/release.yml) | build multi-stage lokal dan npm audit | LULUS untuk build lokal; Actions/SBOM/publikasi GHCR belum dijalankan |
 | NGF, Gateway, Kong, Vault, CNPG, KEDA dan Grafana | [Bootstrap](runbooks/03-platform.md), [verifikasi LKE](../scripts/verify-lke.sh) | task verify-lke setelah cluster disetujui | BELUM DIJALANKAN |
