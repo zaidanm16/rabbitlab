@@ -30,7 +30,7 @@ RabbitLab adalah toko periferal simulasi yang memperlihatkan pesanan dari checko
 ## Constraints
 
 - Stack tetap React 19 + Vite 6 + TypeScript, di dalam `apps/store`.
-- Aset yang tersedia: 7 WebP produk (`kei-75`, `orbit-mini`, `loop-studio`, `magic-mouse`, `magic-pad`, `model-m`, `pods-pro`), Inter 400/600, Space Grotesk 600, IBM Plex Mono (tidak dipakai di UI baru). Kredit aset di `apps/store/public/assets/README.txt`.
+- Aset yang tersedia: 7 foto produk (`kei-75`, `orbit-mini`, `loop-studio`, `magic-mouse`, `magic-pad`, `model-m`, `pods-pro`), Inter 400/600, Space Grotesk 600, IBM Plex Mono (tidak dipakai di UI baru). Kredit aset di `apps/store/public/assets/README.txt`.
 - `prefers-reduced-motion: reduce`: Lenis dan GSAP ScrollTrigger tidak dijalankan, state akhir langsung tampil; micro-animation timeline tetap dapat berjalan sesuai test yang ada saat ini (test akan ditinjau ulang saat implementasi).
 - Test Playwright yang ada akan disesuaikan untuk warna/selector/animasi baru, tetapi semua skenario fungsional dipertahankan.
 
@@ -48,7 +48,7 @@ RabbitLab adalah toko periferal simulasi yang memperlihatkan pesanan dari checko
   - success `#166048`, warning `#8A5200`, error `#A3312A`, focus `#0B5FD7` (di latar gelap `#FF8A4C`)
 - **Tipografi:** Space Grotesk 600 untuk display/h1–h3; Inter 400/600 untuk body, label, harga, dan angka tabular; tanpa monospace.
 - **Bentuk:** sudut kontrol 6px, panel 14px, pill untuk CTA utama saja; garis tipis 1px, permukaan datar, tanpa glass/gradient blob.
-- **Hero focal asset:** `apple/kei-75.webp` (Apple Magic Keyboard) sebagai spesimen 01 di panel arang, dengan garis ukur, label kategori, harga, dan CTA; foto utuh/dipotong dengan rasio yang disengaja, bukan di dalam kartu abu-abu.
+- **Hero focal asset:** `apple/kei-75.avif` (Apple Magic Keyboard) sebagai spesimen 01 di panel arang, dengan garis ukur, label kategori, harga, dan CTA; foto utuh/dipotong dengan rasio yang disengaja, bukan di dalam kartu abu-abu.
 - **Sections halaman toko:**
   1. Hero satu layar (spesimen 01 + headline + CTA + ringkasan "7 perangkat / satu alur pesanan").
   2. Index periferal: filter aktivitas, pencarian, urutan, featured chapter + grid spesimen bernomor; keranjang samping sticky di desktop; tetap satu section per layar.

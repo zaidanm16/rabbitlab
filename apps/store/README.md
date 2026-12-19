@@ -10,6 +10,6 @@ Dari repo root, **npm --prefix apps/store ci --ignore-scripts** lalu **npm --pre
 
 ## Katalog dan gerakan
 
-[Data produk](../../contracts/catalog.json) dibaca saat Order mulai. Migrasi Inventory menambahkan stok awal SKU baru tanpa menimpa stok yang sudah ada. Lingkungan lokal baru memuat semua 50 produk. Berkas WebP memakai nama SKU dalam huruf kecil. Sebelum publikasi, periksa izin penggunaan foto tambahan dari produsen dan peritel di [daftar sumber](public/assets/README.txt).
+[Data produk](../../contracts/catalog.json) dibaca saat Order mulai. Migrasi Inventory menambahkan stok awal SKU baru tanpa menimpa stok yang sudah ada. Lingkungan lokal baru memuat semua 50 produk. Berkas AVIF memakai nama SKU dalam huruf kecil. Sebelum publikasi, periksa izin penggunaan foto tambahan dari produsen dan peritel di [daftar sumber](public/assets/README.txt).
 
 Lenis memperhalus gulir roda mouse ketika dialog tertutup. Karusel selalu bergeser otomatis setiap enam detik. Animasi CSS dan Lenis tetap berjalan meskipun pengurangan gerakan aktif di sistem. Galeri mengikuti produk terpilih pada deretan thumbnail. Keranjang memberi tahu pembeli ketika isi melampaui batas API sebanyak 20 jenis produk.

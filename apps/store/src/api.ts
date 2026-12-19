@@ -11,7 +11,7 @@ export const date = new Intl.DateTimeFormat('id-ID',{timeZone:'Asia/Jakarta',dat
 export const clock = new Intl.DateTimeFormat('id-ID',{timeZone:'Asia/Jakarta',timeStyle:'medium'});
 export function dateWib(value:string) {return date.format(new Date(value))+' WIB';}
 export function timeWib(value:string) {return clock.format(new Date(value))+' WIB';}
-export const productImage = (sku:string) => '/assets/'+sku.toLowerCase()+'.webp';
+export const productImage = (sku:string) => '/assets/'+sku.toLowerCase()+'.avif';
 export const statuses: Record<string,string> = {
   RECEIVED:'Pesanan diterima',RESERVED:'Stok diamankan',PAYMENT_REVIEW:'Pembayaran sedang diperiksa',
   COMPENSATING:'Pembayaran ditolak',COMPLETED:'Pesanan selesai',CANCELLED:'Pesanan dibatalkan'

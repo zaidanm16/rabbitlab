@@ -1,28 +1,28 @@
 Kredit foto katalog RabbitLab
 
-desk.webp merupakan ilustrasi meja yang dibuat dengan AI berdasarkan tiga
+desk.avif merupakan ilustrasi meja yang dibuat dengan AI berdasarkan tiga
 foto pertama di bawah ini. Komposisi dan latar diubah. Lisensi CC BY 4.0.
 Foto asli masing-masing produk tersedia di galeri.
 
 - Apple Magic Keyboard A1644 — Foto asli Fletcher, versi transparan oleh AGreuet.
   Sumber: https://commons.wikimedia.org/wiki/File:Apple_Magic_Keyboard_-_US_remix_transparent.png
   Lisensi: CC BY 4.0 https://creativecommons.org/licenses/by/4.0/
-  Perubahan RabbitLab: ukuran diperkecil dan dikonversi ke WebP.
+  Perubahan RabbitLab: ukuran diperkecil dan dikonversi ke AVIF.
 - Logitech MX Master 3S — Hayden Schiff.
   Sumber: https://commons.wikimedia.org/wiki/File:Logitech_MX_Master_3S_HS01.jpg
   Lisensi: CC BY 4.0 https://creativecommons.org/licenses/by/4.0/
-  Perubahan RabbitLab: ukuran diperkecil dan dikonversi ke WebP.
+  Perubahan RabbitLab: ukuran diperkecil dan dikonversi ke AVIF.
 - Audio-Technica ATH-M50 — Fletcher6.
   Sumber: https://commons.wikimedia.org/wiki/File:Audio_Technica_ATH-M50_Headphones.jpg
   Lisensi: CC BY 4.0 https://creativecommons.org/licenses/by/4.0/
-  Perubahan RabbitLab: ukuran diperkecil dan dikonversi ke WebP.
+  Perubahan RabbitLab: ukuran diperkecil dan dikonversi ke AVIF.
 
 Font subset Latin berasal dari distribusi Fontsource.
 Inter: https://fontsource.org/fonts/inter
 Space Grotesk: https://fontsource.org/fonts/space-grotesk
 Setiap font disertai lisensi SIL OFL 1.1. IBM Plex Mono tidak lagi dipakai antarmuka; lisensinya tetap disertakan.
 
-Foto berikut diperkecil dan dikonversi ke WebP. Setiap versi WebP menggunakan lisensi foto asalnya.
+Foto berikut diperkecil dan dikonversi ke AVIF. Setiap versi AVIF menggunakan lisensi foto asalnya.
 
 - Apple Magic Mouse — Yutaka Tsutano
   https://commons.wikimedia.org/wiki/File:Magic_Mouse.jpg
@@ -38,7 +38,7 @@ Foto berikut diperkecil dan dikonversi ke WebP. Setiap versi WebP menggunakan li
   CC BY 3.0 https://creativecommons.org/licenses/by/3.0/
 
 Sumber gambar tambahan untuk demonstrasi lokal. Hak foto berada pada pemilik masing-masing.
-Format diubah menjadi WebP. Harga dan stok adalah data simulasi RabbitLab.
+Format diubah menjadi AVIF. Harga dan stok adalah data simulasi RabbitLab.
 
 - Keychron B40 — https://www.keychron.com/products/keychron-b40-wireless-keyboard
   https://cdn.shopify.com/s/files/1/0059/0630/1017/files/KeychronB40WirelessKeyboard.jpg?v=1784182482

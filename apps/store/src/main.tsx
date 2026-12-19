@@ -112,7 +112,7 @@ function Hero({catalog,open,explore}:{catalog:Product[];open:(p:Product)=>void;e
                 <span>{highlight.name} <Icon name="plus" size={16}/></span>
               </button>}
             </div>:<div className="desk">
-              <img fetchPriority="high" src="/assets/desk.webp" alt="Keyboard, mouse dan headphone di atas meja biru muda" draggable={false}/>
+              <img fetchPriority="high" src="/assets/desk.avif" alt="Keyboard, mouse dan headphone di atas meja biru muda" draggable={false}/>
               {spots.map(sku=>{
                 const product=catalog.find(p=>p.sku===sku);
                 return product&&<button key={sku} data-sku={sku} className="spot" aria-haspopup="dialog" aria-label={'Lihat '+product.name} onClick={()=>open(product)}>
@@ -135,7 +135,7 @@ function Hero({catalog,open,explore}:{catalog:Product[];open:(p:Product)=>void;e
       <div className="frames">
         {slides.map((s,i)=><button key={s.label} aria-label={'Slide '+(i+1)+', '+s.label} aria-pressed={position===i}
           onClick={()=>move(i-position)}><span style={{backgroundColor:s.accent}}>
-          <img src={s.sku?productImage(s.sku):'/assets/desk.webp'} alt=""/>
+          <img src={s.sku?productImage(s.sku):'/assets/desk.avif'} alt=""/>
         </span></button>)}
       </div>
       <button aria-label="Slide berikutnya" onClick={()=>move(1)}><Icon name="arrow" size={18}/></button>
