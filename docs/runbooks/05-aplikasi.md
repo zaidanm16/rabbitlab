@@ -6,11 +6,17 @@ Dari zsh di root repo setelah [migrasi](04-data.md).
 
 ~~~zsh
 source scripts/lab-env.sh
+export RABBITLAB_APPLY="$LAB_CLUSTER_ID:$LAB_SYSTEM_UID"
+export LAB_REPO=https://github.com/zaidanm16/rabbitlab.git
+export LAB_REVISION=$(git rev-parse HEAD)
+export LAB_IMAGES="$PWD/gitops/images.json"
 lab_identify
+task deploy -- apps --dry-run
 task deploy -- apps
+task deploy -- edge --dry-run
 task deploy -- edge
 task verify-lke
-lab_kubectl -n rabbitlab get deployment,pod,gateway,httproute,svc -o wide
+rk -n rabbitlab get deployment,pod,gateway,httproute,svc -o wide
 ~~~
 
 Jika ImagePullBackOff, periksa nama package public GHCR, digest di Deployment, dan event pod. Pulihkan pin sebelumnya di PR bila migrasi masih kompatibel. Jangan tampilkan isi Secret. Tunggu health endpoint, cek checkout, dan korelasi order sampai audit serta trace.
@@ -21,9 +27,9 @@ Terminal pertama membuka tunnel ke **Service data plane NGF** yang memiliki port
 source scripts/lab-env.sh
 lab_identify
 read -r 'NGF_SERVICE?Nama Service data plane NGF di namespace rabbitlab: '
-lab_kubectl -n rabbitlab get svc "$NGF_SERVICE" -o json |
+rk -n rabbitlab get svc "$NGF_SERVICE" -o json |
   jq -e '.spec.type=="ClusterIP" and any(.spec.ports[]; .port==443)'
-kubectl --kubeconfig="$LAB_CONFIG" -n rabbitlab port-forward --address 127.0.0.1 "svc/$NGF_SERVICE" 8443:443
+rk -n rabbitlab port-forward --address 127.0.0.1 "svc/$NGF_SERVICE" 8443:443
 ~~~
 
 Terminal kedua.

@@ -1,6 +1,6 @@
 # RabbitLab · Menyiapkan dan menutup LKE
 
-**Jalur utama melalui Cloud Manager.** Panduan ini meliputi pemilihan cluster, akses privat, Terraform dan penutupan. Lihat [bootstrap platform](docs/runbooks/03-platform.md), [data](docs/runbooks/04-data.md), [aplikasi](docs/runbooks/05-aplikasi.md), [tes](docs/runbooks/06-pengujian.md), dan [pemulihan](docs/runbooks/08-penutupan.md). Prosedur LKE belum dijalankan pada akun pengguna.
+**Jalur utama melalui Cloud Manager.** Panduan ini meliputi pemilihan cluster, akses privat, Terraform dan penutupan. Lihat [bootstrap platform](docs/runbooks/03-platform.md), [data](docs/runbooks/04-data.md), [aplikasi](docs/runbooks/05-aplikasi.md), [tes](docs/runbooks/06-pengujian.md), dan [pemulihan](docs/runbooks/08-penutupan.md). Cluster LKE `rabbitmq-lab` (ID 776683, tiga worker Dedicated 8 GB Jakarta, Kubernetes 1.36.8) sudah dibuat dan bootstrap platform (base, CA, Vault, controllers, telemetry) selesai; fase data, aplikasi, edge, verifikasi penuh, dan penutupan belum dijalankan.
 
 **Kapan mulai membayar.** Siapkan repo, versi, estimasi storage, image dan pengujian lokal sebelum membuat cluster. Waktu yang dipakai untuk debugging di cloud ikut mengurangi kredit. Langkah pemeriksaan di WSL di bawah bersifat baca-saja terhadap cluster. Klik pembuatan atau penghapusan di Cloud Manager dan apply Terraform mengubah resource nyata.
 
@@ -127,7 +127,7 @@ fi
 
 Jika cluster dibuat ulang, pindahkan salinan lab lama ke lokasi aman terpisah dan ulangi import. Setelah akses teruji, amankan atau hapus duplikat unduhan Windows sesuai kebutuhan. Izin Linux tidak otomatis melindungi salinan di folder Windows.
 
-Definisikan fungsi yang selalu memakai satu file. Jangan jalankan `kubectl config use-context` pada konfigurasi global. Saat membuka terminal baru, set `LAB_HOME` dan `LAB_CONFIG` lalu ulangi blok ini (zsh menyimpan variabel dan fungsi hanya di sesi terminal itu).
+Definisikan fungsi yang selalu memakai satu file. Jangan jalankan `kubectl config use-context` pada konfigurasi global. Saat membuka terminal baru, set `LAB_HOME` dan `LAB_CONFIG` lalu ulangi blok ini (zsh menyimpan variabel dan fungsi hanya di sesi terminal itu). Di repo ini, `source scripts/lab-env.sh` memuat `LAB_HOME`, `LAB_CONFIG`, `LAB_ENDPOINT`, `LAB_CLUSTER_ID`, `LAB_SYSTEM_UID`, `LAB_NAMESPACE_UID`, fungsi `lab_*`, `rabbitlab_kubectl`, dan alias `rk` dari `$LAB_HOME/cluster.env`.
 
 ```zsh
 export LAB_HOME="$HOME/.local/share/rabbitlab"

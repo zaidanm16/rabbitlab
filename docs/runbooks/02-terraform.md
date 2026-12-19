@@ -1,6 +1,6 @@
 # 02 · Buat ulang atau adopsi dengan Terraform
 
-Gunakan [modul LKE](../../infra/terraform/lke) dengan satu pemilik state. Pilih backend yang terenkripsi dengan locking atau disk lokal privat yang dicadangkan. State dan plan menyimpan data sensitif. [Runbook utama](../../RUNBOOK-LKE.md#7-membuat-ulang-dengan-terraform) mendokumentasikan cabang import dan review biaya.
+Gunakan [modul LKE](../../infra/terraform/lke) dengan satu pemilik state. Pilih backend yang terenkripsi dengan locking atau disk lokal privat yang dicadangkan. State dan plan menyimpan data sensitif. [Runbook utama](../../RUNBOOK-LKE.md#7-membuat-ulang-dengan-terraform) mendokumentasikan cabang import dan review biaya. Cluster 776683 dibuat manual lewat Cloud Manager, jadi jalur Terraform ini belum dipakai untuknya.
 
 ~~~zsh
 umask 077

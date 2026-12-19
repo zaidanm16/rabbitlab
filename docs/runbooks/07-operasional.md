@@ -4,23 +4,23 @@ Gunakan zsh di root repo dan `source scripts/lab-env.sh`. Verifikasi identitas s
 
 | Gejala | Diagnosis dan bukti | Tindakan, verifikasi, rollback |
 |---|---|---|
-| API timeout / 403 | lab_identify, lab_kubectl auth can-i list nodes, cocokkan endpoint, egress ACL | Pulihkan file khusus lab atau ACL terbatas, ulangi preflight, batalkan entri sementara setelah tes |
-| Pending | lab_kubectl -n rabbitlab describe pod; events, PVC binding, taint, requests dan anti-affinity | Pulihkan node atau quota attach. Tunggu schedulable, pulihkan perubahan placement jika sebaran salah |
+| API timeout / 403 | lab_identify, rk auth can-i list nodes, cocokkan endpoint, egress ACL | Pulihkan file khusus lab atau ACL terbatas, ulangi preflight, batalkan entri sementara setelah tes |
+| Pending | rk -n rabbitlab describe pod; events, PVC binding, taint, requests dan anti-affinity | Pulihkan node atau quota attach. Tunggu schedulable, pulihkan perubahan placement jika sebaran salah |
 | Webhook gagal | EndpointSlice di namespace operator, kondisi CRD dan Certificate | Pulihkan pod webhook/CA, ulangi dry-run server, pertahankan CRD saat ada CR |
 | ImagePullBackOff | Describe pod dan digest spec, package public dan Secret sinkron | Pulihkan hak baca atau digest sebelumnya. Tunggu rollout, cek event |
 | Vault sealed | vault status pada pod, vault operator raft list-peers pada leader | Unseal anggota dengan share. Jika kehilangan anggota, verifikasi mayoritas lalu pemulihan anggota satu per satu |
 | Vault 403 | VaultAuth role, audience, TokenReview, metadata VaultStaticSecret | Pulihkan binding dari [bab 03](03-platform.md) dan cek kondisi SecretSynced |
 | NGF 404 / Kong 502 | Gateway Programmed, HTTPRoute Accepted/ResolvedRefs, EndpointSlice Order, log Kong | Cek Host/SNI, prefix dan policy. Gunakan curl katalog, lalu tes 401/202. Rollback Git ke konfigurasi terakhir |
-| KEDA metrics hilang | lab_kubectl -n rabbitlab describe scaledobject inventory, external.metrics.k8s.io dan log KEDA | Periksa CA, hak passive declare, vhost dan fallback. Turunkan max hanya setelah kapasitas diperiksa |
+| KEDA metrics hilang | rk -n rabbitlab describe scaledobject inventory, external.metrics.k8s.io dan log KEDA | Periksa CA, hak passive declare, vhost dan fallback. Turunkan max hanya setelah kapasitas diperiksa |
 | Argo drift | Application sync status, resourceVers, digest dan diff | Jalankan sync commit yang ditinjau. Replica Inventory milik HPA. Migrasi kompatibel diperlukan untuk rollback |
 | Trace terputus | Cari traceparent di log Order, Inventory dan Payment. Cek Alloy dan Tempo | Cek W3C, DNS, port 4318, dan antrian exporter. Jalankan order baru dan bandingkan trace |
 
 ## Broker
 
 ~~~zsh
-lab_kubectl -n rabbitlab exec broker-server-0 -- rabbitmq-diagnostics alarms
-lab_kubectl -n rabbitlab exec broker-server-0 -- rabbitmqctl list_queues -p commerce name messages_ready messages_unacknowledged policy leader members
-lab_kubectl -n rabbitlab exec broker-server-0 -- rabbitmqctl list_connections name user channels state
+rk -n rabbitlab exec broker-server-0 -- rabbitmq-diagnostics alarms
+rk -n rabbitlab exec broker-server-0 -- rabbitmqctl list_queues -p commerce name messages_ready messages_unacknowledged policy leader members
+rk -n rabbitlab exec broker-server-0 -- rabbitmqctl list_connections name user channels state
 ~~~
 
 Disk/memory alarm menahan publish. Bila backlog ready naik, bandingkan ACK rate, unacked, retry, umur outbox dan DB lock. Pulihkan ruang dengan menghentikan beban dan memperbesar PVC setelah persetujuan. Uji alarm di broker disposable dengan mengubah threshold, lalu kembalikan nilai semula. Jangan memenuhi disk LKE. Voluntary drain memeriksa PDB dan anti-affinity. Crash dapat terjadi tanpa PDB. Dua anggota quorum dapat memproses antreannya selama mayoritas sehat, tetapi anggota ketiga mungkin Pending sampai hostname ketiga kembali.

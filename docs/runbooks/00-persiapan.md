@@ -14,4 +14,6 @@ task render-platform
 task test
 ~~~
 
+Saat memperbarui pin upstream, jalankan `task resolve` lalu `task render-platform`; cek ulang chart deprecated dan digest di `platform/upstream.lock.json`. Fase `task bootstrap -- <fase> --dry-run` dan `task deploy -- <fase> --dry-run` menampilkan rencana tanpa mengubah cluster.
+
 **Output ilustrasi** stok 10 → 8 pada sukses. Jika render gagal, perbaiki versi atau koneksi, ulangi langkah itu. Satu container lokal RabbitMQ cukup untuk consistency test dan tidak mewakili quorum 3 broker. Lanjutkan ke [Cloud Manager](01-cloud-manager.md).
