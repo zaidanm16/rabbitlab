@@ -1,6 +1,6 @@
 # 07 · Operasi dan diagnosis
 
-Gunakan zsh di root repo dan source scripts/lab-context.sh. Verifikasi identitas sebelum membaca, lalu gunakan guard mutasi untuk perubahan yang disetujui. Simpan output tersanitasi di luar checkout.
+Gunakan zsh di root repo dan `source scripts/lab-env.sh`. Verifikasi identitas sebelum membaca, lalu gunakan guard mutasi untuk perubahan yang disetujui. Simpan output tersanitasi di luar checkout.
 
 | Gejala | Diagnosis dan bukti | Tindakan, verifikasi, rollback |
 |---|---|---|

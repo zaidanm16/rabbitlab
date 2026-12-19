@@ -5,7 +5,7 @@ Repo dan package GHCR bersifat public. Workflow [PR](../../.github/workflows/che
 Dari zsh di root repo setelah [migrasi](04-data.md).
 
 ~~~zsh
-source scripts/lab-context.sh
+source scripts/lab-env.sh
 lab_identify
 task deploy -- apps
 task deploy -- edge
@@ -18,7 +18,7 @@ Jika ImagePullBackOff, periksa nama package, izin read:packages untuk repo, iden
 Terminal pertama membuka tunnel ke **Service data plane NGF** yang memiliki port 443. Verifikasi nama aktual dan jenisnya. Pakai hostname rabbitlab.test di hosts Windows/WSL dan trust CA publik lab dari fingerprint yang disetujui. Hapus mapping dan trust setelah demo. Tunnel tidak membuka port broker atau Kong Admin.
 
 ~~~zsh
-source scripts/lab-context.sh
+source scripts/lab-env.sh
 lab_identify
 read -r 'NGF_SERVICE?Nama Service data plane NGF di namespace rabbitlab: '
 lab_kubectl -n rabbitlab get svc "$NGF_SERVICE" -o json |

@@ -1,6 +1,6 @@
 # 03 · Bootstrap platform
 
-Mulai dengan kubeconfig lab, tiga node Ready, CSI sehat, dan hasil render lengkap. Fase ini membuat workload dan PVC bila dijalankan sesudah persetujuan. Semua perintah di zsh dari root repo.
+Mulai dengan kubeconfig lab, tiga node Ready, CSI sehat, dan hasil render lengkap. Simpan `LAB_ENDPOINT`, `LAB_CLUSTER_ID`, dan `LAB_SYSTEM_UID` di `$LAB_HOME/cluster.env`; `source scripts/lab-env.sh` memuat nilai itu beserta kubeconfig dan fungsi `lab_*`. Fase ini membuat workload dan PVC bila dijalankan sesudah persetujuan. Semua perintah di zsh dari root repo.
 
 ~~~mermaid
 flowchart LR
@@ -20,7 +20,7 @@ flowchart LR
 
    ~~~zsh
    task render-platform
-   source scripts/lab-context.sh
+   source scripts/lab-env.sh
    lab_identify
    export RABBITLAB_APPLY="$LAB_CLUSTER_ID:$LAB_SYSTEM_UID"
    task bootstrap -- base
