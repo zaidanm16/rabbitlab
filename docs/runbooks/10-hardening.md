@@ -11,7 +11,7 @@ Dokumen ini mencatat hardening yang diterapkan setelah bootstrap awal. Semua per
 ## 2. Hardening Pod dan jaringan
 
 - Namespace platform diberi label `pod-security.kubernetes.io/enforce=baseline`, `audit=restricted`, `warn=restricted`; diulang otomatis oleh `scripts/bootstrap.sh`.
-- Egress default-deny per namespace platform (`platform/policies/platform-network.yaml`): `argocd`, `cert-manager`, `rabbitmq-system`, `cnpg-system`, `keda`, `vault-secrets-operator-system`, `nginx-gateway`. Setiap namespace hanya boleh DNS, API server (443/6443), intra-namespace, dan koneksi spesifik:
+- Egress default-deny per namespace platform (`platform/policies/platform-network.yaml`): `argocd`, `cert-manager`, `rabbitmq-system`, `cnpg-system`, `keda`, `vault-secrets-operator-system`, `nginx-gateway`. Setiap namespace hanya boleh DNS, API server (443/6443), intra-namespace, dan koneksi spesifik (cert-manager juga boleh egress DNS 53 ke nameserver eksternal untuk self-check DNS-01):
   - rabbitmq-system → rabbitlab:5671/15671
   - cnpg-system → rabbitlab:5432/8000/9187
   - keda → rabbitlab:5671
@@ -51,6 +51,10 @@ Batasan: backup berada di PVC cluster yang sama (belum offsite). Untuk DR produk
 - `configs.rbac.policy.default: role:readonly` untuk pengguna terautentikasi; admin lokal masih memakai secret chart.
 - SSO/OIDC belum dikonfigurasi (butuh IdP dan kredensial di luar repo); rotasi password admin dan SSO perlu ditambahkan untuk produksi.
 
-## 7. Test hook Helm
+## 7. TLS publik edge
+
+Edge `lab.jai-dev.work` memakai Let's Encrypt DNS-01 via chart `cert-manager-webhook-porkbun` (18 paket upstream total) dan `ClusterIssuer` ACME staging/production; detail di [bab 11](11-tls-dns01.md). Sertifikat internal Vault/RabbitMQ tetap memakai `rabbitlab-ca`.
+
+## 8. Test hook Helm
 
 `scripts/resolve-platform.py` memanggil `helm template ... --skip-tests` sehingga pod test hook (`*-test`, mis. `vso-vault-secrets-operator-test`, `grafana-test`, `vault-server-test`) tidak lagi ikut dirender/di-apply. Hook Job yang memang diperlukan (mis. cert-manager startupapicheck, VSO upgrade-crds) tetap dirender; `scripts/bootstrap.sh` menghapus Job dengan nama sama sebelum apply agar re-run tidak gagal karena field immutable. Pod test lama sudah dihapus dari cluster.

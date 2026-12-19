@@ -32,7 +32,7 @@ origin=param("Origin","header",{"type":"string"},True)
 required_errors={"401":error("SESSION_REQUIRED"),"404":error("ORDER_NOT_FOUND"),"503":error("TEMPORARILY_UNAVAILABLE")}
 data={
  "openapi":"3.1.0","info":{"title":"RabbitLab Order API","version":"1.0.0"},
- "servers":[{"url":"https://rabbitlab.test:8443/api/v1"},{"url":"http://127.0.0.1:54173/api/v1"}],
+ "servers":[{"url":"https://lab.jai-dev.work:8443/api/v1"},{"url":"http://127.0.0.1:54173/api/v1"}],
  "paths":{
   "/session":{"post":{"operationId":"createSession","parameters":[origin],"requestBody":body(obj({"demo":{"type":"integer","enum":[1,2]}},[])),
    "description":"Akun demo tetap hanya untuk operator. Sesi pelanggan acak dan cookie HttpOnly.",

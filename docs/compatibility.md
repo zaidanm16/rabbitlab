@@ -7,6 +7,7 @@ Verifikasi artefak pada 19 Desember 2026 WIB. Profil render memakai Kubernetes 1
 | argo | 10.20.12 | v3.6.6 | [Sumber](https://argoproj.github.io/argo-helm) | Terpasang via bootstrap LKE; belum direkonsiliasi Argo CD |
 | cert-manager | v1.22.0 | v1.22.0 | [Sumber](https://charts.jetstack.io) | Terpasang via bootstrap LKE; belum direkonsiliasi Argo CD |
 | vault | 0.35.0 | 2.2.2 | [Sumber](https://helm.releases.hashicorp.com) | Terpasang via bootstrap LKE; belum direkonsiliasi Argo CD |
+| porkbun-webhook | 2.0.12 | 2.0.12 | [Sumber](https://octabits-io.github.io/cert-manager-webhook-porkbun) | Terpasang via bootstrap LKE; solver DNS-01 Let's Encrypt |
 | vso | 2.0.0 | 2.0.0 | [Sumber](https://helm.releases.hashicorp.com) | Terpasang via bootstrap LKE; belum direkonsiliasi Argo CD |
 | cnpg | 0.30.0 | 1.31.0 | [Sumber](https://cloudnative-pg.github.io/charts) | Terpasang via bootstrap LKE; belum direkonsiliasi Argo CD |
 | keda | 2.21.2 | 2.21.2 | [Sumber](https://kedacore.github.io/charts) | Terpasang via bootstrap LKE; belum direkonsiliasi Argo CD |

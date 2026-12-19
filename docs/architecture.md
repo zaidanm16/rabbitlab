@@ -28,7 +28,7 @@ flowchart LR
  A --> AD[(Audit DB)]
 ~~~
 
-Gateway `rabbitlab` (NGF) punya dua listener: `https` port 443 untuk `rabbitlab.test` (edge north-south: `/api` ke Kong, `/` ke React) dan `mesh` HTTP port 80 untuk komunikasi antar-service. HTTPRoute `rabbitlab-mesh` memetakan `/api/v1` ke Order API, `/internal/stock` ke Inventory, `/internal/inbox` ke Notification API, dan `/internal/charges` ke Provider; Order API, Payment, dan Kong memakai base URL `http://rabbitlab-nginx.rabbitlab.svc:80`. NetworkPolicy membatasi pemanggil hanya ke data plane NGF dan NGF hanya ke backend terkait. AMQP, PostgreSQL, dan Redis tetap koneksi langsung karena NGF adalah gateway HTTP L7, bukan sidecar mesh; listener mesh berupa HTTP polos di dalam cluster (tanpa mTLS).
+Gateway `rabbitlab` (NGF) punya dua listener: `https` port 443 untuk `lab.jai-dev.work` (edge north-south: `/api` ke Kong, `/` ke React, sertifikat Let's Encrypt DNS-01 via Porkbun) dan `mesh` HTTP port 80 untuk komunikasi antar-service. HTTPRoute `rabbitlab-mesh` memetakan `/api/v1` ke Order API, `/internal/stock` ke Inventory, `/internal/inbox` ke Notification API, dan `/internal/charges` ke Provider; Order API, Payment, dan Kong memakai base URL `http://rabbitlab-nginx.rabbitlab.svc:80`. NetworkPolicy membatasi pemanggil hanya ke data plane NGF dan NGF hanya ke backend terkait. AMQP, PostgreSQL, dan Redis tetap koneksi langsung karena NGF adalah gateway HTTP L7, bukan sidecar mesh; listener mesh berupa HTTP polos di dalam cluster (tanpa mTLS).
 
 ## Alur utama
 

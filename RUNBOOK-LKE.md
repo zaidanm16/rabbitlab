@@ -1,6 +1,6 @@
 # RabbitLab · Menyiapkan dan menutup LKE
 
-**Jalur utama melalui Cloud Manager.** Panduan ini meliputi pemilihan cluster, akses privat, Terraform dan penutupan. Lihat [bootstrap platform](docs/runbooks/03-platform.md), [data](docs/runbooks/04-data.md), [aplikasi](docs/runbooks/05-aplikasi.md), [tes](docs/runbooks/06-pengujian.md), dan [pemulihan](docs/runbooks/08-penutupan.md). Cluster LKE `rabbitmq-lab` (ID 776683, tiga worker Dedicated 8 GB Jakarta, Kubernetes 1.36.8) sudah dibuat; bootstrap platform (base, CA, Vault, controllers, telemetry), fase data (state CNPG/RabbitMQ, topology, migrasi), aplikasi, edge, dan mesh NGF selesai, `task verify-lke` lulus, dan transaksi uji lewat tunnel HTTPS mencapai `COMPLETED`. Uji presenter/binding/ACL lengkap, gangguan quorum/drain/rotasi, dan penutupan belum dijalankan.
+**Jalur utama melalui Cloud Manager.** Panduan ini meliputi pemilihan cluster, akses privat, Terraform dan penutupan. Lihat [bootstrap platform](docs/runbooks/03-platform.md), [data](docs/runbooks/04-data.md), [aplikasi](docs/runbooks/05-aplikasi.md), [tes](docs/runbooks/06-pengujian.md), dan [pemulihan](docs/runbooks/08-penutupan.md). Cluster LKE `rabbitmq-lab` (ID 776683, tiga worker Dedicated 8 GB Jakarta, Kubernetes 1.36.8) sudah dibuat dan kini di-import ke Terraform; bootstrap platform (base, CA, Vault, controllers, telemetry), fase data (state CNPG/RabbitMQ, topology, migrasi), aplikasi, edge, mesh NGF, hardening, backup, dan TLS Let's Encrypt DNS-01 untuk `lab.jai-dev.work` selesai; `task verify-lke` lulus dan transaksi uji lewat tunnel HTTPS mencapai `COMPLETED`. Destroy cluster harus lewat Terraform, bukan Cloud Manager. Uji presenter/binding/ACL lengkap, gangguan quorum/drain/rotasi, dan penutupan belum dijalankan.
 
 **Kapan mulai membayar.** Siapkan repo, versi, estimasi storage, image dan pengujian lokal sebelum membuat cluster. Waktu yang dipakai untuk debugging di cloud ikut mengurangi kredit. Langkah pemeriksaan di WSL di bawah bersifat baca-saja terhadap cluster. Klik pembuatan atau penghapusan di Cloud Manager dan apply Terraform mengubah resource nyata.
 
@@ -231,16 +231,16 @@ rabbitlab_kubectl -n "$NGF_NS" get service "$NGF_SVC" -o json |
 rabbitlab_kubectl -n "$NGF_NS" port-forward --address 127.0.0.1 "service/$NGF_SVC" 8443:443
 ```
 
-Di terminal kedua (zsh), gunakan sertifikat CA publik milik lab. Contoh mengasumsikan hostname `rabbitlab.test` dan alamat bind localhost. Nama harus cocok dengan listener dan SAN. Opsi `--resolve` menjaga hostname dan SNI tanpa mengedit hosts.
+Di terminal kedua (zsh), edge memakai sertifikat Let's Encrypt production untuk hostname `lab.jai-dev.work` sehingga curl memakai trust sistem (tanpa `--cacert` CA lab). Contoh mengasumsikan alamat bind localhost. Nama harus cocok dengan listener dan SAN. Opsi `--resolve` menjaga hostname dan SNI tanpa mengedit hosts.
 
 ```zsh
 read -r 'LAB_CA?Path file sertifikat CA publik lab: '
-curl --noproxy rabbitlab.test --fail --show-error --silent \
-  --resolve rabbitlab.test:8443:127.0.0.1 --cacert "$LAB_CA" \
-  -o /dev/null -w 'UI HTTP %{http_code}\n' https://rabbitlab.test:8443/
+curl --noproxy lab.jai-dev.work --fail --show-error --silent \
+  --resolve lab.jai-dev.work:8443:127.0.0.1 \
+  -o /dev/null -w 'UI HTTP %{http_code}\n' https://lab.jai-dev.work:8443/
 ```
 
-Untuk browser Windows, petakan `127.0.0.1 rabbitlab.test` di file hosts Windows bila perlu. Percayai CA lab hanya pada profil pengujian yang ditentukan setelah memastikan fingerprint sumbernya. Jangan memasukkan private key CA. Jika WSL berhasil tetapi Windows gagal, periksa forwarding localhost WSL, proxy dan resolusi hostname di Windows. Jangan membuka tunnel pada semua interface. Setelah demo hentikan tunnel dengan Ctrl+C, buang mapping yang baru ditambahkan dan hapus trust lab khusus uji.
+Untuk browser Windows, petakan `127.0.0.1 lab.jai-dev.work` di file hosts Windows bila perlu; tidak perlu trust CA lab untuk edge karena sertifikat Let's Encrypt sudah dipercaya sistem. Jika WSL berhasil tetapi Windows gagal, periksa forwarding localhost WSL, proxy dan resolusi hostname di Windows. Jangan membuka tunnel pada semua interface. Setelah demo hentikan tunnel dengan Ctrl+C, buang mapping yang baru ditambahkan dan hapus trust lab khusus uji.
 
 Lulus bila UI terbuka, request API benar-benar terlihat di Kong, dan pesanan dapat ditelusuri hingga event dan query backend. Respons HTTP 200 untuk halaman React saja belum cukup.
 

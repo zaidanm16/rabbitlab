@@ -19,8 +19,9 @@ def main():
     parser.add_argument("--mode",choices=("decline","slow","unavailable","drop","notification-delay"))
     parser.add_argument("--demo-account",type=int,choices=(1,2))
     args=parser.parse_args()
-    if args.url not in ("http://127.0.0.1:54173","https://rabbitlab.test:8443"):raise SystemExit("Endpoint harus RabbitLab privat")
-    trust=ssl.create_default_context(cafile=os.getenv("LAB_CA_CERT"))
+    if args.url not in ("http://127.0.0.1:54173","https://lab.jai-dev.work:8443"):raise SystemExit("Endpoint harus RabbitLab privat")
+    trust=ssl.create_default_context()
+    if os.getenv("LAB_CA_CERT"):trust.load_verify_locations(cafile=os.getenv("LAB_CA_CERT"))
     opener=urllib.request.build_opener(urllib.request.ProxyHandler({}),urllib.request.HTTPSHandler(context=trust),
             urllib.request.HTTPCookieProcessor(http.cookiejar.CookieJar()))
     operator=os.getenv("OPERATOR_TOKEN")

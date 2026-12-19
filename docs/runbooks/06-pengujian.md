@@ -29,7 +29,7 @@ Untuk bukti baru, buat direktori privat dan isi RABBITLAB_EVIDENCE. Screenshot d
 2. Menit 3–7. Terminal kedua memakai client HTTP dengan sesi tersimpan di memori dan deadline 75 detik. Untuk melanjutkan setelah interupsi pakai akun demo operator yang sama, lalu **task inspect-order -- UUID**. Muat credential di terminal privat. Gunakan SKU dengan stok tersedia.
 
    ~~~zsh
-   export LAB_URL=https://rabbitlab.test:8443
+   export LAB_URL=https://lab.jai-dev.work:8443
    set +x
    read -r -s 'OPERATOR_TOKEN?Token operator dari Vault: '
    printf '\n'
