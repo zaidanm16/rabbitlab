@@ -116,7 +116,7 @@ def run(mode):
                 limits=resources.setdefault("limits",{})
                 for key,value in {"cpu":"70m","memory":"96Mi","ephemeral-storage":"32Mi"}.items():
                     requests.setdefault(key,limits.get(key,value))
-                for key,value in {"cpu":"600m","memory":"384Mi","ephemeral-storage":"256Mi"}.items():
+                for key,value in {"cpu":"600m","memory":"384Mi","ephemeral-storage":"1Gi"}.items():
                     quantity=cpu if key=="cpu" else memory
                     limits.setdefault(key,value if quantity(value)>=quantity(requests[key]) else requests[key])
     for resource in sources["ngf"]:
