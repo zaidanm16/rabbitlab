@@ -1,6 +1,6 @@
 {
   "node": "ghcr.io/zaidanm16/rabbitlab-node@sha256:f50e8da542351d8d54f63676155efe8cf08ad6f76cd9823ad00762d13607ea42",
-  "go": "ghcr.io/zaidanm16/rabbitlab-go@sha256:7ba8f7185d026c9bef1aa4ac8f785fe8212172ce53940a6d7a384cf1ed71b670",
+  "go": "ghcr.io/zaidanm16/rabbitlab-go@sha256:5615e085b6a973cf0c1ea687cf32b2acacf3fe184737eb6bc7f9938b1991f39e",
   "payment": "ghcr.io/zaidanm16/rabbitlab-payment@sha256:d8c5f898d7bd2a72f6c49ba94bb83130cba7262e1a396e6916f6cb53a643b60b",
   "store": "ghcr.io/zaidanm16/rabbitlab-store@sha256:6e575ae93e7d366203d3b13bddf88101ad4a1beab4fb2f6b339a68d8e031cc48",
   "migrations": "ghcr.io/zaidanm16/rabbitlab-migrations@sha256:4c254e18b68c9b04e41a865a8867b89de4d76e0c88c0a19f45fddbe0dd0e8a97"
