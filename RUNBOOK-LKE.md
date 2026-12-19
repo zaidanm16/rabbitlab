@@ -228,7 +228,7 @@ read -r 'NGF_NS?Namespace data plane NGF: '
 read -r 'NGF_SVC?Nama Service data plane NGF: '
 rabbitlab_kubectl -n "$NGF_NS" get service "$NGF_SVC" -o json |
   jq -e '.spec.type == "ClusterIP" and any(.spec.ports[]; .port == 443)' &&
-rabbitlab_kubectl -n "$NGF_NS" port-forward --address 127.0.0.1 "service/$NGF_SVC" 8443:443
+rabbitlab_kubectl -n "$NGF_NS" port-forward --address 127.0.0.1 "service/$NGF_SVC" 18443:443
 ```
 
 Di terminal kedua (zsh), edge memakai sertifikat Let's Encrypt production untuk hostname `lab.jai-dev.work` sehingga curl memakai trust sistem (tanpa `--cacert` CA lab). Contoh mengasumsikan alamat bind localhost. Nama harus cocok dengan listener dan SAN. Opsi `--resolve` menjaga hostname dan SNI tanpa mengedit hosts.
@@ -236,8 +236,8 @@ Di terminal kedua (zsh), edge memakai sertifikat Let's Encrypt production untuk 
 ```zsh
 read -r 'LAB_CA?Path file sertifikat CA publik lab: '
 curl --noproxy lab.jai-dev.work --fail --show-error --silent \
-  --resolve lab.jai-dev.work:8443:127.0.0.1 \
-  -o /dev/null -w 'UI HTTP %{http_code}\n' https://lab.jai-dev.work:8443/
+  --resolve lab.jai-dev.work:18443:127.0.0.1 \
+  -o /dev/null -w 'UI HTTP %{http_code}\n' https://lab.jai-dev.work:18443/
 ```
 
 Untuk browser Windows, petakan `127.0.0.1 lab.jai-dev.work` di file hosts Windows bila perlu; tidak perlu trust CA lab untuk edge karena sertifikat Let's Encrypt sudah dipercaya sistem. Jika WSL berhasil tetapi Windows gagal, periksa forwarding localhost WSL, proxy dan resolusi hostname di Windows. Jangan membuka tunnel pada semua interface. Setelah demo hentikan tunnel dengan Ctrl+C, buang mapping yang baru ditambahkan dan hapus trust lab khusus uji.

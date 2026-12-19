@@ -1,8 +1,8 @@
 import http from 'k6/http';
 import {check} from 'k6';
 import exec from 'k6/execution';
-const base=__ENV.LAB_URL || 'https://lab.jai-dev.work:8443';
-if (!/^https:\/\/rabbitlab\.test:8443$|^http:\/\/127\.0\.0\.1:54173$/.test(base))
+const base=__ENV.LAB_URL || 'https://lab.jai-dev.work:18443';
+if (!/^https:\/\/lab\.jai-dev\.work:18443$|^http:\/\/127\.0\.0\.1:54173$/.test(base))
   throw new Error('LAB_URL must be the private RabbitLab endpoint');
 const requested=Number(__ENV.LAB_RATE||2);
 if (!Number.isInteger(requested)||requested<1||requested>10)throw new Error('LAB_RATE must be between 1 and 10');

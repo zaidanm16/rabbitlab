@@ -9,7 +9,7 @@ Domain edge: `lab.jai-dev.work` (NS `jai-dev.work` di Porkbun). Sertifikat inter
 - Secret `porkbun-api-credentials` (di luar Git) di namespace `cert-manager` berisi `api-key` dan `secret-key`; dibuat dari file privat `~/.local/share/rabbitlab/porkbun-api-key` dan `porkbun-secret-key`.
 - `platform/lke/certificates/issuers.yaml`: `ClusterIssuer` ACME `letsencrypt-staging` dan `letsencrypt-production` dengan solver webhook Porkbun (`groupName: acme.jai-dev.work`, `solverName: porkbun`).
 - `Certificate rabbitlab-edge` di `platform/lke/certificates/certificates.yaml`: `secretName: rabbitlab-edge-tls`, `dnsNames: [lab.jai-dev.work]`, `issuerRef: letsencrypt-production`, `duration: 720h`, `renewBefore: 168h`.
-- Gateway/HTTPRoute di `platform/lke/edge/gateway.yaml` memakai hostname `lab.jai-dev.work`; Order API `PUBLIC_ORIGIN=https://lab.jai-dev.work:8443`.
+- Gateway/HTTPRoute di `platform/lke/edge/gateway.yaml` memakai hostname `lab.jai-dev.work`; Order API `PUBLIC_ORIGIN=https://lab.jai-dev.work:18443`.
 - Chart webhook dipasang oleh `scripts/bootstrap.sh` fase `base` setelah cert-manager siap.
 
 ## Prasyarat Porkbun
@@ -29,10 +29,10 @@ Domain edge: `lab.jai-dev.work` (NS `jai-dev.work` di Porkbun). Sertifikat inter
 2. Uji staging lebih dulu bila mengubah domain/solver: ubah sementara `issuerRef` ke `letsencrypt-staging`, tunggu `Certificate Ready=True`, cek `openssl s_client`, lalu kembalikan ke `letsencrypt-production` dan apply ulang. Produksi pernah terbit hingga status `Ready=True` dengan issuer `Let's Encrypt`.
 3. Verifikasi melalui tunnel:
    ```zsh
-   rk -n rabbitlab port-forward --address 127.0.0.1 svc/rabbitlab-nginx 8443:443
-   curl --noproxy lab.jai-dev.work --resolve lab.jai-dev.work:8443:127.0.0.1 \
-     -sS -o /dev/null -w 'HTTP %{http_code}\n' https://lab.jai-dev.work:8443/
-   echo | openssl s_client -connect 127.0.0.1:8443 -servername lab.jai-dev.work 2>/dev/null |
+   rk -n rabbitlab port-forward --address 127.0.0.1 svc/rabbitlab-nginx 18443:443
+   curl --noproxy lab.jai-dev.work --resolve lab.jai-dev.work:18443:127.0.0.1 \
+     -sS -o /dev/null -w 'HTTP %{http_code}\n' https://lab.jai-dev.work:18443/
+   echo | openssl s_client -connect 127.0.0.1:18443 -servername lab.jai-dev.work 2>/dev/null |
      openssl x509 -noout -issuer -dates -ext subjectAltName
    ```
 4. Untuk browser Windows: hosts `127.0.0.1 lab.jai-dev.work`; tidak perlu impor CA lab untuk edge. DNS A record publik tidak diperlukan karena akses tetap tunnel privat; hanya TXT `_acme-challenge.lab.jai-dev.work` yang dibuat sementara oleh webhook.

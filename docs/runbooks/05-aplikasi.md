@@ -21,7 +21,7 @@ rk -n rabbitlab get deployment,pod,gateway,httproute,svc -o wide
 
 **Hasil run LKE 776683** semua Deployment aplikasi Available (termasuk `rabbitlab-nginx` 2/2), Gateway `rabbitlab` Programmed, HTTPRoute `rabbitlab` dan `rabbitlab-mesh` Accepted/ResolvedRefs, lalu `task verify-lke` lulus. Uji transaksi lewat tunnel HTTPS menghasilkan order `COMPLETED` dengan event `order.created.v1`, `inventory.reserved.v1`, `payment.captured.v1`, `inventory.committed.v1`, `order.completed.v1`.
 
-Edge dan mesh memakai data plane NGF yang sama di `platform/lke/edge/gateway.yaml`: listener `https` 443 untuk `lab.jai-dev.work` (`/api` ke Kong, `/` ke store) dengan sertifikat Let's Encrypt DNS-01 via Porkbun (`letsencrypt-production`, lihat [bab 11](11-tls-dns01.md)) dan listener `mesh` HTTP 80 untuk HTTPRoute `rabbitlab-mesh` (`/api/v1` ke order-api, `/internal/stock` ke inventory, `/internal/inbox` ke notification-api, `/internal/charges` ke provider). Env Order API/Payment/Kong diarahkan ke `http://rabbitlab-nginx.rabbitlab.svc:80` dan `PUBLIC_ORIGIN` ke `https://lab.jai-dev.work:8443`; NetworkPolicy hanya mengizinkan pemanggil ke NGF dan NGF ke backend, bukan koneksi langsung antar-service. Setelah mengubah `platform/lke/apps/kong-config.yaml`, restart Kong agar config baru terbaca: `rk -n rabbitlab rollout restart deployment/kong`. AMQP/PostgreSQL tetap langsung (bukan HTTP) dan listener mesh belum memakai mTLS.
+Edge dan mesh memakai data plane NGF yang sama di `platform/lke/edge/gateway.yaml`: listener `https` 443 untuk `lab.jai-dev.work` (`/api` ke Kong, `/` ke store) dengan sertifikat Let's Encrypt DNS-01 via Porkbun (`letsencrypt-production`, lihat [bab 11](11-tls-dns01.md)) dan listener `mesh` HTTP 80 untuk HTTPRoute `rabbitlab-mesh` (`/api/v1` ke order-api, `/internal/stock` ke inventory, `/internal/inbox` ke notification-api, `/internal/charges` ke provider). Env Order API/Payment/Kong diarahkan ke `http://rabbitlab-nginx.rabbitlab.svc:80` dan `PUBLIC_ORIGIN` ke `https://lab.jai-dev.work:18443`; NetworkPolicy hanya mengizinkan pemanggil ke NGF dan NGF ke backend, bukan koneksi langsung antar-service. Setelah mengubah `platform/lke/apps/kong-config.yaml`, restart Kong agar config baru terbaca: `rk -n rabbitlab rollout restart deployment/kong`. AMQP/PostgreSQL tetap langsung (bukan HTTP) dan listener mesh belum memakai mTLS.
 
 Jika `rabbitlab-nginx` 0/2 dengan log agent `dial tcp ...:443: i/o timeout` ke `ngf-nginx-gateway-fabric.nginx-gateway.svc`, periksa NetworkPolicy `ngf-data-plane` egress ke namespace `nginx-gateway` pada port target `8443` (Service 443 → targetPort 8443). Jika pod `audit` 503 `database unavailable` padahal PostgreSQL sehat, cek log Postgres: `audit_runtime` append-only pada `audit_events`, sehingga readiness check harus memakai tabel `outbox` (perbaikan di image Go commit `e1f38b2`). Jika `verify-lke` timeout di `rabbitmqctl list_queues`, pakai `--local` per pod broker (sudah diterapkan di `scripts/verify-lke.sh` karena agregasi cluster-wide RabbitMQ 4.4.2 bisa timeout).
 
@@ -35,14 +35,14 @@ lab_identify
 read -r 'NGF_SERVICE?Nama Service data plane NGF di namespace rabbitlab: '
 rk -n rabbitlab get svc "$NGF_SERVICE" -o json |
   jq -e '.spec.type=="ClusterIP" and any(.spec.ports[]; .port==443)'
-rk -n rabbitlab port-forward --address 127.0.0.1 "svc/$NGF_SERVICE" 8443:443
+rk -n rabbitlab port-forward --address 127.0.0.1 "svc/$NGF_SERVICE" 18443:443
 ~~~
 
 Terminal kedua.
 
 ~~~zsh
-curl --noproxy lab.jai-dev.work --resolve lab.jai-dev.work:8443:127.0.0.1 \
-  --fail-with-body -sS https://lab.jai-dev.work:8443/api/v1/catalog | jq -e 'length==3'
+curl --noproxy lab.jai-dev.work --resolve lab.jai-dev.work:18443:127.0.0.1 \
+  --fail-with-body -sS https://lab.jai-dev.work:18443/api/v1/catalog | jq -e 'length==3'
 ~~~
 
 **Output ilustrasi** true. Cek **/api/v1/orders** tanpa sesi menghasilkan HTTP 401 dan JSON. Cek path UI langsung **/pesanan**. Beda 404 dari Kong dan React dengan content type serta log request ID. Cek 429 lewat load test berizin dengan batas waktu. Gunakan [demo](06-pengujian.md#demo-1520-menit) dan [bukti lokal](../../evidence/local/README.md) untuk perbandingan.

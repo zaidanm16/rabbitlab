@@ -122,10 +122,10 @@ task verify-lke
 
 ```zsh
 source scripts/lab-env.sh
-rk -n rabbitlab port-forward --address 127.0.0.1 svc/rabbitlab-nginx 8443:443
+rk -n rabbitlab port-forward --address 127.0.0.1 svc/rabbitlab-nginx 18443:443
 # terminal kedua:
-curl --noproxy lab.jai-dev.work --resolve lab.jai-dev.work:8443:127.0.0.1 \
-  -sS -o /dev/null -w 'HTTP %{http_code}\n' https://lab.jai-dev.work:8443/api/v1/catalog
+curl --noproxy lab.jai-dev.work --resolve lab.jai-dev.work:18443:127.0.0.1 \
+  -sS -o /dev/null -w 'HTTP %{http_code}\n' https://lab.jai-dev.work:18443/api/v1/catalog
 ```
 
 - Cek `rk get certificate -A` (tidak hanya `rabbitlab-edge`, `vault` dan `broker` memakai CA internal), PDB, replica, dan `task verify-lke`.

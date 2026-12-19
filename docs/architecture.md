@@ -2,7 +2,7 @@
 
 ~~~mermaid
 flowchart LR
- W[Browser via 127.0.0.1:8443] -->|HTTPS 443| G[NGF edge HTTPS + mesh HTTP 80]
+ W[Browser via 127.0.0.1:18443] -->|HTTPS 443| G[NGF edge HTTPS + mesh HTTP 80]
  G -->|/| UI[React]
  G -->|/api| K[Kong DB-less]
  K -->|/api/v1 via mesh| G
