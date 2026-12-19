@@ -14,6 +14,9 @@ Gunakan zsh di root repo dan `source scripts/lab-env.sh`. Verifikasi identitas s
 | KEDA metrics hilang | rk -n rabbitlab describe scaledobject inventory, external.metrics.k8s.io dan log KEDA | Periksa CA, hak passive declare, vhost dan fallback. Turunkan max hanya setelah kapasitas diperiksa |
 | Argo drift | Application sync status, resourceVers, digest dan diff | Jalankan sync commit yang ditinjau. Replica Inventory milik HPA. Migrasi kompatibel diperlukan untuk rollback |
 | Trace terputus | Cari traceparent di log Order, Inventory dan Payment. Cek Alloy dan Tempo | Cek W3C, DNS, port 4318, dan antrian exporter. Jalankan order baru dan bandingkan trace |
+| `rabbitlab-nginx` 0/2 | Log agent `i/o timeout` ke Service NGF; NetworkPolicy `ngf-data-plane` | Izinkan egress ke namespace `nginx-gateway` port target 8443 lalu sync ulang `apps` |
+| Audit 503 `database unavailable` | Log Postgres `permission denied for table audit_events`; `audit_runtime` hanya INSERT | Readiness check audit harus membaca tabel yang boleh diakses runtime (`outbox`), lalu deploy image Go terbaru |
+| `rabbitmqctl list_queues` timeout | RabbitMQ 4.4.2 agregasi cluster-wide timeout walau queue sehat | Jalankan `list_queues --local` per pod broker atau pakai `scripts/verify-lke.sh` |
 
 ## Broker
 

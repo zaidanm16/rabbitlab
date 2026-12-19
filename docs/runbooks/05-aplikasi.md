@@ -19,6 +19,12 @@ task verify-lke
 rk -n rabbitlab get deployment,pod,gateway,httproute,svc -o wide
 ~~~
 
+**Hasil run LKE 776683** semua Deployment aplikasi Available (termasuk `rabbitlab-nginx` 2/2), Gateway `rabbitlab` Programmed, HTTPRoute `rabbitlab` dan `rabbitlab-mesh` Accepted/ResolvedRefs, lalu `task verify-lke` lulus. Uji transaksi lewat tunnel HTTPS menghasilkan order `COMPLETED` dengan event `order.created.v1`, `inventory.reserved.v1`, `payment.captured.v1`, `inventory.committed.v1`, `order.completed.v1`.
+
+Edge dan mesh memakai data plane NGF yang sama di `platform/lke/edge/gateway.yaml`: listener `https` 443 untuk `rabbitlab.test` (`/api` ke Kong, `/` ke store) dan listener `mesh` HTTP 80 untuk HTTPRoute `rabbitlab-mesh` (`/api/v1` ke order-api, `/internal/stock` ke inventory, `/internal/inbox` ke notification-api, `/internal/charges` ke provider). Env Order API/Payment/Kong diarahkan ke `http://rabbitlab-nginx.rabbitlab.svc:80`; NetworkPolicy hanya mengizinkan pemanggil ke NGF dan NGF ke backend, bukan koneksi langsung antar-service. Setelah mengubah `platform/lke/apps/kong-config.yaml`, restart Kong agar config baru terbaca: `rk -n rabbitlab rollout restart deployment/kong`. AMQP/PostgreSQL tetap langsung (bukan HTTP) dan listener mesh belum memakai mTLS.
+
+Jika `rabbitlab-nginx` 0/2 dengan log agent `dial tcp ...:443: i/o timeout` ke `ngf-nginx-gateway-fabric.nginx-gateway.svc`, periksa NetworkPolicy `ngf-data-plane` egress ke namespace `nginx-gateway` pada port target `8443` (Service 443 → targetPort 8443). Jika pod `audit` 503 `database unavailable` padahal PostgreSQL sehat, cek log Postgres: `audit_runtime` append-only pada `audit_events`, sehingga readiness check harus memakai tabel `outbox` (perbaikan di image Go commit `e1f38b2`). Jika `verify-lke` timeout di `rabbitmqctl list_queues`, pakai `--local` per pod broker (sudah diterapkan di `scripts/verify-lke.sh` karena agregasi cluster-wide RabbitMQ 4.4.2 bisa timeout).
+
 Jika ImagePullBackOff, periksa nama package public GHCR, digest di Deployment, dan event pod. Pulihkan pin sebelumnya di PR bila migrasi masih kompatibel. Jangan tampilkan isi Secret. Tunggu health endpoint, cek checkout, dan korelasi order sampai audit serta trace.
 
 Terminal pertama membuka tunnel ke **Service data plane NGF** yang memiliki port 443. Verifikasi nama aktual dan jenisnya. Pakai hostname rabbitlab.test di hosts Windows/WSL dan trust CA publik lab dari fingerprint yang disetujui. Hapus mapping dan trust setelah demo. Tunnel tidak membuka port broker atau Kong Admin.

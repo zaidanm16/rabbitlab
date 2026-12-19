@@ -2,26 +2,33 @@
 
 ~~~mermaid
 flowchart LR
- W[Browser via 127.0.0.1:8443] --> G[NGF HTTPS]
- G --> UI[React]
- G --> K[Kong DB-less]
- K --> O[Order API]
+ W[Browser via 127.0.0.1:8443] -->|HTTPS 443| G[NGF edge HTTPS + mesh HTTP 80]
+ G -->|/| UI[React]
+ G -->|/api| K[Kong DB-less]
+ K -->|/api/v1 via mesh| G
+ G -->|/api/v1 via mesh| O[Order API]
+ O -->|/internal/stock, /internal/inbox via mesh| G
+ G -->|/internal/stock| I[Inventory Go]
+ G -->|/internal/inbox| N[Notification Fastify]
+ P -->|/internal/charges via mesh| G
+ G -->|/internal/charges| S[HTTP simulator]
  O --> OD[(Order DB)]
  OD --> R[Order relay]
  R --> M[RabbitMQ commerce.events]
  M --> OQ[Order status worker]
  OQ --> OD
- M --> I[Inventory Go]
+ M --> I
  M --> P[Payment Rust]
- M --> N[Notification Fastify]
+ M --> N
  M --> A[Audit Go]
- P --> S[HTTP simulator]
  I --> ID[(Inventory DB)]
  P --> PD[(Payment DB)]
  S --> SD[(Provider DB)]
  N --> ND[(Notification DB)]
  A --> AD[(Audit DB)]
 ~~~
+
+Gateway `rabbitlab` (NGF) punya dua listener: `https` port 443 untuk `rabbitlab.test` (edge north-south: `/api` ke Kong, `/` ke React) dan `mesh` HTTP port 80 untuk komunikasi antar-service. HTTPRoute `rabbitlab-mesh` memetakan `/api/v1` ke Order API, `/internal/stock` ke Inventory, `/internal/inbox` ke Notification API, dan `/internal/charges` ke Provider; Order API, Payment, dan Kong memakai base URL `http://rabbitlab-nginx.rabbitlab.svc:80`. NetworkPolicy membatasi pemanggil hanya ke data plane NGF dan NGF hanya ke backend terkait. AMQP, PostgreSQL, dan Redis tetap koneksi langsung karena NGF adalah gateway HTTP L7, bukan sidecar mesh; listener mesh berupa HTTP polos di dalam cluster (tanpa mTLS).
 
 ## Alur utama
 

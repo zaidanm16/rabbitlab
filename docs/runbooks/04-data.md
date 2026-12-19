@@ -27,6 +27,7 @@ Catatan troubleshooting saat run pertama:
 - Broker gagal startup probe (`/api/health/checks/reached-target-cluster-size` 404) karena image awal `rabbitmq:4.2.2-management` belum punya endpoint tersebut; `platform/lke/state/broker.yaml` diperbarui ke `rabbitmq:4.4.2-management` dan request/limit memori disamakan 1 Gi dengan watermark 600 MiB.
 - Topology ditolak webhook `vuser.kb.io` karena Secret `amqp-*` belum berlabel `rabbitmq.com/topology-operator=true`; label ditambahkan lewat destination `VaultStaticSecret` di `scripts/render-lke.py`, lalu `task deploy -- access` dan `topology` diulang.
 - Jika manifest access berubah dan Argo CD gagal dengan `dial tcp ...:8081: connection refused`, cek `argo-argocd-repo-server` (pernah Evicted karena limit ephemeral 256 Mi; kini 1Gi).
+- Pada RabbitMQ 4.4.2, `rabbitmqctl list_queues` cluster-wide bisa timeout 60 detik dengan pesan `Some queue(s) are unresponsive` walau semua queue sehat; gunakan `--local` per pod broker (`broker-server-0..2`) lalu gabungkan hasilnya. `scripts/verify-lke.sh` sudah memakai cara ini.
 
 ~~~zsh
 source scripts/lab-env.sh
