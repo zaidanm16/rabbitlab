@@ -1,6 +1,6 @@
 # 05 · Penerapan aplikasi dan akses privat
 
-Repo dan package GHCR bersifat public. Workflow [PR](../../.github/workflows/check.yml) tidak memublikasikan paket. Workflow [rilis](../../.github/workflows/release.yml) dipicu manual dari main yang ditinjau. Pipeline membangun linux/amd64, membuat SBOM dan provenance, memindai OCI, lalu mendorong artefak yang sama dengan tag commit. Simpan digest tiap kelompok dari ringkasan rilis dalam JSON seperti [contoh](../../gitops/images.json.example). Review promosi lewat PR dan simpan digest lama untuk rollback. Node mengemas Order dan Notification, Go mengemas Inventory dan Audit, Rust mengemas Payment dan Provider. Konsumsi commit yang sama untuk perubahan bersama atau kontrak. Periksa kompatibilitas saat hanya satu kelompok diubah.
+Repo dan package GHCR bersifat public. Workflow [PR](../../.github/workflows/check.yml) tidak memublikasikan paket. Workflow [rilis](../../.github/workflows/release.yml) dipicu manual dari main yang ditinjau. Pipeline membangun linux/amd64, membuat SBOM dan provenance, memindai OCI, lalu mendorong artefak yang sama dengan tag commit. Panduan langkah demi langkah (trigger workflow, ambil digest, update `gitops/images.json`, render, deploy, verifikasi, rollback) ada di [bab 13](13-rilis-image.md). Node mengemas Order dan Notification, Go mengemas Inventory dan Audit, Rust mengemas Payment dan Provider. Konsumsi commit yang sama untuk perubahan bersama atau kontrak. Periksa kompatibilitas saat hanya satu kelompok diubah.
 
 Dari zsh di root repo setelah [migrasi](04-data.md).
 

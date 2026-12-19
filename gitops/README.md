@@ -12,7 +12,7 @@ Sumber kebenaran ada di Git. `gitops/bootstrap.yaml` membuat AppProject `rabbitl
 | rabbitlab-edge | platform/lke/edge | automated + selfHeal | Gateway Programmed dan HTTPRoute Accepted |
 | rabbitlab-backup | platform/lke/backup | automated + selfHeal | CronJob dan PVC backup siap |
 
-Digest image aplikasi dicatat di [images.json](images.json). `scripts/render-lke.py` menulis override image ke `kustomization.yaml` fase `apps` dan `migrations`, sehingga `task render-platform`/`task verify` gagal jika digest di kustomization tidak sesuai dengan `images.json`. Promosi:
+Digest image aplikasi dicatat di [images.json](images.json). `scripts/render-lke.py` menulis override image ke `kustomization.yaml` fase `apps` dan `migrations`, sehingga `task render-platform`/`task verify` gagal jika digest di kustomization tidak sesuai dengan `images.json`. Tutorial rilis lengkap ada di [bab 13](../docs/runbooks/13-rilis-image.md). Promosi:
 
 ```bash
 # 1. perbarui digest di gitops/images.json (idealnya lewat PR)

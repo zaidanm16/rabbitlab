@@ -4,7 +4,7 @@ Toko periferal simulasi untuk mengikuti pesanan dari HTTP 202, reservasi stok da
 
 | Pembaca | Jalur |
 |---|---|
-| Operator LKE | [Persiapan](docs/runbooks/00-persiapan.md) → [Cloud Manager](docs/runbooks/01-cloud-manager.md) atau [Terraform](docs/runbooks/02-terraform.md) → [Platform](docs/runbooks/03-platform.md) → [Data](docs/runbooks/04-data.md) → [Aplikasi](docs/runbooks/05-aplikasi.md) → [TLS DNS-01](docs/runbooks/11-tls-dns01.md) → [Hardening/backup](docs/runbooks/10-hardening.md) → [Destroy/rebuild](docs/runbooks/12-destroy-rebuild.md) |
+| Operator LKE | [Persiapan](docs/runbooks/00-persiapan.md) → [Cloud Manager](docs/runbooks/01-cloud-manager.md) atau [Terraform](docs/runbooks/02-terraform.md) → [Platform](docs/runbooks/03-platform.md) → [Data](docs/runbooks/04-data.md) → [Aplikasi](docs/runbooks/05-aplikasi.md) → [TLS DNS-01](docs/runbooks/11-tls-dns01.md) → [Hardening/backup](docs/runbooks/10-hardening.md) → [Destroy/rebuild](docs/runbooks/12-destroy-rebuild.md) → [Rilis image](docs/runbooks/13-rilis-image.md) |
 | Developer | [Jalankan lokal](#jalankan-lokal) → [Saga dan topologi](docs/architecture.md) → [OpenAPI](contracts/openapi.json), [AsyncAPI](contracts/asyncapi.json), [fixture](contracts/fixtures/) → [Pengujian](docs/runbooks/06-pengujian.md) |
 | Presenter | [Demo dua terminal 15–20 menit](docs/runbooks/06-pengujian.md#demo-1520-menit) → [Diagnosis](docs/runbooks/07-operasional.md) |
 
