@@ -6,7 +6,7 @@ logging {
 discovery.kubernetes "lab" {
   role = "pod"
   namespaces {
-    names = ["rabbitlab", "rabbitlab-vault", "observability", "argocd", "cert-manager", "nginx-gateway", "rabbitmq-system", "cnpg-system", "keda", "vault-secrets-operator-system"]
+    names = ["rabbitlab", "observability", "argocd", "cert-manager", "nginx-gateway", "rabbitmq-system", "cnpg-system", "keda", "vault-secrets-operator-system"]
   }
 }
 discovery.relabel "logs" {

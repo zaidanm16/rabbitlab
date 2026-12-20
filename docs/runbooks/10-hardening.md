@@ -46,7 +46,7 @@ Batasan: backup berada di PVC cluster yang sama (belum offsite). Untuk DR produk
 - NetworkPolicy `alloy` dan `postgres` di `runtime.yaml`/`render-lke.py` membuka port scrape terkait.
 - Alert baru di `platform/values/alerts.yaml`: `RabbitLabBrokerReplicas`, `RabbitLabPostgresReplicas`, `RabbitLabPvcNotBound`, `RabbitLabBrokerMemoryAlarm`, `RabbitLabBrokerDiskAlarm`, `RabbitLabCertificateExpiring`.
 - Metrics RabbitMQ sebelumnya tidak masuk karena scrape masih ke port plain `15692`; kini memakai TLS `15691` + CA yang dipasang di Alloy (`/etc/alloy/trust/ca.crt` dari ConfigMap `rabbitlab-trust` di namespace `observability`).
-- Alloy mengumpulkan log pod dari namespace aplikasi dan platform serta scrape stack observability (`victoria-metrics`, `victoria-logs`, `tempo`, `vmalert`, `alloy`, `grafana`) ke VictoriaMetrics; Grafana memuat dua dashboard dari ConfigMap `rabbitlab-dashboard`: `rabbitlab` dan `rabbitlab-observability`. Vault UI diaktifkan di `/ui/`.
+- Alloy mengumpulkan log pod dari namespace aplikasi dan platform (tanpa `rabbitlab-vault` agar audit log Vault tidak masuk penyimpanan log) serta scrape stack observability (`victoria-metrics`, `victoria-logs`, `tempo`, `vmalert`, `alloy`, `grafana`) ke VictoriaMetrics; Grafana memuat dua dashboard dari ConfigMap `rabbitlab-dashboard`: `rabbitlab` dan `rabbitlab-observability`. Vault UI diaktifkan di `/ui/`.
 - Batasan: Alloy/vmalert/Grafana/VM/VL/Tempo masih 1 replika; `notifier.blackhole` belum diganti notifier nyata karena tidak ada target Alertmanager/webhook; metrics Vault/KEDA/VSO dan kubelet/node belum di-scrape.
 
 ## 6. Argo CD dan akses
