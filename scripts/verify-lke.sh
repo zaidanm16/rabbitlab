@@ -12,6 +12,12 @@ lab_kubectl -n rabbitlab get httproute rabbitlab -o json | jq -e '
     any(.status.parents[]?;
       any(.conditions[]?; .type=="Accepted" and .status=="True") and
       any(.conditions[]?; .type=="ResolvedRefs" and .status=="True"))'
+lab_kubectl -n rabbitlab get certificate rabbitlab-broker -o json | jq -e '
+    any(.status.conditions[]?; .type=="Ready" and .status=="True")'
+lab_kubectl -n rabbitlab get httproute rabbitlab-broker -o json | jq -e '
+    any(.status.parents[]?;
+      any(.conditions[]?; .type=="Accepted" and .status=="True") and
+      any(.conditions[]?; .type=="ResolvedRefs" and .status=="True"))'
 lab_kubectl -n rabbitlab get cluster postgres -o json | jq -e '.status.readyInstances == 3'
 for pod in broker-server-0 broker-server-1 broker-server-2; do
   lab_kubectl -n rabbitlab exec "$pod" -- rabbitmqctl -q list_queues -p commerce --local name type members online policy --formatter=json

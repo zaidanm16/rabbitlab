@@ -28,7 +28,7 @@ Garis putus-putus menunjukkan cabang telemetry. Ikuti gerbang readiness pada set
 
    `bootstrap-ca.sh` menyiapkan Secret penandatangan di namespace `cert-manager` dan mendistribusikan `ca.crt` lewat `rabbitlab-trust` dan `vault-ca`. Fase `vault` menerapkan manifest issuer dan sertifikat, lalu menunggu `Certificate/vault` berstatus `Ready` sebelum memasang Vault. Broker akan memakai `broker-tls` saat fase data. Lihat [peta pemakaian CA](../platform.md#ca-internal-rabbitlab) untuk trust per klien dan [batas TLS lainnya](../platform.md#batas-tls-lainnya) untuk edge, CNPG, dan jalur HTTP.
 
-   Sebelum `task bootstrap -- vault`, buat Secret `cert-manager/porkbun-api-credentials` dari file privat `$LAB_HOME/porkbun-api-key` dan `$LAB_HOME/porkbun-secret-key` (lihat [bab 11](11-tls-dns01.md)). Fase `vault` juga menerapkan `Certificate/rabbitlab-edge`; tanpa Secret ini challenge DNS-01 tertahan di `reading secret cert-manager/porkbun-api-credentials: not found`.
+   Sebelum `task bootstrap -- vault`, buat Secret `cert-manager/porkbun-api-credentials` dari file privat `$LAB_HOME/porkbun-api-key` dan `$LAB_HOME/porkbun-secret-key` (lihat [bab 11](11-tls-dns01.md)). Fase `vault` juga menerapkan `Certificate/rabbitlab-edge` dan `Certificate/rabbitlab-broker`; tanpa Secret ini challenge DNS-01 tertahan di `reading secret cert-manager/porkbun-api-credentials: not found`.
 
    ~~~zsh
    source scripts/lab-env.sh
@@ -104,6 +104,8 @@ Garis putus-putus menunjukkan cabang telemetry. Ikuti gerbang readiness pada set
    ~~~zsh
    rk -n rabbitlab-vault get pod -o wide
    ~~~
+
+   UI Vault aktif di path `/ui/`; setelah unseal, buka lewat tunnel Service `vault-active` port 8200 (lihat [bab 15](15-port-forward.md) port `28608`). StatefulSet Vault memakai strategi `OnDelete`: setelah mengubah `platform/values/vault.yaml` dan `task render-platform`, terapkan fase `vault` lalu hapus/recreate pod satu per satu dan unseal ulang memakai share di `$LAB_HOME/vault-init.json`.
 
 4. Buka tunnel ke leader (vault-0). Muat root token dari file init dengan xtrace mati. Package GHCR bersifat public sehingga tidak perlu pull secret. Skrip memakai CAS untuk Secret baru, sehingga resume tidak merotasi password secara tidak sengaja. **Output ilustrasi** satu leader, dua follower, dan baris Configured untuk setiap path.
 

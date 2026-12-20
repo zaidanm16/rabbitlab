@@ -20,6 +20,7 @@ Port-forward hanya butuh `lab_identify`, tidak butuh `RABBITLAB_APPLY` karena ti
 | Platform | Namespace | Service | Remote | Lokal | Akses |
 | --- | --- | --- | ---: | ---: | --- |
 | Storefront + API (NGF edge) | `rabbitlab` | `rabbitlab-nginx` | 443 | **18443** | `https://lab.jai-dev.work:18443` |
+| RabbitMQ Management via edge | `rabbitlab` | `rabbitlab-nginx` | 443 | **18443** | `https://broker.jai-dev.work:18443` |
 | Argo CD | `argocd` | `argo-argocd-server` | 443 | **28601** | `https://127.0.0.1:28601` |
 | Grafana | `observability` | `grafana` | 80 | **28602** | `http://127.0.0.1:28602` |
 | VictoriaMetrics | `observability` | `victoria-metrics-victoria-metrics-single-server` | 8428 | **28603** | `http://127.0.0.1:28603/vmui/` |
@@ -88,7 +89,7 @@ curl --noproxy lab.jai-dev.work --resolve lab.jai-dev.work:18443:127.0.0.1 \
   https://lab.jai-dev.work:18443/api/v1/catalog
 ```
 
-Sertifikat edge diterbitkan Let's Encrypt; tidak perlu impor CA lab untuk jalur ini.
+Sertifikat edge diterbitkan Let's Encrypt; tidak perlu impor CA lab untuk jalur ini. Domain `broker.jai-dev.work` memakai tunnel NGF yang sama (lihat bagian RabbitMQ Management).
 
 ### Argo CD — 28601
 
@@ -169,13 +170,19 @@ curl -s http://127.0.0.1:28607/vmalert/api/v1/rules | jq '.data.groups[].name'
 
 ### Vault API — 28608
 
-UI Vault dinonaktifkan; port ini untuk API/CLI harian. Sertifikat Vault ditandatangani CA lab, jadi gunakan CA dan SNI `vault-active.rabbitlab-vault.svc`:
+UI Vault aktif di path `/ui/` (port ini juga untuk API/CLI harian). Sertifikat Vault ditandatangani CA lab, jadi gunakan CA dan SNI `vault-active.rabbitlab-vault.svc`:
 
 ```zsh
 curl --cacert "$LAB_CA_CERT" \
   --resolve vault-active.rabbitlab-vault.svc:28608:127.0.0.1 \
   -sS https://vault-active.rabbitlab-vault.svc:28608/v1/sys/health | jq '{initialized,sealed}'
+curl --cacert "$LAB_CA_CERT" \
+  --resolve vault-active.rabbitlab-vault.svc:28608:127.0.0.1 \
+  -o /dev/null -w 'HTTP %{http_code}\n' \
+  https://vault-active.rabbitlab-vault.svc:28608/ui/
 ```
+
+Untuk browser, tambahkan `127.0.0.1 vault-active.rabbitlab-vault.svc` ke hosts lalu buka `https://vault-active.rabbitlab-vault.svc:28608/ui/` dan percayai CA lab atau terima peringatan sertifikat. Jika Vault di-restart, pod kembali sealed dan harus di-unseal memakai share di `$LAB_HOME/vault-init.json`.
 
 Bab 03 memakai port `18200` untuk inisialisasi/unseal/konfigurasi; untuk akses harian gunakan `28608`. Jika ingin memakai Vault CLI:
 
@@ -199,6 +206,17 @@ unset user pass
 ```
 
 Untuk browser, tambahkan `127.0.0.1 broker.rabbitlab.svc` ke hosts lalu buka `https://broker.rabbitlab.svc:28609/` dan percayai CA lab atau terima peringatan sertifikat. Jangan menyalin password Secret ke bukti.
+
+Alternatif lewat edge privat NGF (tanpa CA lab, sertifikat Let's Encrypt untuk `broker.jai-dev.work`): buka tunnel `svc/rabbitlab-nginx 18443:443`, tambahkan `127.0.0.1 broker.jai-dev.work` ke hosts, lalu buka `https://broker.jai-dev.work:18443/`. Dengan curl:
+
+```zsh
+rk -n rabbitlab port-forward --address 127.0.0.1 svc/rabbitlab-nginx 18443:443
+# terminal kedua:
+curl --noproxy '*' --resolve broker.jai-dev.work:18443:127.0.0.1 \
+  -u "$user:$pass" -sS https://broker.jai-dev.work:18443/api/overview | jq '{rabbitmq_version, object_totals}'
+```
+
+Route edge ini memakai `BackendTLSPolicy` ke Service `broker:15671` dengan CA internal; tidak ada NodeBalancer atau A record publik yang dibuat. Aksesnya setara storefront privat: lewat tunnel NGF yang sama. [Bab 11](11-tls-dns01.md) mencatat Certificate `rabbitlab-broker` (DNS-01 Porkbun) untuk hostname ini.
 
 ## Yang tidak perlu port-forward
 

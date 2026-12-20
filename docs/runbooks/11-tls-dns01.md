@@ -9,6 +9,7 @@ Domain edge: `lab.jai-dev.work` (NS `jai-dev.work` di Porkbun). Sertifikat inter
 - Secret `porkbun-api-credentials` (di luar Git) di namespace `cert-manager` berisi `api-key` dan `secret-key`; dibuat dari file privat `~/.local/share/rabbitlab/porkbun-api-key` dan `porkbun-secret-key`.
 - `platform/lke/certificates/issuers.yaml`: `ClusterIssuer` ACME `letsencrypt-staging` dan `letsencrypt-production` dengan solver webhook Porkbun (`groupName: acme.jai-dev.work`, `solverName: porkbun`).
 - `Certificate rabbitlab-edge` di `platform/lke/certificates/certificates.yaml`: `secretName: rabbitlab-edge-tls`, `dnsNames: [lab.jai-dev.work]`, `issuerRef: letsencrypt-production`, `duration: 720h`, `renewBefore: 168h`.
+- `Certificate rabbitlab-broker`: `secretName: rabbitlab-broker-tls`, `dnsNames: [broker.jai-dev.work]`, issuer production yang sama. Gateway listener `https-broker` + HTTPRoute `rabbitlab-broker` + `BackendTLSPolicy` di `platform/lke/edge/gateway.yaml` melayani RabbitMQ Management; akses lewat tunnel NGF privat 18443 dengan hosts/resolve `broker.jai-dev.work` (tidak perlu A record publik, hanya TXT DNS-01 sementara).
 - Gateway/HTTPRoute di `platform/lke/edge/gateway.yaml` memakai hostname `lab.jai-dev.work`; Order API `PUBLIC_ORIGIN=https://lab.jai-dev.work:18443`.
 - Chart webhook dipasang oleh `scripts/bootstrap.sh` fase `base` setelah cert-manager siap.
 
