@@ -32,6 +32,7 @@ Garis putus-putus menunjukkan cabang telemetry. Ikuti gerbang readiness pada set
 
    ~~~zsh
    source scripts/lab-env.sh
+   export RABBITLAB_APPLY="$LAB_CLUSTER_ID:$LAB_SYSTEM_UID"
    umask 077
    export LAB_CA_CERT="$LAB_HOME/ca.crt" LAB_CA_KEY="$LAB_HOME/ca.key"
    if [[ ! -e "$LAB_CA_CERT" && ! -e "$LAB_CA_KEY" ]]; then
@@ -162,11 +163,12 @@ Garis putus-putus menunjukkan cabang telemetry. Ikuti gerbang readiness pada set
    rk apply --server-side --field-manager=rabbitlab-platform \
      -f "$LAB_HOME/grafana-admin.yaml" -f "$LAB_HOME/argo-repo.yaml"
    task bootstrap -- telemetry
+   rk -n observability rollout restart deployment/alloy deployment/alerts-victoria-metrics-alert-server
    ~~~
 
    Plugin Grafana `victoriametrics-logs-datasource` di `platform/values/grafana.yaml` memakai format `id@versi` (`victoriametrics-logs-datasource@0.36.1`) untuk Grafana 13. Jika Grafana CrashLoop dengan pesan `failed to install plugin ... 404`, periksa format tersebut.
 
-6. Terapkan manifest GitOps root sekali. Langkah ini membuat `AppProject/rabbitlab` dan Application fase (`rabbitlab-access`, `rabbitlab-state`, `rabbitlab-topology`, `rabbitlab-migrations`, `rabbitlab-apps`, `rabbitlab-edge`, `rabbitlab-backup`). Tanpa langkah ini, `task deploy -- project`/`access`/`state` di bab 04 akan gagal dengan pesan `Application ... belum ada`.
+6. Terapkan manifest GitOps root sekali. Pastikan commit yang ditinjau sudah di-push ke `main` karena Argo CD menarik definisi dari GitHub. Langkah ini membuat `AppProject/rabbitlab` dan Application fase (`rabbitlab-access`, `rabbitlab-state`, `rabbitlab-topology`, `rabbitlab-migrations`, `rabbitlab-apps`, `rabbitlab-edge`, `rabbitlab-backup`). Tanpa langkah ini, `task deploy -- project`/`access`/`state` di bab 04 akan gagal dengan pesan `Application ... belum ada`.
 
    ~~~zsh
    source scripts/lab-env.sh

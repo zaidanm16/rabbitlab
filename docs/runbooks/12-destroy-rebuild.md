@@ -79,9 +79,10 @@ grep -q '^export LAB_NAMESPACE_UID=' "$LAB_HOME/cluster.env" ||
 Setelah `base` (Argo CD, cert-manager, webhook Porkbun siap), buat Secret Porkbun baru di namespace `cert-manager` (di luar Git):
 
 ```zsh
-rk -n cert-manager create secret generic porkbun-api-credentials \
+rk -n cert-manager create secret generic porkbun-api-credentials --dry-run=client -o yaml \
   --from-file=api-key=<(tr -d '\n' < "$LAB_HOME/porkbun-api-key") \
-  --from-file=secret-key=<(tr -d '\n' < "$LAB_HOME/porkbun-secret-key")
+  --from-file=secret-key=<(tr -d '\n' < "$LAB_HOME/porkbun-secret-key") |
+  rk apply --server-side --field-manager=rabbitlab-platform -f -
 ```
 
 CA & Vault (ikuti [bab 03](03-platform.md) langkah 2–4; `vault-init.json` harus baru):
@@ -112,6 +113,7 @@ task deploy -- state
 task deploy -- topology
 task deploy -- migrations
 task deploy -- apps
+rk -n rabbitlab wait --for=condition=Ready certificate/rabbitlab-edge --timeout=300s
 task deploy -- edge
 task verify-lke
 ```
