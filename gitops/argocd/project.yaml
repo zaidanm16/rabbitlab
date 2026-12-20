@@ -39,3 +39,4 @@ spec:
     - {group: gateway.nginx.org, kind: NginxProxy}
     - {group: gateway.networking.k8s.io, kind: Gateway}
     - {group: gateway.networking.k8s.io, kind: HTTPRoute}
+    - {group: gateway.networking.k8s.io, kind: BackendTLSPolicy}
