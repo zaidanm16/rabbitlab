@@ -6,7 +6,7 @@ logging {
 discovery.kubernetes "lab" {
   role = "pod"
   namespaces {
-    names = ["rabbitlab"]
+    names = ["rabbitlab", "rabbitlab-vault", "observability", "argocd", "cert-manager", "nginx-gateway", "rabbitmq-system", "cnpg-system", "keda", "vault-secrets-operator-system"]
   }
 }
 discovery.relabel "logs" {
@@ -208,6 +208,19 @@ discovery.relabel "services" {
 prometheus.scrape "services" {
   targets         = discovery.relabel.services.output
   metrics_path    = "/metrics"
+  scrape_interval = "30s"
+  forward_to      = [prometheus.remote_write.metrics.receiver]
+}
+
+prometheus.scrape "stack" {
+  targets = [
+    {"__address__" = "victoria-metrics-victoria-metrics-single-server:8428", "service" = "victoria-metrics"},
+    {"__address__" = "victoria-logs-victoria-logs-single-server:9428", "service" = "victoria-logs"},
+    {"__address__" = "tempo:3200", "service" = "tempo"},
+    {"__address__" = "alerts-victoria-metrics-alert-server:8880", "service" = "vmalert"},
+    {"__address__" = "alloy:12345", "service" = "alloy"},
+    {"__address__" = "grafana:80", "service" = "grafana"},
+  ]
   scrape_interval = "30s"
   forward_to      = [prometheus.remote_write.metrics.receiver]
 }

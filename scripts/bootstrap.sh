@@ -178,11 +178,14 @@ case "$phase" in
   telemetry)
     if ((dry)); then
       printf '  configmap/rabbitlab-alloy <- observability/alloy.alloy\n'
-      printf '  configmap/rabbitlab-dashboard <- observability/dashboard.json\n'
+      printf '  configmap/rabbitlab-dashboard <- observability/dashboard.json, observability/observability.json\n'
     else
       lab_kubectl -n observability create configmap rabbitlab-alloy --from-file=config.alloy=observability/alloy.alloy --dry-run=client -o yaml |
         lab_kubectl apply --server-side --field-manager=rabbitlab-platform -f -
-      lab_kubectl -n observability create configmap rabbitlab-dashboard --from-file=rabbitlab.json=observability/dashboard.json --dry-run=client -o yaml |
+      lab_kubectl -n observability create configmap rabbitlab-dashboard \
+        --from-file=rabbitlab.json=observability/dashboard.json \
+        --from-file=observability.json=observability/observability.json \
+        --dry-run=client -o yaml |
         lab_kubectl apply --server-side --field-manager=rabbitlab-platform -f -
     fi
     for package in victoria-metrics victoria-logs tempo alloy kube-state-metrics alerts grafana; do apply "$package"; done
