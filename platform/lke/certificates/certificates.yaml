@@ -21,6 +21,18 @@ spec:
 apiVersion: cert-manager.io/v1
 kind: Certificate
 metadata:
+  name: rabbitlab-broker
+  namespace: rabbitlab
+spec:
+  secretName: rabbitlab-broker-tls
+  issuerRef: {name: letsencrypt-production, kind: ClusterIssuer}
+  dnsNames: [broker.jai-dev.work]
+  duration: 720h
+  renewBefore: 168h
+---
+apiVersion: cert-manager.io/v1
+kind: Certificate
+metadata:
   name: broker
   namespace: rabbitlab
 spec:

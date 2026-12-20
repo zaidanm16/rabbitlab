@@ -533,6 +533,13 @@ spec:
             matchLabels:
               app.kubernetes.io/name: provider
     - ports:
+        - port: 15671
+          protocol: TCP
+      to:
+        - podSelector:
+            matchLabels:
+              app.kubernetes.io/name: broker
+    - ports:
         - port: 443
           protocol: TCP
         - port: 8443
@@ -710,6 +717,13 @@ spec:
               kubernetes.io/metadata.name: keda
       ports:
         - port: 5671
+          protocol: TCP
+    - from:
+        - podSelector:
+            matchLabels:
+              gateway.networking.k8s.io/gateway-name: rabbitlab
+      ports:
+        - port: 15671
           protocol: TCP
     - from:
         - podSelector:

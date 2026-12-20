@@ -187,6 +187,7 @@ def network():
     yield policy("dns",{},egress=[{"to":[peer("kube-dns","kube-system","k8s-app")],"ports":[{"port":53,"protocol":"UDP"},{"port":53,"protocol":"TCP"}]}])
     db=peer("postgres",key="cnpg.io/cluster")
     broker=peer("broker")
+    mesh=peer("rabbitlab",key="gateway.networking.k8s.io/gateway-name")
     for name,(_,database_name,bus) in WORKLOADS.items():
         ingress=[]
         egress=[]
@@ -194,7 +195,6 @@ def network():
         if database_name:egress.append(outbound([db],5432))
         if name not in ("kong","store"): egress.append(outbound([peer(namespace="observability")],4318))
         if bus:egress.append(outbound([broker],5671))
-        mesh=peer("rabbitlab",key="gateway.networking.k8s.io/gateway-name")
         if name in ("store","kong"): ingress.append(inbound([mesh],8080))
         if name in ("kong","order-api","payment"): egress.append(outbound([mesh],80))
         if name=="order-api": ingress.append(inbound([mesh],8080))
@@ -204,6 +204,7 @@ def network():
     yield policy("ngf-data-plane",{"gateway.networking.k8s.io/gateway-name":"rabbitlab"},
       [inbound([peer(namespace="nginx-gateway")],443),inbound([peer(namespace="rabbitlab")],80)],
       [outbound([peer("store"),peer("kong"),peer("order-api"),peer("inventory"),peer("notification-api"),peer("provider")],8080),
+       outbound([broker],15671),
        outbound([peer(namespace="nginx-gateway")],443,8443)])
     yield policy("migration",selector("migration"),[],[outbound([db],5432)])
     db_clients=[peer(name) for name,(_,database_name,_) in WORKLOADS.items() if database_name]+[peer("migration")]
@@ -212,7 +213,7 @@ def network():
       [outbound([db],5432,8000),{"ports":ports(443,6443)}])
     broker_clients=[peer(name) for name in sorted(CONSUMERS|PUBLISHERS)]
     yield policy("broker",selector("broker"),
-      [inbound(broker_clients+[peer(namespace="keda")],5671),inbound([peer("backup")],15671),
+      [inbound(broker_clients+[peer(namespace="keda")],5671),inbound([mesh],15671),inbound([peer("backup")],15671),
        inbound([broker],4369,25672),inbound([peer(namespace="rabbitmq-system")],15671),
        inbound([peer(namespace="observability")],15691,15692)],
       [outbound([broker],4369,25672),{"ports":ports(443,6443)}])

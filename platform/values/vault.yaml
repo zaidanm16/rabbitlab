@@ -29,7 +29,7 @@ server:
       enabled: true
       setNodeId: true
       config: |
-        ui = false
+        ui = true
         listener "tcp" {
           address = "[::]:8200"
           cluster_address = "[::]:8201"
@@ -54,4 +54,4 @@ server:
         }
         service_registration "kubernetes" {}
 ui:
-  enabled: false
+  enabled: true
