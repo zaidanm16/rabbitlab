@@ -41,7 +41,54 @@ terraform -chdir=infra/terraform/lke show "$LAB_HOME/terraform/lke.tfplan"
 unset LINODE_TOKEN
 ~~~
 
-Apply hanya setelah review plan dan persetujuan biaya. Untuk destroy:
+Apply hanya setelah review plan dan persetujuan biaya.
+
+## Hubungkan kubeconfig cluster baru
+
+Terraform hanya membuat cluster; kubeconfig tidak ditulis ke state. Setelah apply (atau setelah membuat cluster di Cloud Manager), siapkan akses workstation. Langkah rebuild lengkap ada di [bab 12 bagian D](12-destroy-rebuild.md#d-hubungkan-cluster-baru).
+
+1. Unduh kubeconfig dari Cloud Manager → detail cluster → **Download kubeconfig**, atau ambil lewat API Linode (isi cluster baru menggantikan `<ID>`):
+
+   ~~~zsh
+   umask 077
+   export LAB_HOME="$HOME/.local/share/rabbitlab"
+   export LINODE_TOKEN="$(tr -d '\n' < "$LAB_HOME/linode-token")"
+   curl -fsS -H "Authorization: Bearer $LINODE_TOKEN" \
+     "https://api.linode.com/v4/lke/clusters/<ID>/kubeconfig" |
+     python3 -c 'import base64,json,sys; print(base64.b64decode(json.load(sys.stdin)["kubeconfig"]).decode(), end="")' \
+     > "$LAB_HOME/kubeconfig.new"
+   unset LINODE_TOKEN
+   chmod 600 "$LAB_HOME/kubeconfig.new"
+   ~~~
+
+2. Arsipkan kubeconfig, `cluster.env`, dan `vault-init.json` lama (jangan dipakai ulang untuk cluster baru), lalu verifikasi kubeconfig baru menunjuk endpoint cluster baru:
+
+   ~~~zsh
+   stamp=$(date +%Y%m%d-%H%M%S)
+   mkdir -p "$LAB_HOME/archive/$stamp"
+   mv "$LAB_HOME/kubeconfig" "$LAB_HOME/cluster.env" "$LAB_HOME/vault-init.json" "$LAB_HOME/archive/$stamp/" 2>/dev/null || true
+   mv "$LAB_HOME/kubeconfig.new" "$LAB_HOME/kubeconfig"
+   KUBECONFIG="$LAB_HOME/kubeconfig" kubectl config view --minify -o jsonpath='{.clusters[0].cluster.server}{"\n"}'
+   ~~~
+
+3. Tulis `cluster.env` baru. Jangan membawa `LAB_NAMESPACE_UID` lama; nilai itu diisi setelah fase `base` membuat namespace `rabbitlab`.
+
+   ~~~zsh
+   export LAB_CONFIG="$LAB_HOME/kubeconfig"
+   export LAB_ENDPOINT="$(kubectl --kubeconfig="$LAB_CONFIG" config view --minify -o jsonpath='{.clusters[0].cluster.server}')"
+   export LAB_CLUSTER_ID=$(terraform -chdir=infra/terraform/lke output -raw cluster_id)
+   export LAB_SYSTEM_UID=$(kubectl --kubeconfig="$LAB_CONFIG" get namespace kube-system -o jsonpath='{.metadata.uid}')
+   printf 'export LAB_ENDPOINT="%s"\nexport LAB_CLUSTER_ID=%s\nexport LAB_SYSTEM_UID="%s"\n' \
+     "$LAB_ENDPOINT" "$LAB_CLUSTER_ID" "$LAB_SYSTEM_UID" > "$LAB_HOME/cluster.env"
+   chmod 600 "$LAB_HOME/cluster.env"
+   source scripts/lab-env.sh
+   lab_identify && echo identitas-ok
+   rk get nodes -o wide
+   ~~~
+
+Jika cluster dibuat manual di Cloud Manager, ganti `terraform ... output` dengan ID numerik dari halaman cluster. Setelah `lab_identify` lulus, lanjut ke [bab 03](03-platform.md) atau [bab 12 bagian E](12-destroy-rebuild.md#e-bootstrap-platform-sampai-state-sekarang).
+
+Untuk destroy:
 
 ~~~zsh
 export LINODE_TOKEN="$(tr -d '\n' < "$LAB_HOME/linode-token")"
