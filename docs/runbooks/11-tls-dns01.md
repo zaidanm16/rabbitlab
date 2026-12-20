@@ -43,11 +43,15 @@ Domain edge: `lab.jai-dev.work` (NS `jai-dev.work` di Porkbun). Sertifikat inter
 
 ## Troubleshooting
 
-- Jika `Certificate/rabbitlab-edge` gagal dengan `Failed to finalize Order: 404 urn:ietf:params:acme:error:malformed: Certificate not found` setelah challenge DNS-01 `valid`, cert-manager menjadwalkan retry dengan backoff (sekitar 1 jam) dan Gateway tetap memakai listener HTTPS invalid sampai Secret `rabbitlab-edge-tls` ada. Pastikan Secret `cert-manager/porkbun-api-credentials` benar, lalu hapus CertificateRequest gagal agar cert-manager membuat order baru; jika backoff masih menahan, hapus Order gagal dan biarkan Argo CD membuat ulang Certificate:
+- Jika `Certificate/rabbitlab-edge` gagal dengan `Failed to finalize Order: 404 urn:ietf:params:acme:error:malformed: Certificate not found` setelah challenge DNS-01 `valid`, cert-manager menjadwalkan retry dengan backoff (sekitar 1 jam) dan Gateway tetap memakai listener HTTPS invalid sampai Secret `rabbitlab-edge-tls` ada. `Certificate/rabbitlab-edge` berasal dari manifest `platform/lke/certificates` (diterapkan saat `task bootstrap -- vault`), bukan dari Application Argo `rabbitlab-edge`. Pastikan Secret `cert-manager/porkbun-api-credentials` benar, lalu hapus CertificateRequest gagal agar cert-manager membuat order baru; jika backoff masih menahan, hapus Order gagal dan Certificate lalu terapkan ulang manifest sertifikat:
   ```zsh
   source scripts/lab-env.sh
   rk -n rabbitlab get certificate,order,challenge,certificaterequest
   rk -n rabbitlab delete certificaterequest rabbitlab-edge-1
+  # bila Certificate masih backoff/order lama menahan:
+  rk -n rabbitlab delete order rabbitlab-edge-1-2663460631
+  rk -n rabbitlab delete certificate rabbitlab-edge
+  rk apply --server-side --field-manager=rabbitlab-platform -k platform/lke/certificates
   # pantau sampai Certificate Ready=True dan Secret rabbitlab-edge-tls ada
   rk -n rabbitlab get certificate rabbitlab-edge -w
   ```
