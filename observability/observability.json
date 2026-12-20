@@ -1263,9 +1263,10 @@
             "uid": "rabbit-logs"
           },
           "editorMode": "code",
-          "expr": "{namespace=~\"rabbitlab|rabbitlab-vault|observability|argocd|cert-manager|nginx-gateway|rabbitmq-system|cnpg-system|keda|vault-secrets-operator-system\"} | rename msg as _msg",
+          "expr": "{namespace=~\"rabbitlab|rabbitlab-vault|observability|argocd|cert-manager|nginx-gateway|rabbitmq-system|cnpg-system|keda|vault-secrets-operator-system\"} | format if (fields.message:*) \"<fields.message>\" as _msg | format if (msg:*) \"<msg>\" as _msg | format if (level:=10) \"trace\" as level | format if (level:=20) \"debug\" as level | format if (level:=30) \"info\" as level | format if (level:=40) \"warn\" as level | format if (level:=50) \"error\" as level | format if (level:=60) \"fatal\" as level | format if (level:~\"(?i)trace\") \"trace\" as level | format if (level:~\"(?i)debug\") \"debug\" as level | format if (level:~\"(?i)info\") \"info\" as level | format if (level:~\"(?i)warn\") \"warn\" as level | format if (level:~\"(?i)error\") \"error\" as level | format if (level:~\"(?i)fatal\") \"fatal\" as level",
           "queryType": "instant",
-          "maxLines": 200
+          "maxLines": 200,
+          "direction": "desc"
         }
       ],
       "options": {
@@ -1277,6 +1278,41 @@
     },
     {
       "id": 41,
+      "title": "Warning dan error (VictoriaLogs)",
+      "type": "logs",
+      "datasource": {
+        "type": "victoriametrics-logs-datasource",
+        "uid": "rabbit-logs"
+      },
+      "gridPos": {
+        "h": 8,
+        "w": 24,
+        "x": 0,
+        "y": 102
+      },
+      "targets": [
+        {
+          "refId": "A",
+          "datasource": {
+            "type": "victoriametrics-logs-datasource",
+            "uid": "rabbit-logs"
+          },
+          "editorMode": "code",
+          "expr": "{namespace=~\"rabbitlab|rabbitlab-vault|observability|argocd|cert-manager|nginx-gateway|rabbitmq-system|cnpg-system|keda|vault-secrets-operator-system\"} | format if (fields.message:*) \"<fields.message>\" as _msg | format if (msg:*) \"<msg>\" as _msg | format if (level:=10) \"trace\" as level | format if (level:=20) \"debug\" as level | format if (level:=30) \"info\" as level | format if (level:=40) \"warn\" as level | format if (level:=50) \"error\" as level | format if (level:=60) \"fatal\" as level | format if (level:~\"(?i)trace\") \"trace\" as level | format if (level:~\"(?i)debug\") \"debug\" as level | format if (level:~\"(?i)info\") \"info\" as level | format if (level:~\"(?i)warn\") \"warn\" as level | format if (level:~\"(?i)error\") \"error\" as level | format if (level:~\"(?i)fatal\") \"fatal\" as level | filter level:(warn OR error OR fatal)",
+          "queryType": "instant",
+          "maxLines": 200,
+          "direction": "desc"
+        }
+      ],
+      "options": {
+        "showTime": true,
+        "wrapLogMessage": true,
+        "sortOrder": "Descending",
+        "enableLogDetails": true
+      }
+    },
+    {
+      "id": 42,
       "title": "Trace terbaru (Tempo)",
       "type": "table",
       "datasource": {
@@ -1287,7 +1323,7 @@
         "h": 10,
         "w": 24,
         "x": 0,
-        "y": 102
+        "y": 110
       },
       "targets": [
         {
