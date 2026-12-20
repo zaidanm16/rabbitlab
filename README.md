@@ -66,6 +66,6 @@ Profil Linode Kubernetes Engine memakai Argo CD, CloudNativePG, RabbitMQ Cluster
 1. Siapkan toolchain dan cluster dengan [panduan persiapan](docs/runbooks/00-persiapan.md), lalu pilih [Cloud Manager](docs/runbooks/01-cloud-manager.md) atau [Terraform](docs/runbooks/02-terraform.md).
 2. Ikuti [bootstrap platform](docs/runbooks/03-platform.md), [fase data](docs/runbooks/04-data.md), dan [deploy aplikasi](docs/runbooks/05-aplikasi.md).
 3. Gunakan [panduan GitOps](gitops/README.md) dan [rilis image](docs/runbooks/13-rilis-image.md) untuk memperbarui deployment berbasis digest.
-4. Gunakan [runbook operasi](docs/runbooks/07-operasional.md), [TLS DNS-01](docs/runbooks/11-tls-dns01.md), [hardening dan backup](docs/runbooks/10-hardening.md), serta [destroy dan rebuild](docs/runbooks/12-destroy-rebuild.md) selama siklus hidup lab.
+4. Gunakan [runbook operasi](docs/runbooks/07-operasional.md), [akses platform lewat port-forward](docs/runbooks/15-port-forward.md), [TLS DNS-01](docs/runbooks/11-tls-dns01.md), [hardening dan backup](docs/runbooks/10-hardening.md), serta [destroy dan rebuild](docs/runbooks/12-destroy-rebuild.md) selama siklus hidup lab.
 
 [Versi komponen](docs/compatibility.md) · [Keputusan konfigurasi](docs/configuration-decisions.md) · [Simulasi biaya LKE](RUNBOOK-LKE.md) · [Pemulihan dan penutupan](docs/runbooks/08-penutupan.md)

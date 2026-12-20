@@ -45,7 +45,7 @@ Untuk bukti baru, buat direktori privat dan isi RABBITLAB_EVIDENCE. Screenshot d
    unset OPERATOR_TOKEN
    ~~~
 
-4. Menit 11–16. Buka Grafana dalam tunnel operator terpisah dari endpoint pelanggan, misalnya **rk -n observability port-forward --address 127.0.0.1 svc/grafana 13000:80**. Cari order di VictoriaLogs dengan LogsQL **{namespace="rabbitlab"} "UUID"** dan ambil traceId dari segmen traceparent. Di Tempo gunakan TraceQL **{ span.order_id = "UUID" }** atau cari ID trace. Audit Query menerima parameter order di tunnel operator dan mengurutkan sequence konsumsi. Lihat catu metrik ready dan unacked melalui dashboard.
+4. Menit 11–16. Buka Grafana dalam tunnel operator terpisah dari endpoint pelanggan, misalnya **rk -n observability port-forward --address 127.0.0.1 svc/grafana 28602:80** (lihat [bab 15](15-port-forward.md) untuk peta port lengkap). Cari order di VictoriaLogs dengan LogsQL **{namespace="rabbitlab"} "UUID"** dan ambil traceId dari segmen traceparent. Di Tempo gunakan TraceQL **{ span.order_id = "UUID" }** atau cari ID trace. Audit Query menerima parameter order di tunnel operator dan mengurutkan sequence konsumsi. Lihat catu metrik ready dan unacked melalui dashboard.
 5. Menit 16–20. Perlihatkan bukti crash lokal atau [screenshot](../../evidence/local/README.md). Jika Grafana belum sehat, gunakan log pod dan query audit, lalu catat trace sebagai belum terbukti. Jangan menjalankan gangguan live sebagai pengganti.
 
 ## Beban dan quorum
