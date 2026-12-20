@@ -11,6 +11,7 @@ Dokumen ini mencatat hardening yang diterapkan setelah bootstrap awal. Semua per
 ## 2. Hardening Pod dan jaringan
 
 - Namespace platform diberi label `pod-security.kubernetes.io/enforce=baseline`, `audit=restricted`, `warn=restricted`; diulang otomatis oleh `scripts/bootstrap.sh`.
+- Manifest VSO dari chart ditambah `seccompProfile: RuntimeDefault` (pod) dan `capabilities.drop: ["ALL"]` (semua container, termasuk Job cleanup/upgrade CRD) oleh `scripts/resolve-platform.py` agar lolos audit/warn PodSecurity `restricted` tanpa warning; `task render-platform` lalu `task bootstrap -- controllers` menerapkan ulang Deployment dan Job VSO.
 - Egress default-deny per namespace platform (`platform/policies/platform-network.yaml`): `argocd`, `cert-manager`, `rabbitmq-system`, `cnpg-system`, `keda`, `vault-secrets-operator-system`, `nginx-gateway`. Setiap namespace hanya boleh DNS, API server (443/6443), intra-namespace, dan koneksi spesifik (cert-manager juga boleh egress DNS 53 ke nameserver eksternal untuk self-check DNS-01):
   - rabbitmq-system → rabbitlab:5671/15671
   - cnpg-system → rabbitlab:5432/8000/9187

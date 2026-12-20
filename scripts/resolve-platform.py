@@ -132,6 +132,14 @@ def run(mode):
             manager=next(item for item in pod["containers"] if item["name"]=="manager")
             manager.setdefault("volumeMounts",[]).append({"name":"rabbitlab-ca","mountPath":"/etc/ssl/certs/rabbitlab-ca.crt",
                                                           "subPath":"ca.crt","readOnly":True})
+    for resource in sources["vso"]:
+        if resource["kind"] not in ("Deployment","StatefulSet","DaemonSet","Job","CronJob"):
+            continue
+        pod=(resource["spec"]["jobTemplate"]["spec"]["template"]["spec"]
+             if resource["kind"]=="CronJob" else resource["spec"]["template"]["spec"])
+        pod.setdefault("securityContext",{}).setdefault("seccompProfile",{"type":"RuntimeDefault"})
+        for container in pod.get("containers",[])+pod.get("initContainers",[]):
+            container.setdefault("securityContext",{}).setdefault("capabilities",{}).setdefault("drop",["ALL"])
     images=set(ref for value in sources.values() for ref in image_refs(value))
     if mode=="resolve":
         with concurrent.futures.ThreadPoolExecutor(max_workers=6) as pool:
