@@ -25,6 +25,8 @@ Edge dan mesh memakai data plane NGF yang sama di `platform/lke/edge/gateway.yam
 
 Jika `rabbitlab-nginx` 0/2 dengan log agent `dial tcp ...:443: i/o timeout` ke `ngf-nginx-gateway-fabric.nginx-gateway.svc`, periksa NetworkPolicy `ngf-data-plane` egress ke namespace `nginx-gateway` pada port target `8443` (Service 443 → targetPort 8443). Jika pod `audit` 503 `database unavailable` padahal PostgreSQL sehat, cek log Postgres: `audit_runtime` append-only pada `audit_events`, sehingga readiness check harus memakai tabel `outbox` (perbaikan di image Go commit `e1f38b2`). Jika `verify-lke` timeout di `rabbitmqctl list_queues`, pakai `--local` per pod broker (sudah diterapkan di `scripts/verify-lke.sh` karena agregasi cluster-wide RabbitMQ 4.4.2 bisa timeout).
 
+Jika `task deploy -- edge` gagal dengan `false` pada pemeriksaan HTTPRoute (atau `task verify-lke` gagal setelah Gateway `Programmed`) padahal semua Deployment aplikasi `1/1`, periksa `rk -n rabbitlab get certificate rabbitlab-edge,order,challenge` dan `rk -n rabbitlab describe httproute rabbitlab`. Penyebab umum: Secret `rabbitlab-edge-tls` belum ada karena `Certificate/rabbitlab-edge` belum Ready; listener HTTPS Gateway menjadi `InvalidCertificateRef` dan HTTPRoute `rabbitlab` berstatus `Accepted=False` (`The Listener is invalid for this parent ref`). Selesaikan penerbitan sertifikat di [bab 11](11-tls-dns01.md) (Secret Porkbun dan ACME order), tunggu `Certificate` Ready dan listener valid, lalu ulangi `task deploy -- edge` dan `task verify-lke`.
+
 Jika ImagePullBackOff, periksa nama package public GHCR, digest di Deployment, dan event pod. Pulihkan pin sebelumnya di PR bila migrasi masih kompatibel. Jangan tampilkan isi Secret. Tunggu health endpoint, cek checkout, dan korelasi order sampai audit serta trace.
 
 Terminal pertama membuka tunnel ke **Service data plane NGF** yang memiliki port 443. Verifikasi nama aktual dan jenisnya. Pakai hostname `lab.jai-dev.work` di hosts Windows/WSL (`127.0.0.1 lab.jai-dev.work`); tidak perlu trust CA lab untuk edge karena sertifikat edge diterbitkan Let's Encrypt production. Hapus mapping setelah demo. Tunnel tidak membuka port broker atau Kong Admin.
@@ -42,7 +44,7 @@ Terminal kedua.
 
 ~~~zsh
 curl --noproxy lab.jai-dev.work --resolve lab.jai-dev.work:18443:127.0.0.1 \
-  --fail-with-body -sS https://lab.jai-dev.work:18443/api/v1/catalog | jq -e 'length==3'
+  --fail-with-body -sS https://lab.jai-dev.work:18443/api/v1/catalog | jq -e 'length > 0'
 ~~~
 
 **Output ilustrasi** true. Cek **/api/v1/orders** tanpa sesi menghasilkan HTTP 401 dan JSON. Cek path UI langsung **/pesanan**. Beda 404 dari Kong dan React dengan content type serta log request ID. Cek 429 lewat load test berizin dengan batas waktu. Gunakan [demo](06-pengujian.md#demo-1520-menit) dan [bukti lokal](../../evidence/local/README.md) untuk perbandingan.

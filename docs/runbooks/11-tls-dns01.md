@@ -41,6 +41,19 @@ Domain edge: `lab.jai-dev.work` (NS `jai-dev.work` di Porkbun). Sertifikat inter
    ```
 4. Untuk browser Windows: hosts `127.0.0.1 lab.jai-dev.work`; tidak perlu impor CA lab untuk edge. DNS A record publik tidak diperlukan karena akses tetap tunnel privat; hanya TXT `_acme-challenge.lab.jai-dev.work` yang dibuat sementara oleh webhook.
 
+## Troubleshooting
+
+- Jika `Certificate/rabbitlab-edge` gagal dengan `Failed to finalize Order: 404 urn:ietf:params:acme:error:malformed: Certificate not found` setelah challenge DNS-01 `valid`, cert-manager menjadwalkan retry dengan backoff (sekitar 1 jam) dan Gateway tetap memakai listener HTTPS invalid sampai Secret `rabbitlab-edge-tls` ada. Pastikan Secret `cert-manager/porkbun-api-credentials` benar, lalu hapus CertificateRequest gagal agar cert-manager membuat order baru; jika backoff masih menahan, hapus Order gagal dan biarkan Argo CD membuat ulang Certificate:
+  ```zsh
+  source scripts/lab-env.sh
+  rk -n rabbitlab get certificate,order,challenge,certificaterequest
+  rk -n rabbitlab delete certificaterequest rabbitlab-edge-1
+  # pantau sampai Certificate Ready=True dan Secret rabbitlab-edge-tls ada
+  rk -n rabbitlab get certificate rabbitlab-edge -w
+  ```
+  Jangan mengulang hapus/terbit berulang karena dapat memicu rate limit Let's Encrypt; uji staging lebih dulu bila mengubah domain/solver dengan `letsencrypt-staging`.
+- Jika `task deploy -- edge` atau `task verify-lke` gagal karena HTTPRoute `Accepted=False` padahal Gateway `Programmed`, periksa listener HTTPS Gateway (`rk -n rabbitlab describe gateway rabbitlab`) dan status Certificate di atas; setelah `rabbitlab-edge-tls` ada dan listener valid, ulangi `task deploy -- edge`.
+
 ## Rotasi kredensial
 
 Jika API key Porkbun diganti, perbarui Secret `porkbun-api-credentials` di `cert-manager`, lalu biarkan cert-manager memperbarui sertifikat sebelum `renewBefore` (7 hari). Jangan menaruh key di Git.
