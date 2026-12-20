@@ -74,6 +74,18 @@ Kehilangan satu worker mengurangi kapasitas untuk rollout, migrasi, dan pekerjaa
 
 [Values cert-manager](../platform/values/cert-manager.yaml) · [Values webhook Porkbun](../platform/values/porkbun-webhook.yaml) · [Issuer](../platform/lke/certificates/issuers.yaml) · [Certificate](../platform/lke/certificates/certificates.yaml) · [Runbook DNS-01](runbooks/11-tls-dns01.md).
 
+### CA internal RabbitLab
+
+`$LAB_HOME/ca.crt` dan `$LAB_HOME/ca.key` adalah root CA privat untuk TLS internal cluster. Private key hanya disimpan di workstation dan Secret `cert-manager/rabbitlab-ca`; workload hanya menerima `ca.crt` publik. `scripts/bootstrap-ca.sh` menyiapkan:
+
+| Objek | Isi | Dipakai oleh |
+| --- | --- | --- |
+| Secret `cert-manager/rabbitlab-ca` | `ca.crt` + `ca.key` | `ClusterIssuer/rabbitlab-ca` untuk menerbitkan `broker-tls` (RabbitMQ) dan `vault-tls` (Vault). |
+| ConfigMap `rabbitlab-trust` di `rabbitlab`, `rabbitlab-vault`, `rabbitmq-system`, `observability` | `ca.crt` | Workload AMQPS (`AMQP_CA_FILE`/`SSL_CERT_FILE` di `/trust/ca.crt`), operator topologi RabbitMQ, backup RabbitMQ (`NODE_EXTRA_CA_CERTS`), dan Alloy untuk scrape RabbitMQ TLS. |
+| Secret `rabbitlab/vault-ca` | `ca.crt` | `VaultConnection` VSO (`caCertSecretRef`) dan CronJob backup Vault (`VAULT_CACERT`). |
+
+CA ini tidak dipakai untuk HTTPS edge `lab.jai-dev.work` (Let's Encrypt DNS-01 via Porkbun), koneksi PostgreSQL CNPG (memakai `postgres-ca` sendiri), atau HTTP mesh antar-service NGF port 80 (masih plaintext). Tool lokal (`scripts/demo.py`, `scripts/verify-bindings.py`) memakai `$LAB_HOME/ca.crt` untuk verifikasi endpoint internal. Jangan commit `ca.key`; mengganti CA akan memutus trust semua sertifikat internal dan workload.
+
 ## KEDA
 
 ![KEDA membaca jumlah pesan ready di queue Inventory. Metrics Server menyediakan metrik eksternal untuk HPA yang mengatur satu hingga tiga replika.](diagrams/platform-keda.svg)

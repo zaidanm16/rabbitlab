@@ -22,7 +22,7 @@ Garis putus-putus menunjukkan cabang telemetry. Ikuti gerbang readiness pada set
 
    Semua fase `task bootstrap -- <fase> --dry-run` menampilkan namespace dan objek yang akan di-apply tanpa mengubah cluster dan tanpa syarat `RABBITLAB_APPLY`. Fase `base` membuat namespace, Argo CD, dan cert-manager. Setelah Argo CD sehat, terapkan manifest GitOps root sekali: `rk apply -f gitops/bootstrap.yaml`; root Application `rabbitlab-root` lalu mengelola AppProject `rabbitlab` dan tujuh Application fase dari `gitops/argocd/`.
 
-2. Siapkan CA sekali. Pada resume gunakan file yang sama dan bandingkan fingerprint. Kunci di luar checkout.
+2. Siapkan CA sekali. Pada resume gunakan file yang sama dan bandingkan fingerprint. Kunci di luar checkout. CA ini adalah root privat untuk TLS internal: `scripts/bootstrap-ca.sh` membuat Secret `cert-manager/rabbitlab-ca` (dipakai `ClusterIssuer/rabbitlab-ca` untuk `broker-tls` dan `vault-tls`), ConfigMap `rabbitlab-trust` di namespace aplikasi/operator/observability (AMQPS, operator topologi RabbitMQ, backup RabbitMQ, Alloy), dan Secret `rabbitlab/vault-ca` (VSO dan backup Vault). CA ini tidak dipakai untuk edge Let's Encrypt maupun PostgreSQL CNPG yang memakai `postgres-ca` sendiri; detail di [platform.md](../platform.md#ca-internal-rabbitlab).
 
    ~~~zsh
    source scripts/lab-env.sh
