@@ -35,7 +35,7 @@
   <g transform="translate(440 167) rotate(-4 17 16)" fill="url(#hatch)" stroke="none"><path d="M5 2h15l9 9v20H5Z M20 2v9h9M10 17h13m-13 5h13m-13 5h8"/></g>
   <text x="484" y="185" class="heading" text-anchor="start">Base dan CA</text>
   <text x="441" y="213" class="body" text-anchor="start">Argo CD · cert-manager</text>
-  <text x="441" y="235" class="body" text-anchor="start">CA lab dan sertifikat.</text>
+  <text x="441" y="235" class="body" text-anchor="start">CA lab → broker-tls, vault-tls</text>
   <circle cx="658" cy="170" r="13" fill="#fff1bd" class="ink"/>
   <text x="658" y="175" class="code" text-anchor="middle">2</text>
   <path d="M810 155 Q935.0 153 1061 155 Q1066 155 1065 161 L1064 257 Q1064 263 1059 263 L810 262 Q805 262 805 257 L806 161 Q806 155 810 155Z" fill="#e7daf9" class="ink"/>

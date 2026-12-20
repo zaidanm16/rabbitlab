@@ -61,5 +61,5 @@
   <text x="802" y="390" class="heading" text-anchor="start">TLS Secrets</text>
   <text x="759" y="418" class="body" text-anchor="start">broker-tls · vault-tls</text>
   <path d="M52 513 Q560.0 511 1069 513 Q1074 513 1073 519 L1072 550 Q1072 556 1067 556 L52 555 Q47 555 47 550 L48 519 Q48 513 52 513Z" fill="#fff0b6" class="ink"/>
-  <text x="64" y="540" class="body" text-anchor="start">NGF memuat rabbitlab-edge-tls. RabbitMQ dan Vault memuat Secret TLS masing-masing.</text>
+  <text x="64" y="540" class="body" text-anchor="start">NGF :443 → rabbitlab-edge-tls · RabbitMQ :5671 / :15671 / :15691 → broker-tls · Vault API :8200 → vault-tls</text>
 </svg>

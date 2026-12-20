@@ -76,15 +76,30 @@ Kehilangan satu worker mengurangi kapasitas untuk rollout, migrasi, dan pekerjaa
 
 ### CA internal RabbitLab
 
-`$LAB_HOME/ca.crt` dan `$LAB_HOME/ca.key` adalah root CA privat untuk TLS internal cluster. Private key hanya disimpan di workstation dan Secret `cert-manager/rabbitlab-ca`; workload hanya menerima `ca.crt` publik. `scripts/bootstrap-ca.sh` menyiapkan:
+![Peta TLS LKE. Root CA RabbitLab menerbitkan sertifikat RabbitMQ dan API Vault, sementara edge, CNPG, kanal kontrol NGF, dan peer Raft memakai trust tersendiri.](diagrams/platform-tls.svg)
 
-| Objek | Isi | Dipakai oleh |
+[Bootstrap CA](../scripts/bootstrap-ca.sh) mengambil `$LAB_HOME/ca.crt` dan `$LAB_HOME/ca.key` dari workstation. Secret TLS `cert-manager/rabbitlab-ca` menyimpan keduanya sebagai `tls.crt` dan `tls.key`. Cert-manager memakai Secret ini lewat `ClusterIssuer/rabbitlab-ca`. Klien menerima sertifikat CA publik melalui objek trust terpisah.
+
+| Koneksi | Sertifikat server | Trust yang dipakai klien |
 | --- | --- | --- |
-| Secret `cert-manager/rabbitlab-ca` | `ca.crt` + `ca.key` | `ClusterIssuer/rabbitlab-ca` untuk menerbitkan `broker-tls` (RabbitMQ) dan `vault-tls` (Vault). |
-| ConfigMap `rabbitlab-trust` di `rabbitlab`, `rabbitlab-vault`, `rabbitmq-system`, `observability` | `ca.crt` | Workload AMQPS (`AMQP_CA_FILE`/`SSL_CERT_FILE` di `/trust/ca.crt`), operator topologi RabbitMQ, backup RabbitMQ (`NODE_EXTRA_CA_CERTS`), dan Alloy untuk scrape RabbitMQ TLS. |
-| Secret `rabbitlab/vault-ca` | `ca.crt` | `VaultConnection` VSO (`caCertSecretRef`) dan CronJob backup Vault (`VAULT_CACERT`). |
+| Worker dan KEDA → RabbitMQ **5671** | `broker-tls`, ditandatangani CA RabbitLab | Worker membaca ConfigMap `rabbitlab-trust` dari `/trust/ca.crt`. KEDA memakai `broker-tls[ca.crt]` lewat `TriggerAuthentication`. Broker memakai autentikasi akun AMQP. |
+| Topology Operator, backup, dan pemeriksa binding → RabbitMQ **15671** | `broker-tls` pada API manajemen HTTPS | Topology Operator memasang `rabbitlab-trust` di trust store kontainer. Job backup memakai `NODE_EXTRA_CA_CERTS`. Pemeriksa binding memakai `LAB_CA_CERT` pada workstation. |
+| Alloy → RabbitMQ **15691** | `broker-tls` pada endpoint metrik HTTPS | Alloy membaca `/etc/alloy/trust/ca.crt` dan memverifikasi `broker.rabbitlab.svc`, walau target scrape ditemukan sebagai alamat pod. |
+| VSO, backup, dan CLI → Vault API **8200** | `vault-tls`, ditandatangani CA RabbitLab | VSO dan backup membaca Secret `rabbitlab/vault-ca`. VSO memverifikasi `vault-active.rabbitlab-vault.svc`. CLI lewat port-forward memakai `LAB_CA_CERT` dan nama DNS pod melalui `VAULT_TLS_SERVER_NAME`. |
+| Vault `retry_join` → API peer **8200** | `vault-tls` yang mencakup DNS pod Vault | `leader_ca_cert_file` menunjuk `/vault/tls/ca.crt`. Trafik Raft selanjutnya memakai kanal 8201 dengan sertifikat internal yang dibuat Vault active. [Integrasi TLS Raft](https://developer.hashicorp.com/vault/docs/concepts/integrated-storage). |
 
-CA ini tidak dipakai untuk HTTPS edge `lab.jai-dev.work` (Let's Encrypt DNS-01 via Porkbun), koneksi PostgreSQL CNPG (memakai `postgres-ca` sendiri), atau HTTP mesh antar-service NGF port 80 (masih plaintext). Tool lokal (`scripts/demo.py`, `scripts/verify-bindings.py`) memakai `$LAB_HOME/ca.crt` untuk verifikasi endpoint internal. Jangan commit `ca.key`; mengganti CA akan memutus trust semua sertifikat internal dan workload.
+Bootstrap menyalin `rabbitlab-trust` ke namespace `rabbitlab`, `rabbitlab-vault`, `rabbitmq-system`, dan `observability`. Mount Vault untuk `retry_join` berasal dari Secret `vault-tls`. [Broker dan TLS](../platform/lke/state/broker.yaml) · [KEDA](../platform/lke/apps/keda.yaml) · [Integrasi Topology Operator](../scripts/resolve-platform.py) · [Konfigurasi Alloy](../observability/alloy.alloy) · [Vault](../platform/values/vault.yaml) · [VSO](../platform/lke/access/vault-sync.yaml) · [Backup](../platform/lke/backup/backup.yaml).
+
+### Batas TLS lainnya
+
+| Jalur | Konfigurasi |
+| --- | --- |
+| Browser atau klien demo → NGF **443** | NGF menyajikan `rabbitlab-edge-tls` untuk `lab.jai-dev.work`, diterbitkan oleh Let's Encrypt lewat DNS-01. Tunnel privat memetakan port lokal 18443 ke 443. DNS-01 memvalidasi domain, sedangkan akses ke Service tetap mengikuti konfigurasi jaringan. [Gateway](../platform/lke/edge/gateway.yaml) · [Runbook DNS-01](runbooks/11-tls-dns01.md). |
+| Aplikasi, migrasi, dan backup → CNPG **5432** | Klien memverifikasi nama `postgres-rw.rabbitlab.svc` dengan `sslmode=verify-full`, menggunakan key `ca.crt` pada Secret `postgres-ca` dari CNPG. Vault menyimpan URL koneksi, sementara CA database dipasang lewat volume terpisah. [Manifest PostgreSQL](../platform/lke/state/postgres.yaml) · [Generator workload dan migrasi](../scripts/render-lke.py). |
+| Agent NGF → controller NGF | Chart NGF menghasilkan `agent-tls` dan `server-tls` untuk kanal kontrol. Service controller port 443 meneruskan ke target 8443. Kanal ini terpisah dari HTTPS browser dan dari HTTP mesh aplikasi. [Pin dan values NGF](../platform/packages.json) · [Kebijakan data plane](../platform/lke/apps/network.yaml). |
+| Argo CD dan admission webhook | Argo CD server mengaktifkan TLS pada Service privat. Admission webhook memiliki sertifikat dan trust bundle yang dipasang oleh konfigurasi masing-masing controller. CA RabbitLab didedikasikan untuk broker dan API Vault. [Values Argo CD](../platform/values/argocd.yaml) · [Values cert-manager](../platform/values/cert-manager.yaml). |
+| NGF → backend dan trafik mesh aplikasi | TLS browser berakhir di NGF. Rute ke Store, Kong, dan backend aplikasi memakai HTTP. Listener mesh di port 80 belum memakai mTLS. [HTTPRoute](../platform/lke/edge/gateway.yaml) · [Upstream Kong](../platform/lke/apps/kong-config.yaml). |
+| Pipeline observability | Scrape RabbitMQ memakai TLS. Log push, remote write metrics, OTLP HTTP masuk ke Alloy, OTLP gRPC Alloy → Tempo, serta query backend dari Grafana memakai koneksi internal tanpa TLS pada konfigurasi ini. [Alloy](../observability/alloy.alloy) · [Datasource Grafana](../platform/values/grafana.yaml). |
 
 ## KEDA
 

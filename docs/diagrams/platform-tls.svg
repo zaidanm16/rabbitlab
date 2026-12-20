@@ -1,0 +1,121 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1120 1010" width="1120" height="1010" role="img" aria-labelledby="title description">
+  <title id="title">Peta TLS RabbitLab di LKE</title>
+  <desc id="description">CA privat RabbitLab menandatangani sertifikat broker dan API Vault. Edge, PostgreSQL, serta kanal internal NGF dan Vault memakai material TLS tersendiri. Mesh aplikasi dan ekspor trace Alloy ke Tempo memakai koneksi tanpa TLS.</desc>
+  <defs>
+    <pattern id="hatch" width="6" height="6" patternUnits="userSpaceOnUse" patternTransform="rotate(38)"><path d="M0 0v6" stroke="#483c33" stroke-opacity=".12"/></pattern>
+    <marker id="arrow" markerWidth="10" markerHeight="9" refX="8" refY="4.5" orient="auto" markerUnits="userSpaceOnUse"><path d="m0 0 9 4.5-9 4.5 2-4.5Z" fill="#292520"/></marker>
+  </defs>
+  <style>
+    text {fill:#292520;font-family:"Comic Sans MS","Trebuchet MS",sans-serif}
+    .title {font-size:36px;font-weight:700}
+    .heading {font-size:20px;font-weight:700}
+    .body {font-size:16px}
+    .note {font-size:15px;fill:#534a42}
+    .code {font:15px ui-monospace,"DejaVu Sans Mono",monospace}
+    .ink {stroke:#292520;stroke-width:1.7;stroke-linecap:round;stroke-linejoin:round}
+    .arrow {fill:none;stroke:#292520;stroke-width:1.65;stroke-linecap:round;stroke-linejoin:round;marker-end:url(#arrow)}
+  </style>
+  <rect width="1120" height="1010" fill="#f8f6f1"/>
+  <path d="M17 13 Q560.0 11 1104 13 Q1109 13 1108 19 L1107 992 Q1107 998 1102 998 L17 997 Q12 997 12 992 L13 19 Q13 13 17 13Z" fill="#fffdf8" class="ink"/>
+  <path d="M35 85q195 2 383-2" fill="none" stroke="#f8c689" stroke-width="5" stroke-linecap="round"/>
+  <text x="36" y="66" class="title" text-anchor="start">Peta TLS RabbitLab di LKE</text>
+  <path d="M37 113 Q560.0 111 1084 113 Q1089 113 1088 119 L1087 476 Q1087 482 1082 482 L37 481 Q32 481 32 476 L33 119 Q33 113 37 113Z" fill="#fffdf8" class="ink" stroke-dasharray="7 5"/>
+  <path d="M51 99 Q192.0 97 334 99 Q339 99 338 105 L337 122 Q337 128 332 128 L51 127 Q46 127 46 122 L47 105 Q47 99 51 99Z" fill="#ffd7ab" class="ink"/>
+  <text x="59" y="119" class="heading" text-anchor="start">Root CA privat RabbitLab</text>
+  <path d="M51 142 Q197.0 140 344 142 Q349 142 348 148 L347 234 Q347 240 342 240 L51 239 Q46 239 46 234 L47 148 Q47 142 51 142Z" fill="#fff0b6" class="ink"/>
+  <g transform="translate(59 154) rotate(-4 17 16)" class="ink" fill="#fff0b6"><rect x="4" y="13" width="26" height="18" rx="4"/><path d="M10 13V9a7 7 0 0 1 14 0v4m-7 7v5"/></g>
+  <g transform="translate(59 154) rotate(-4 17 16)" fill="url(#hatch)" stroke="none"><rect x="4" y="13" width="26" height="18" rx="4"/><path d="M10 13V9a7 7 0 0 1 14 0v4m-7 7v5"/></g>
+  <text x="103" y="172" class="heading" text-anchor="start">Bootstrap CA</text>
+  <text x="60" y="200" class="body" text-anchor="start">ca.crt + ca.key di workstation</text>
+  <text x="60" y="222" class="body" text-anchor="start">bootstrap-ca.sh</text>
+  <path d="M400 142 Q559.0 140 719 142 Q724 142 723 148 L722 234 Q722 240 717 240 L400 239 Q395 239 395 234 L396 148 Q396 142 400 142Z" fill="#ffd7ab" class="ink"/>
+  <g transform="translate(408 154) rotate(-4 17 16)" class="ink" fill="#ffd7ab"><path d="M5 2h15l9 9v20H5Z M20 2v9h9M10 17h13m-13 5h13m-13 5h8"/></g>
+  <g transform="translate(408 154) rotate(-4 17 16)" fill="url(#hatch)" stroke="none"><path d="M5 2h15l9 9v20H5Z M20 2v9h9M10 17h13m-13 5h13m-13 5h8"/></g>
+  <text x="452" y="172" class="heading" text-anchor="start">Secret penandatangan</text>
+  <text x="409" y="200" class="body" text-anchor="start">cert-manager/rabbitlab-ca</text>
+  <text x="409" y="222" class="body" text-anchor="start">ClusterIssuer menerbitkan sertifikat</text>
+  <path d="M775 142 Q921.5 140 1069 142 Q1074 142 1073 148 L1072 234 Q1072 240 1067 240 L775 239 Q770 239 770 234 L771 148 Q771 142 775 142Z" fill="#e7daf9" class="ink"/>
+  <g transform="translate(783 154) rotate(-4 17 16)" class="ink" fill="#e7daf9"><rect x="4" y="13" width="26" height="18" rx="4"/><path d="M10 13V9a7 7 0 0 1 14 0v4m-7 7v5"/></g>
+  <g transform="translate(783 154) rotate(-4 17 16)" fill="url(#hatch)" stroke="none"><rect x="4" y="13" width="26" height="18" rx="4"/><path d="M10 13V9a7 7 0 0 1 14 0v4m-7 7v5"/></g>
+  <text x="827" y="172" class="heading" text-anchor="start">Trust untuk klien</text>
+  <text x="784" y="200" class="body" text-anchor="start">ca.crt lewat ConfigMap / Secret</text>
+  <text x="784" y="222" class="body" text-anchor="start">atau disalin dalam broker-tls</text>
+  <path d="M348 176H391" class="arrow"/>
+  <path d="M348 222H373V252H921V242" class="arrow" stroke-dasharray="6 5"/>
+  <path d="M559 240V410" class="ink" fill="none"/>
+  <path d="M559 304H765" class="arrow"/>
+  <path d="M559 410H765" class="arrow"/>
+  <path d="M51 273 Q278.5 271 507 273 Q512 273 511 279 L510 357 Q510 363 505 363 L51 362 Q46 362 46 357 L47 279 Q47 273 51 273Z" fill="#cce6fc" class="ink"/>
+  <g transform="translate(59 285) rotate(-4 17 16)" class="ink" fill="#cce6fc"><path d="m17 2 14 7v15l-14 8-14-8V9Z M3 9l14 8 14-8M17 17v15M10 5l14 8"/></g>
+  <g transform="translate(59 285) rotate(-4 17 16)" fill="url(#hatch)" stroke="none"><path d="m17 2 14 7v15l-14 8-14-8V9Z M3 9l14 8 14-8M17 17v15M10 5l14 8"/></g>
+  <text x="103" y="303" class="heading" text-anchor="start">Klien RabbitMQ</text>
+  <text x="60" y="331" class="body" text-anchor="start">Worker · KEDA · Topology Operator · backup · Alloy</text>
+  <path d="M775 273 Q921.5 271 1069 273 Q1074 273 1073 279 L1072 357 Q1072 363 1067 363 L775 362 Q770 362 770 357 L771 279 Q771 273 775 273Z" fill="#ffd7ab" class="ink"/>
+  <g transform="translate(783 285) rotate(-4 17 16)" class="ink" fill="#ffd7ab"><rect x="1" y="6" width="32" height="22" rx="3"/><path d="M8 12v10m6-10v10m6-10v10m6-10v10"/></g>
+  <g transform="translate(783 285) rotate(-4 17 16)" fill="url(#hatch)" stroke="none"><rect x="1" y="6" width="32" height="22" rx="3"/><path d="M8 12v10m6-10v10m6-10v10m6-10v10"/></g>
+  <text x="827" y="303" class="heading" text-anchor="start">RabbitMQ · broker-tls</text>
+  <text x="784" y="331" class="body" text-anchor="start">5671 AMQPS · 15671 HTTPS</text>
+  <text x="784" y="353" class="body" text-anchor="start">15691 metrics HTTPS</text>
+  <path d="M511 334H766" class="arrow" stroke-dasharray="6 5"/>
+  <text x="620" y="348" class="note" text-anchor="middle">TLS ke broker</text>
+  <path d="M51 377 Q278.5 375 507 377 Q512 377 511 383 L510 461 Q510 467 505 467 L51 466 Q46 466 46 461 L47 383 Q47 377 51 377Z" fill="#cce6fc" class="ink"/>
+  <g transform="translate(59 389) rotate(-4 17 16)" class="ink" fill="#cce6fc"><path d="m17 2 14 7v15l-14 8-14-8V9Z M3 9l14 8 14-8M17 17v15M10 5l14 8"/></g>
+  <g transform="translate(59 389) rotate(-4 17 16)" fill="url(#hatch)" stroke="none"><path d="m17 2 14 7v15l-14 8-14-8V9Z M3 9l14 8 14-8M17 17v15M10 5l14 8"/></g>
+  <text x="103" y="407" class="heading" text-anchor="start">Klien API Vault</text>
+  <text x="60" y="435" class="body" text-anchor="start">VSO · CronJob backup · CLI via tunnel · retry_join</text>
+  <path d="M775 377 Q921.5 375 1069 377 Q1074 377 1073 383 L1072 461 Q1072 467 1067 467 L775 466 Q770 466 770 461 L771 383 Q771 377 775 377Z" fill="#ffd7ab" class="ink"/>
+  <g transform="translate(783 389) rotate(-4 17 16)" class="ink" fill="#ffd7ab"><rect x="4" y="13" width="26" height="18" rx="4"/><path d="M10 13V9a7 7 0 0 1 14 0v4m-7 7v5"/></g>
+  <g transform="translate(783 389) rotate(-4 17 16)" fill="url(#hatch)" stroke="none"><rect x="4" y="13" width="26" height="18" rx="4"/><path d="M10 13V9a7 7 0 0 1 14 0v4m-7 7v5"/></g>
+  <text x="827" y="407" class="heading" text-anchor="start">Vault API · vault-tls</text>
+  <text x="784" y="435" class="body" text-anchor="start">8200 HTTPS · vault-active</text>
+  <text x="784" y="457" class="body" text-anchor="start">Peer DNS untuk join dan CLI</text>
+  <path d="M511 440H766" class="arrow" stroke-dasharray="6 5"/>
+  <text x="620" y="455" class="note" text-anchor="middle">TLS ke API</text>
+  <path d="M37 515 Q560.0 513 1084 515 Q1089 515 1088 521 L1087 864 Q1087 870 1082 870 L37 869 Q32 869 32 864 L33 521 Q33 515 37 515Z" fill="#fffdf8" class="ink" stroke-dasharray="7 5"/>
+  <path d="M51 501 Q274.5 499 499 501 Q504 501 503 507 L502 524 Q502 530 497 530 L51 529 Q46 529 46 524 L47 507 Q47 501 51 501Z" fill="#d3efcb" class="ink"/>
+  <text x="59" y="521" class="heading" text-anchor="start">TLS dengan penerbit atau trust terpisah</text>
+  <path d="M52 548 Q206.0 546 361 548 Q366 548 365 554 L364 601 Q364 607 359 607 L52 606 Q47 606 47 601 L48 554 Q48 548 52 548Z" fill="#d3efcb" class="ink"/>
+  <text x="62" y="571" class="heading" text-anchor="start">Let&#x27;s Encrypt</text>
+  <text x="62" y="593" class="note" text-anchor="start">Browser · klien demo</text>
+  <path d="M365 577H754" class="arrow"/>
+  <text x="558" y="568" class="code" text-anchor="middle">HTTPS 443</text>
+  <path d="M762 548 Q915.0 546 1069 548 Q1074 548 1073 554 L1072 601 Q1072 607 1067 607 L762 606 Q757 606 757 601 L758 554 Q758 548 762 548Z" fill="#cce6fc" class="ink"/>
+  <g transform="translate(769 560) rotate(-4 17 16)" class="ink" fill="#cce6fc"><rect x="1" y="3" width="32" height="25" rx="3"/><path d="M1 10h32M5 7h2m3 0h2m3 0h2m-5 10-4 3 4 3m10-6 4 3-4 3"/></g>
+  <g transform="translate(769 560) rotate(-4 17 16)" fill="url(#hatch)" stroke="none"><rect x="1" y="3" width="32" height="25" rx="3"/><path d="M1 10h32M5 7h2m3 0h2m3 0h2m-5 10-4 3 4 3m10-6 4 3-4 3"/></g>
+  <text x="811" y="571" class="heading" text-anchor="start">NGF edge</text>
+  <text x="811" y="593" class="note" text-anchor="start">rabbitlab-edge-tls</text>
+  <path d="M52 624 Q206.0 622 361 624 Q366 624 365 630 L364 677 Q364 683 359 683 L52 682 Q47 682 47 677 L48 630 Q48 624 52 624Z" fill="#d3efcb" class="ink"/>
+  <text x="62" y="647" class="heading" text-anchor="start">CA CNPG</text>
+  <text x="62" y="669" class="note" text-anchor="start">Aplikasi · migrasi · backup</text>
+  <path d="M365 653H754" class="arrow"/>
+  <text x="558" y="644" class="code" text-anchor="middle">TLS 5432 · verify-full</text>
+  <path d="M762 624 Q915.0 622 1069 624 Q1074 624 1073 630 L1072 677 Q1072 683 1067 683 L762 682 Q757 682 757 677 L758 630 Q758 624 762 624Z" fill="#cce6fc" class="ink"/>
+  <g transform="translate(769 636) rotate(-4 17 16)" class="ink" fill="#cce6fc"><path d="M3 8v18c0 8 28 8 28 0V8" /><ellipse cx="17" cy="8" rx="14" ry="6" fill="#fffdf8"/><path d="M3 17c0 8 28 8 28 0M25 23h1"/></g>
+  <g transform="translate(769 636) rotate(-4 17 16)" fill="url(#hatch)" stroke="none"><path d="M3 8v18c0 8 28 8 28 0V8" /><ellipse cx="17" cy="8" rx="14" ry="6" fill="#fffdf8"/><path d="M3 17c0 8 28 8 28 0M25 23h1"/></g>
+  <text x="811" y="647" class="heading" text-anchor="start">postgres-rw</text>
+  <text x="811" y="669" class="note" text-anchor="start">postgres-ca untuk klien</text>
+  <path d="M52 700 Q206.0 698 361 700 Q366 700 365 706 L364 753 Q364 759 359 759 L52 758 Q47 758 47 753 L48 706 Q48 700 52 700Z" fill="#d3efcb" class="ink"/>
+  <text x="62" y="723" class="heading" text-anchor="start">Sertifikat chart NGF</text>
+  <text x="62" y="745" class="note" text-anchor="start">Agent data plane</text>
+  <path d="M365 729H754" class="arrow"/>
+  <text x="558" y="720" class="code" text-anchor="middle">TLS 443 → 8443</text>
+  <path d="M762 700 Q915.0 698 1069 700 Q1074 700 1073 706 L1072 753 Q1072 759 1067 759 L762 758 Q757 758 757 753 L758 706 Q758 700 762 700Z" fill="#cce6fc" class="ink"/>
+  <g transform="translate(769 712) rotate(-4 17 16)" class="ink" fill="#cce6fc"><path d="M17 1 32 8v11L17 31 2 19V8Z"/><path d="M8 15h17m-5-5 5 5-5 5M8 21h8"/></g>
+  <g transform="translate(769 712) rotate(-4 17 16)" fill="url(#hatch)" stroke="none"><path d="M17 1 32 8v11L17 31 2 19V8Z"/><path d="M8 15h17m-5-5 5 5-5 5M8 21h8"/></g>
+  <text x="811" y="723" class="heading" text-anchor="start">NGF controller</text>
+  <text x="811" y="745" class="note" text-anchor="start">agent-tls · server-tls</text>
+  <path d="M52 776 Q206.0 774 361 776 Q366 776 365 782 L364 829 Q364 835 359 835 L52 834 Q47 834 47 829 L48 782 Q48 776 52 776Z" fill="#d3efcb" class="ink"/>
+  <text x="62" y="799" class="heading" text-anchor="start">Sertifikat internal Vault</text>
+  <text x="62" y="821" class="note" text-anchor="start">Peer Raft</text>
+  <path d="M365 805H754" class="arrow"/>
+  <text x="558" y="796" class="code" text-anchor="middle">TLS 8201</text>
+  <path d="M762 776 Q915.0 774 1069 776 Q1074 776 1073 782 L1072 829 Q1072 835 1067 835 L762 834 Q757 834 757 829 L758 782 Q758 776 762 776Z" fill="#cce6fc" class="ink"/>
+  <g transform="translate(769 788) rotate(-4 17 16)" class="ink" fill="#cce6fc"><rect x="4" y="13" width="26" height="18" rx="4"/><path d="M10 13V9a7 7 0 0 1 14 0v4m-7 7v5"/></g>
+  <g transform="translate(769 788) rotate(-4 17 16)" fill="url(#hatch)" stroke="none"><rect x="4" y="13" width="26" height="18" rx="4"/><path d="M10 13V9a7 7 0 0 1 14 0v4m-7 7v5"/></g>
+  <text x="811" y="799" class="heading" text-anchor="start">Kanal cluster Vault</text>
+  <text x="811" y="821" class="note" text-anchor="start">Dibuat oleh Vault active</text>
+  <path d="M52 898 Q560.0 896 1069 898 Q1074 898 1073 904 L1072 950 Q1072 956 1067 956 L52 955 Q47 955 47 950 L48 904 Q48 898 52 898Z" fill="#f9d8d9" class="ink"/>
+  <text x="64" y="921" class="heading" text-anchor="start">Jalur plaintext dalam cluster</text>
+  <text x="64" y="944" class="note" text-anchor="start">NGF mesh :80 dan upstream HTTP · Alloy → Tempo OTLP gRPC :4317 · HTTP backend observability</text>
+  <text x="48" y="980" class="note" text-anchor="start">Argo CD dan admission webhook juga memakai TLS sendiri. Lihat tabel untuk batas cakupan.</text>
+</svg>

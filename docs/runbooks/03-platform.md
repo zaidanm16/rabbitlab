@@ -22,7 +22,11 @@ Garis putus-putus menunjukkan cabang telemetry. Ikuti gerbang readiness pada set
 
    Semua fase `task bootstrap -- <fase> --dry-run` menampilkan namespace dan objek yang akan di-apply tanpa mengubah cluster dan tanpa syarat `RABBITLAB_APPLY`. Fase `base` membuat namespace, Argo CD, dan cert-manager. Setelah Argo CD sehat, terapkan manifest GitOps root sekali: `rk apply -f gitops/bootstrap.yaml`; root Application `rabbitlab-root` lalu mengelola AppProject `rabbitlab` dan tujuh Application fase dari `gitops/argocd/`.
 
-2. Siapkan CA sekali. Pada resume gunakan file yang sama dan bandingkan fingerprint. Kunci di luar checkout. CA ini adalah root privat untuk TLS internal: `scripts/bootstrap-ca.sh` membuat Secret `cert-manager/rabbitlab-ca` (dipakai `ClusterIssuer/rabbitlab-ca` untuk `broker-tls` dan `vault-tls`), ConfigMap `rabbitlab-trust` di namespace aplikasi/operator/observability (AMQPS, operator topologi RabbitMQ, backup RabbitMQ, Alloy), dan Secret `rabbitlab/vault-ca` (VSO dan backup Vault). CA ini tidak dipakai untuk edge Let's Encrypt maupun PostgreSQL CNPG yang memakai `postgres-ca` sendiri; detail di [platform.md](../platform.md#ca-internal-rabbitlab).
+2. Siapkan CA sekali. Pada resume gunakan file yang sama dan bandingkan fingerprint. Simpan kunci di luar checkout.
+
+   ![Peta TLS RabbitLab, dari bootstrap CA untuk RabbitMQ dan API Vault hingga trust terpisah untuk edge, CNPG, dan komponen internal.](../diagrams/platform-tls.svg)
+
+   `bootstrap-ca.sh` menyiapkan Secret penandatangan di namespace `cert-manager` dan mendistribusikan `ca.crt` lewat `rabbitlab-trust` dan `vault-ca`. Fase `vault` menerapkan manifest issuer dan sertifikat, lalu menunggu `Certificate/vault` berstatus `Ready` sebelum memasang Vault. Broker akan memakai `broker-tls` saat fase data. Lihat [peta pemakaian CA](../platform.md#ca-internal-rabbitlab) untuk trust per klien dan [batas TLS lainnya](../platform.md#batas-tls-lainnya) untuk edge, CNPG, dan jalur HTTP.
 
    ~~~zsh
    source scripts/lab-env.sh
@@ -65,7 +69,7 @@ Garis putus-putus menunjukkan cabang telemetry. Ikuti gerbang readiness pada set
    vault status | grep -E 'Initialized|Sealed|HA Mode'
    ~~~
 
-   Unseal follower vault-1 dan vault-2 memakai share yang sama. Gunakan port lokal berbeda agar tidak bentrok dengan tunnel vault-0.
+   Unseal follower vault-1 dan vault-2 memakai share yang sama. Gunakan port lokal berbeda agar tidak bentrok dengan tunnel vault-0. Probe `curl -k` di loop hanya mengecek apakah tunnel sudah merespons. Perintah Vault memakai `VAULT_CACERT` dan `VAULT_TLS_SERVER_NAME` untuk memverifikasi CA dan nama pod.
 
    ~~~zsh
    source scripts/lab-env.sh
