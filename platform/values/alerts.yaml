@@ -8,6 +8,22 @@ server:
   resources:
     requests: {cpu: 60m, memory: 96Mi}
     limits: {cpu: 300m, memory: 192Mi}
+  securityContext:
+    allowPrivilegeEscalation: false
+    capabilities:
+      drop: [ALL]
+    runAsNonRoot: true
+    runAsUser: 1000
+    runAsGroup: 1000
+    seccompProfile:
+      type: RuntimeDefault
+  podSecurityContext:
+    fsGroup: 2000
+    runAsNonRoot: true
+    runAsUser: 1000
+    runAsGroup: 1000
+    seccompProfile:
+      type: RuntimeDefault
   extraArgs:
     notifier.blackhole: "true"
   config:

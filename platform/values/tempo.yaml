@@ -1,9 +1,18 @@
+securityContext:
+  seccompProfile:
+    type: RuntimeDefault
 tempo:
   retention: 72h
   reportingEnabled: false
   resources:
     requests: {cpu: 100m, memory: 192Mi}
     limits: {cpu: 600m, memory: 768Mi}
+  securityContext:
+    allowPrivilegeEscalation: false
+    capabilities:
+      drop: [ALL]
+    seccompProfile:
+      type: RuntimeDefault
   receivers:
     otlp:
       protocols:

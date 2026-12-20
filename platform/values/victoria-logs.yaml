@@ -7,3 +7,6 @@ server:
   resources:
     requests: {cpu: 120m, memory: 192Mi}
     limits: {cpu: 700m, memory: 768Mi}
+  podSecurityContext:
+    seccompProfile:
+      type: RuntimeDefault
