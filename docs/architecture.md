@@ -1,62 +1,14 @@
 # Arsitektur RabbitLab
 
-~~~mermaid
-flowchart LR
- W[Browser via 127.0.0.1:18443] -->|HTTPS 443| G[NGF edge HTTPS + mesh HTTP 80]
- G -->|/| UI[React]
- G -->|/api| K[Kong DB-less]
- K -->|/api/v1 via mesh| G
- G -->|/api/v1 via mesh| O[Order API]
- O -->|/internal/stock, /internal/inbox via mesh| G
- G -->|/internal/stock| I[Inventory Go]
- G -->|/internal/inbox| N[Notification Fastify]
- P -->|/internal/charges via mesh| G
- G -->|/internal/charges| S[HTTP simulator]
- O --> OD[(Order DB)]
- OD --> R[Order relay]
- R --> M[RabbitMQ commerce.events]
- M --> OQ[Order status worker]
- OQ --> OD
- M --> I
- M --> P[Payment Rust]
- M --> N
- M --> A[Audit Go]
- I --> ID[(Inventory DB)]
- P --> PD[(Payment DB)]
- S --> SD[(Provider DB)]
- N --> ND[(Notification DB)]
- A --> AD[(Audit DB)]
-~~~
+![Arsitektur LKE. Browser masuk lewat NGF HTTPS. Kong meneruskan API ke listener mesh. RabbitMQ mengirim event ke lima subscriber dan PostgreSQL menyimpan database tiap service.](diagrams/arsitektur-lke.svg)
 
-Gateway `rabbitlab` (NGF) punya dua listener: `https` port 443 untuk `lab.jai-dev.work` (edge north-south: `/api` ke Kong, `/` ke React, sertifikat Let's Encrypt DNS-01 via Porkbun) dan `mesh` HTTP port 80 untuk komunikasi antar-service. HTTPRoute `rabbitlab-mesh` memetakan `/api/v1` ke Order API, `/internal/stock` ke Inventory, `/internal/inbox` ke Notification API, dan `/internal/charges` ke Provider; Order API, Payment, dan Kong memakai base URL `http://rabbitlab-nginx.rabbitlab.svc:80`. NetworkPolicy membatasi pemanggil hanya ke data plane NGF dan NGF hanya ke backend terkait. AMQP, PostgreSQL, dan Redis tetap koneksi langsung karena NGF adalah gateway HTTP L7, bukan sidecar mesh; listener mesh berupa HTTP polos di dalam cluster (tanpa mTLS).
+Pada profil privat, browser masuk melalui [tunnel loopback `127.0.0.1:18443`](runbooks/05-aplikasi.md) ke listener HTTPS. Gateway `rabbitlab` (NGF) punya dua listener: `https` port 443 untuk `lab.jai-dev.work` (edge north-south: `/api` ke Kong, `/` ke React, sertifikat Let's Encrypt DNS-01 via Porkbun) dan `mesh` HTTP port 80 untuk komunikasi antar-service. HTTPRoute `rabbitlab-mesh` memetakan `/api/v1` ke Order API, `/internal/stock` ke Inventory, `/internal/inbox` ke Notification API, dan `/internal/charges` ke Provider; Order API, Payment, dan Kong memakai base URL `http://rabbitlab-nginx.rabbitlab.svc:80`. NetworkPolicy membatasi pemanggil hanya ke data plane NGF dan NGF hanya ke backend terkait. AMQP, PostgreSQL, dan Redis tetap koneksi langsung karena NGF adalah gateway HTTP L7, bukan sidecar mesh; listener mesh berupa HTTP polos di dalam cluster (tanpa mTLS).
 
 ## Alur utama
 
-~~~mermaid
-sequenceDiagram
- Browser->>Order: POST dengan Idempotency-Key
- Order->>OrderDB: Order + line + fakta + outbox dalam satu commit
- Order-->>Browser: 202 + Location
- Order->>Inventory: order.created.v1
- alt Stok cukup
-  Inventory->>Payment: inventory.reserved.v1
-  alt Pembayaran sukses
-   Payment->>Inventory: payment.captured.v1
-   Payment->>Order: payment.captured.v1
-   Inventory->>Order: inventory.committed.v1
-   Order->>Notification: order.completed.v1
-  else Pembayaran ditolak
-   Payment->>Inventory: payment.declined.v1
-   Payment->>Order: payment.declined.v1
-   Inventory->>Order: inventory.released.v1
-   Order->>Notification: order.cancelled.v1
-  end
- else Stok kurang
-  Inventory->>Order: inventory.rejected.v1
-  Order->>Notification: order.cancelled.v1
- end
- Notification->>Order: notification.delivered.v1
-~~~
+![Saga pesanan. Stok yang cukup direservasi, lalu pembayaran menentukan commit atau release. Stok kurang membatalkan pesanan sebelum pembayaran. Ketiga cabang berakhir di kotak uji.](diagrams/saga-pesanan.svg)
+
+Panah antarlangkah menunjukkan urutan sebab-akibat. Event bisnis diterbitkan lewat outbox ke exchange `commerce.events`. Order menunggu kedua fakta pada cabang sukses dan cabang pembayaran ditolak, sehingga urutan kedatangan keduanya dapat berbeda.
 
 | State awal | Input | Guard dan perubahan SQL | Event keluar | Kunci bisnis | State akhir |
 |---|---|---|---|---|---|
@@ -76,22 +28,9 @@ sequenceDiagram
 
 ## Jalur pemulihan
 
-~~~mermaid
-sequenceDiagram
- Payment->>PaymentDB: Simpan intent dan reference
- Payment->>Provider: GET reference
- Provider-->>Payment: 404
- Payment->>Provider: POST reference yang sama
- Provider->>ProviderDB: Commit
- Provider--xPayment: Respons putus
- Payment->>Order: payment.uncertain.v1
- Payment->>Provider: GET reference setelah jeda
- Provider-->>Payment: Capture tersimpan
- Payment->>Inventory: payment.captured.v1
- Inventory->>Order: inventory.committed.v1 tiba dulu
- Payment->>Order: payment.captured.v1 tiba belakangan
- Order->>Notification: order.completed.v1 sekali
-~~~
+![Pemulihan pembayaran. Setelah respons POST terputus, Payment membaca ulang hasil dengan reference yang sama. Order menunggu fakta pembayaran dan commit stok sebelum menyelesaikan pesanan.](diagrams/pemulihan-pembayaran.svg)
+
+Contoh ini menunjukkan capture yang sudah tersimpan saat respons HTTP putus. Setelah GET menemukan hasil, Payment menerbitkan `payment.captured.v1` ke `commerce.events`, yang merutekannya ke queue Inventory dan Order. Inventory kemudian menerbitkan `inventory.committed.v1`. Kedua fakta bisa tiba dalam urutan berbeda di Order.
 
 | Kondisi | Penyimpanan | Tindakan | Batas |
 |---|---|---|---|

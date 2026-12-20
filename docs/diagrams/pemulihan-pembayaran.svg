@@ -1,0 +1,87 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1120 694" width="1120" height="694" role="img" aria-labelledby="title description">
+  <title id="title">Saat respons pembayaran terputus</title>
+  <desc id="description">Payment menyimpan intent dan GET berdasarkan reference. Provider menyimpan hasil POST tetapi respons terputus. GET ulang menemukan capture. Order menunggu fakta capture dan commit stok.</desc>
+  <defs>
+    <pattern id="hatch" width="6" height="6" patternUnits="userSpaceOnUse" patternTransform="rotate(38)"><path d="M0 0v6" stroke="#483c33" stroke-opacity=".12"/></pattern>
+    <marker id="arrow" markerWidth="10" markerHeight="9" refX="8" refY="4.5" orient="auto" markerUnits="userSpaceOnUse"><path d="m0 0 9 4.5-9 4.5 2-4.5Z" fill="#292520"/></marker>
+  </defs>
+  <style>
+    text {fill:#292520;font-family:"Comic Sans MS","Trebuchet MS",sans-serif}
+    .title {font-size:36px;font-weight:700}
+    .heading {font-size:20px;font-weight:700}
+    .body {font-size:16px}
+    .note {font-size:15px;fill:#534a42}
+    .code {font:15px ui-monospace,"DejaVu Sans Mono",monospace}
+    .ink {stroke:#292520;stroke-width:1.7;stroke-linecap:round;stroke-linejoin:round}
+    .arrow {fill:none;stroke:#292520;stroke-width:1.65;stroke-linecap:round;stroke-linejoin:round;marker-end:url(#arrow)}
+  </style>
+  <rect width="1120" height="694" fill="#f8f6f1"/>
+  <path d="M17 13 Q560.0 11 1104 13 Q1109 13 1108 19 L1107 676 Q1107 682 1102 682 L17 681 Q12 681 12 676 L13 19 Q13 13 17 13Z" fill="#fffdf8" class="ink"/>
+  <path d="M35 85q195 2 383-2" fill="none" stroke="#f8c689" stroke-width="5" stroke-linecap="round"/>
+  <text x="36" y="66" class="title" text-anchor="start">Saat respons pembayaran terputus</text>
+  <path d="M43 124 Q560.0 122 1078 124 Q1083 124 1082 130 L1081 323 Q1081 329 1076 329 L43 328 Q38 328 38 323 L39 130 Q39 124 43 124Z" fill="#fffdf8" class="ink" stroke-dasharray="7 5"/>
+  <path d="M57 110 Q143.0 108 230 110 Q235 110 234 116 L233 133 Q233 139 228 139 L57 138 Q52 138 52 133 L53 116 Q53 110 57 110Z" fill="#ffd7ab" class="ink"/>
+  <text x="65" y="130" class="heading" text-anchor="start">Percobaan awal</text>
+  <path d="M59 151 Q201.0 149 344 151 Q349 151 348 157 L347 262 Q347 268 342 268 L59 267 Q54 267 54 262 L55 157 Q55 151 59 151Z" fill="#cce6fc" class="ink"/>
+  <g transform="translate(67 163) rotate(-4 17 16)" class="ink" fill="#cce6fc"><path d="M3 8v18c0 8 28 8 28 0V8" /><ellipse cx="17" cy="8" rx="14" ry="6" fill="#fffdf8"/><path d="M3 17c0 8 28 8 28 0M25 23h1"/></g>
+  <g transform="translate(67 163) rotate(-4 17 16)" fill="url(#hatch)" stroke="none"><path d="M3 8v18c0 8 28 8 28 0V8" /><ellipse cx="17" cy="8" rx="14" ry="6" fill="#fffdf8"/><path d="M3 17c0 8 28 8 28 0M25 23h1"/></g>
+  <text x="111" y="181" class="heading" text-anchor="start">Simpan intent</text>
+  <text x="68" y="209" class="body" text-anchor="start">Reference = UUID pesanan</text>
+  <text x="68" y="231" class="body" text-anchor="start">Disimpan sebelum memanggil HTTP.</text>
+  <circle cx="331" cy="166" r="13" fill="#fff1bd" class="ink"/>
+  <text x="331" y="171" class="code" text-anchor="middle">1</text>
+  <path d="M417 151 Q559.0 149 702 151 Q707 151 706 157 L705 262 Q705 268 700 268 L417 267 Q412 267 412 262 L413 157 Q413 151 417 151Z" fill="#fff0b6" class="ink"/>
+  <g transform="translate(425 163) rotate(-4 17 16)" class="ink" fill="#fff0b6"><rect x="1" y="5" width="32" height="24" rx="4"/><path d="M1 12h32M6 22h8m8 0h5"/></g>
+  <g transform="translate(425 163) rotate(-4 17 16)" fill="url(#hatch)" stroke="none"><rect x="1" y="5" width="32" height="24" rx="4"/><path d="M1 12h32M6 22h8m8 0h5"/></g>
+  <text x="469" y="181" class="heading" text-anchor="start">Cari reference</text>
+  <text x="426" y="209" class="code" text-anchor="start">GET /internal/charges/{ref}</text>
+  <text x="426" y="231" class="body" text-anchor="start">404 → POST reference yang sama.</text>
+  <circle cx="689" cy="166" r="13" fill="#fff1bd" class="ink"/>
+  <text x="689" y="171" class="code" text-anchor="middle">2</text>
+  <path d="M775 151 Q917.0 149 1060 151 Q1065 151 1064 157 L1063 262 Q1063 268 1058 268 L775 267 Q770 267 770 262 L771 157 Q771 151 775 151Z" fill="#f9d8d9" class="ink"/>
+  <g transform="translate(783 163) rotate(-4 17 16)" class="ink" fill="#f9d8d9"><circle cx="17" cy="16" r="14"/><path d="m11 10 12 12m0-12L11 22"/></g>
+  <g transform="translate(783 163) rotate(-4 17 16)" fill="url(#hatch)" stroke="none"><circle cx="17" cy="16" r="14"/><path d="m11 10 12 12m0-12L11 22"/></g>
+  <text x="827" y="181" class="heading" text-anchor="start">Provider commit</text>
+  <text x="784" y="209" class="body" text-anchor="start">Capture tersimpan.</text>
+  <text x="784" y="231" class="body" text-anchor="start">Respons POST terputus.</text>
+  <circle cx="1047" cy="166" r="13" fill="#fff1bd" class="ink"/>
+  <text x="1047" y="171" class="code" text-anchor="middle">3</text>
+  <path d="M348 205H409" class="arrow"/>
+  <path d="M706 205H767" class="arrow"/>
+  <text x="936" y="300" class="note" text-anchor="start">Hasil belum diketahui</text>
+  <path d="M919 270V397" class="arrow" stroke-dasharray="6 5"/>
+  <path d="M43 369 Q560.0 367 1078 369 Q1083 369 1082 375 L1081 575 Q1081 581 1076 581 L43 580 Q38 580 38 575 L39 375 Q39 369 43 369Z" fill="#fffdf8" class="ink" stroke-dasharray="7 5"/>
+  <path d="M57 355 Q132.0 353 208 355 Q213 355 212 361 L211 378 Q211 384 206 384 L57 383 Q52 383 52 378 L53 361 Q53 355 57 355Z" fill="#d3efcb" class="ink"/>
+  <text x="65" y="375" class="heading" text-anchor="start">Rekonsiliasi</text>
+  <path d="M775 403 Q917.0 401 1060 403 Q1065 403 1064 409 L1063 531 Q1063 537 1058 537 L775 536 Q770 536 770 531 L771 409 Q771 403 775 403Z" fill="#e7daf9" class="ink"/>
+  <g transform="translate(783 415) rotate(-4 17 16)" class="ink" fill="#e7daf9"><circle cx="17" cy="16" r="14"/><path d="M17 7v10l6 4"/></g>
+  <g transform="translate(783 415) rotate(-4 17 16)" fill="url(#hatch)" stroke="none"><circle cx="17" cy="16" r="14"/><path d="M17 7v10l6 4"/></g>
+  <text x="827" y="433" class="heading" text-anchor="start">Payment · REVIEW</text>
+  <text x="784" y="461" class="code" text-anchor="start">payment.uncertain.v1</text>
+  <text x="784" y="483" class="code" text-anchor="start">GET ulang setelah jeda.</text>
+  <text x="784" y="505" class="body" text-anchor="start">Provider mengembalikan capture.</text>
+  <circle cx="1047" cy="418" r="13" fill="#fff1bd" class="ink"/>
+  <text x="1047" y="423" class="code" text-anchor="middle">4</text>
+  <path d="M417 403 Q559.0 401 702 403 Q707 403 706 409 L705 531 Q705 537 700 537 L417 536 Q412 536 412 531 L413 409 Q413 403 417 403Z" fill="#cce6fc" class="ink"/>
+  <g transform="translate(425 415) rotate(-4 17 16)" class="ink" fill="#cce6fc"><path d="M5 2h15l9 9v20H5Z M20 2v9h9M10 17h13m-13 5h13m-13 5h8"/></g>
+  <g transform="translate(425 415) rotate(-4 17 16)" fill="url(#hatch)" stroke="none"><path d="M5 2h15l9 9v20H5Z M20 2v9h9M10 17h13m-13 5h13m-13 5h8"/></g>
+  <text x="469" y="433" class="heading" text-anchor="start">Dua fakta sampai</text>
+  <text x="426" y="461" class="code" text-anchor="start">inventory.committed.v1</text>
+  <text x="426" y="483" class="code" text-anchor="start">payment.captured.v1</text>
+  <text x="426" y="505" class="body" text-anchor="start">Contoh: commit stok tiba dulu.</text>
+  <circle cx="689" cy="418" r="13" fill="#fff1bd" class="ink"/>
+  <text x="689" y="423" class="code" text-anchor="middle">5</text>
+  <path d="M59 403 Q201.0 401 344 403 Q349 403 348 409 L347 531 Q347 537 342 537 L59 536 Q54 536 54 531 L55 409 Q55 403 59 403Z" fill="#d3efcb" class="ink"/>
+  <g transform="translate(67 415) rotate(-4 17 16)" class="ink" fill="#d3efcb"><circle cx="17" cy="16" r="14"/><path d="m9 16 5 5 10-11"/></g>
+  <g transform="translate(67 415) rotate(-4 17 16)" fill="url(#hatch)" stroke="none"><circle cx="17" cy="16" r="14"/><path d="m9 16 5 5 10-11"/></g>
+  <text x="111" y="433" class="heading" text-anchor="start">Order · COMPLETED</text>
+  <text x="68" y="461" class="body" text-anchor="start">Kedua fakta sudah tersimpan.</text>
+  <text x="68" y="483" class="code" text-anchor="start">order.completed.v1</text>
+  <text x="68" y="505" class="body" text-anchor="start">Notification menerima event akhir.</text>
+  <circle cx="331" cy="418" r="13" fill="#fff1bd" class="ink"/>
+  <text x="331" y="423" class="code" text-anchor="middle">6</text>
+  <path d="M770 463H709" class="arrow"/>
+  <path d="M412 463H351" class="arrow"/>
+  <path d="M59 608 Q560.0 606 1062 608 Q1067 608 1066 614 L1065 655 Q1065 661 1060 661 L59 660 Q54 660 54 655 L55 614 Q55 608 59 608Z" fill="#fff0b6" class="ink"/>
+  <text x="72" y="640" class="body" text-anchor="start">Jika hasil tetap belum pasti setelah 10 menit, Payment berhenti POST dan melakukan GET tiap 60 detik.</text>
+</svg>

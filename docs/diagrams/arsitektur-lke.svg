@@ -1,0 +1,105 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1120 758" width="1120" height="758" role="img" aria-labelledby="title description">
+  <title id="title">Arsitektur RabbitLab di LKE</title>
+  <desc id="description">Browser masuk melalui listener HTTPS NGINX Gateway Fabric. Store melayani UI, Kong meneruskan API ke listener mesh. RabbitMQ mengirim event ke lima subscriber dan setiap service memiliki database.</desc>
+  <defs>
+    <pattern id="hatch" width="6" height="6" patternUnits="userSpaceOnUse" patternTransform="rotate(38)"><path d="M0 0v6" stroke="#483c33" stroke-opacity=".12"/></pattern>
+    <marker id="arrow" markerWidth="10" markerHeight="9" refX="8" refY="4.5" orient="auto" markerUnits="userSpaceOnUse"><path d="m0 0 9 4.5-9 4.5 2-4.5Z" fill="#292520"/></marker>
+  </defs>
+  <style>
+    text {fill:#292520;font-family:"Comic Sans MS","Trebuchet MS",sans-serif}
+    .title {font-size:36px;font-weight:700}
+    .heading {font-size:20px;font-weight:700}
+    .body {font-size:16px}
+    .note {font-size:15px;fill:#534a42}
+    .code {font:15px ui-monospace,"DejaVu Sans Mono",monospace}
+    .ink {stroke:#292520;stroke-width:1.7;stroke-linecap:round;stroke-linejoin:round}
+    .arrow {fill:none;stroke:#292520;stroke-width:1.65;stroke-linecap:round;stroke-linejoin:round;marker-end:url(#arrow)}
+  </style>
+  <rect width="1120" height="758" fill="#f8f6f1"/>
+  <path d="M17 13 Q560.0 11 1104 13 Q1109 13 1108 19 L1107 740 Q1107 746 1102 746 L17 745 Q12 745 12 740 L13 19 Q13 13 17 13Z" fill="#fffdf8" class="ink"/>
+  <path d="M35 85q195 2 383-2" fill="none" stroke="#f8c689" stroke-width="5" stroke-linecap="round"/>
+  <text x="36" y="66" class="title" text-anchor="start">Arsitektur RabbitLab di LKE</text>
+  <path d="M43 134 Q125.5 132 209 134 Q214 134 213 140 L212 216 Q212 222 207 222 L43 221 Q38 221 38 216 L39 140 Q39 134 43 134Z" fill="#fff0b6" class="ink"/>
+  <g transform="translate(51 146) rotate(-4 17 16)" class="ink" fill="#fff0b6"><rect x="1" y="3" width="32" height="25" rx="3"/><path d="M1 10h32M5 7h2m3 0h2m3 0h2m-5 10-4 3 4 3m10-6 4 3-4 3"/></g>
+  <g transform="translate(51 146) rotate(-4 17 16)" fill="url(#hatch)" stroke="none"><rect x="1" y="3" width="32" height="25" rx="3"/><path d="M1 10h32M5 7h2m3 0h2m3 0h2m-5 10-4 3 4 3m10-6 4 3-4 3"/></g>
+  <text x="95" y="164" class="heading" text-anchor="start">Browser</text>
+  <text x="52" y="192" class="body" text-anchor="start">Tunnel HTTPS</text>
+  <path d="M250 112 Q663.5 110 1078 112 Q1083 112 1082 118 L1081 709 Q1081 715 1076 715 L250 714 Q245 714 245 709 L246 118 Q246 112 250 112Z" fill="#fffdf8" class="ink" stroke-dasharray="7 5"/>
+  <path d="M264 98 Q361.0 96 459 98 Q464 98 463 104 L462 121 Q462 127 457 127 L264 126 Q259 126 259 121 L260 104 Q260 98 264 98Z" fill="#ffd7ab" class="ink"/>
+  <text x="272" y="118" class="heading" text-anchor="start">Kubernetes · LKE</text>
+  <path d="M275 140 Q375.0 138 476 140 Q481 140 480 146 L479 214 Q479 220 474 220 L275 219 Q270 219 270 214 L271 146 Q271 140 275 140Z" fill="#cce6fc" class="ink"/>
+  <g transform="translate(283 152) rotate(-4 17 16)" class="ink" fill="#cce6fc"><path d="M17 1 32 8v11L17 31 2 19V8Z"/><path d="M8 15h17m-5-5 5 5-5 5M8 21h8"/></g>
+  <g transform="translate(283 152) rotate(-4 17 16)" fill="url(#hatch)" stroke="none"><path d="M17 1 32 8v11L17 31 2 19V8Z"/><path d="M8 15h17m-5-5 5 5-5 5M8 21h8"/></g>
+  <text x="327" y="170" class="heading" text-anchor="start">NGF HTTPS</text>
+  <text x="284" y="198" class="body" text-anchor="start">Port 443 · edge</text>
+  <path d="M610 140 Q693.5 138 778 140 Q783 140 782 146 L781 214 Q781 220 776 220 L610 219 Q605 219 605 214 L606 146 Q606 140 610 140Z" fill="#d3efcb" class="ink"/>
+  <g transform="translate(618 152) rotate(-4 17 16)" class="ink" fill="#d3efcb"><rect x="1" y="3" width="32" height="25" rx="3"/><path d="M1 10h32M5 7h2m3 0h2m3 0h2m-5 10-4 3 4 3m10-6 4 3-4 3"/></g>
+  <g transform="translate(618 152) rotate(-4 17 16)" fill="url(#hatch)" stroke="none"><rect x="1" y="3" width="32" height="25" rx="3"/><path d="M1 10h32M5 7h2m3 0h2m3 0h2m-5 10-4 3 4 3m10-6 4 3-4 3"/></g>
+  <text x="662" y="170" class="heading" text-anchor="start">Store</text>
+  <text x="619" y="198" class="body" text-anchor="start">React</text>
+  <path d="M890 140 Q970.5 138 1052 140 Q1057 140 1056 146 L1055 214 Q1055 220 1050 220 L890 219 Q885 219 885 214 L886 146 Q886 140 890 140Z" fill="#e7daf9" class="ink"/>
+  <g transform="translate(898 152) rotate(-4 17 16)" class="ink" fill="#e7daf9"><path d="M17 1 32 8v11L17 31 2 19V8Z"/><path d="M8 15h17m-5-5 5 5-5 5M8 21h8"/></g>
+  <g transform="translate(898 152) rotate(-4 17 16)" fill="url(#hatch)" stroke="none"><path d="M17 1 32 8v11L17 31 2 19V8Z"/><path d="M8 15h17m-5-5 5 5-5 5M8 21h8"/></g>
+  <text x="942" y="170" class="heading" text-anchor="start">Kong</text>
+  <text x="899" y="198" class="body" text-anchor="start">DB-less</text>
+  <path d="M213 179H268" class="arrow"/>
+  <path d="M480 165H602" class="arrow"/>
+  <text x="541" y="156" class="code" text-anchor="middle">/</text>
+  <path d="M480 197H539V239H969V223" class="arrow"/>
+  <text x="750" y="232" class="code" text-anchor="middle">/api</text>
+  <path d="M275 271 Q385.0 269 496 271 Q501 271 500 277 L499 380 Q499 386 494 386 L275 385 Q270 385 270 380 L271 277 Q271 271 275 271Z" fill="#cce6fc" class="ink"/>
+  <g transform="translate(283 283) rotate(-4 17 16)" class="ink" fill="#cce6fc"><path d="M17 1 32 8v11L17 31 2 19V8Z"/><path d="M8 15h17m-5-5 5 5-5 5M8 21h8"/></g>
+  <g transform="translate(283 283) rotate(-4 17 16)" fill="url(#hatch)" stroke="none"><path d="M17 1 32 8v11L17 31 2 19V8Z"/><path d="M8 15h17m-5-5 5 5-5 5M8 21h8"/></g>
+  <text x="327" y="301" class="heading" text-anchor="start">NGF mesh</text>
+  <text x="284" y="329" class="body" text-anchor="start">HTTP port 80</text>
+  <text x="284" y="351" class="body" text-anchor="start">Kong · Order · Payment</text>
+  <text x="284" y="373" class="body" text-anchor="start">memakai listener ini</text>
+  <path d="M1026 220V253H386V268" class="arrow"/>
+  <path d="M545 271 Q798.0 269 1052 271 Q1057 271 1056 277 L1055 380 Q1055 386 1050 386 L545 385 Q540 385 540 380 L541 277 Q541 271 545 271Z" fill="#fffdf8" class="ink"/>
+  <text x="555" y="296" class="code" text-anchor="start">/api/v1</text>
+  <text x="745" y="296" class="body" text-anchor="start">Order API</text>
+  <text x="555" y="320" class="code" text-anchor="start">/internal/stock</text>
+  <text x="745" y="320" class="body" text-anchor="start">Inventory</text>
+  <text x="555" y="344" class="code" text-anchor="start">/internal/inbox</text>
+  <text x="745" y="344" class="body" text-anchor="start">Notification API</text>
+  <text x="555" y="368" class="code" text-anchor="start">/internal/charges</text>
+  <text x="745" y="368" class="body" text-anchor="start">Provider · simulator pembayaran</text>
+  <path d="M500 326H537" class="arrow"/>
+  <path d="M274 422 Q662.5 420 1052 422 Q1057 422 1056 428 L1055 680 Q1055 686 1050 686 L274 685 Q269 685 269 680 L270 428 Q270 422 274 422Z" fill="#fffdf8" class="ink" stroke-dasharray="7 5"/>
+  <path d="M288 408 Q412.5 406 538 408 Q543 408 542 414 L541 431 Q541 437 536 437 L288 436 Q283 436 283 431 L284 414 Q284 408 288 408Z" fill="#d3efcb" class="ink"/>
+  <text x="296" y="428" class="heading" text-anchor="start">Event dan penyimpanan</text>
+  <path d="M489 447 Q655.0 445 822 447 Q827 447 826 453 L825 514 Q825 520 820 520 L489 519 Q484 519 484 514 L485 453 Q485 447 489 447Z" fill="#ffd7ab" class="ink"/>
+  <g transform="translate(497 459) rotate(-4 17 16)" class="ink" fill="#ffd7ab"><rect x="1" y="6" width="32" height="22" rx="3"/><path d="M8 12v10m6-10v10m6-10v10m6-10v10"/></g>
+  <g transform="translate(497 459) rotate(-4 17 16)" fill="url(#hatch)" stroke="none"><rect x="1" y="6" width="32" height="22" rx="3"/><path d="M8 12v10m6-10v10m6-10v10m6-10v10"/></g>
+  <text x="541" y="477" class="heading" text-anchor="start">RabbitMQ</text>
+  <text x="498" y="505" class="body" text-anchor="start">Topic exchange · commerce.events</text>
+  <text x="286" y="477" class="note" text-anchor="start">Publisher via outbox</text>
+  <path d="M452 474H481" class="arrow" stroke-dasharray="6 5"/>
+  <text x="849" y="478" class="note" text-anchor="start">AMQP langsung</text>
+  <text x="849" y="502" class="note" text-anchor="start">Satu queue per subscriber</text>
+  <path d="M654 520V539H346M654 539H973" class="ink" fill="none"/>
+  <path d="M346 539V555" class="arrow"/>
+  <path d="M283 558 Q346.5 556 411 558 Q416 558 415 564 L414 628 Q414 634 409 634 L283 633 Q278 633 278 628 L279 564 Q279 558 283 558Z" fill="#e7daf9" class="ink"/>
+  <text x="292" y="588" class="heading" text-anchor="start">Order</text>
+  <text x="292" y="616" class="body" text-anchor="start">Status</text>
+  <path d="M503 539V555" class="arrow"/>
+  <path d="M440 558 Q503.5 556 568 558 Q573 558 572 564 L571 628 Q571 634 566 634 L440 633 Q435 633 435 628 L436 564 Q436 558 440 558Z" fill="#e7daf9" class="ink"/>
+  <text x="449" y="588" class="heading" text-anchor="start">Inventory</text>
+  <text x="449" y="616" class="body" text-anchor="start">Stok</text>
+  <path d="M660 539V555" class="arrow"/>
+  <path d="M597 558 Q660.5 556 725 558 Q730 558 729 564 L728 628 Q728 634 723 634 L597 633 Q592 633 592 628 L593 564 Q593 558 597 558Z" fill="#e7daf9" class="ink"/>
+  <text x="606" y="588" class="heading" text-anchor="start">Payment</text>
+  <text x="606" y="616" class="body" text-anchor="start">Pembayaran</text>
+  <path d="M817 539V555" class="arrow"/>
+  <path d="M754 558 Q817.5 556 882 558 Q887 558 886 564 L885 628 Q885 634 880 634 L754 633 Q749 633 749 628 L750 564 Q750 558 754 558Z" fill="#e7daf9" class="ink"/>
+  <text x="763" y="588" class="heading" text-anchor="start">Notification</text>
+  <text x="763" y="616" class="body" text-anchor="start">Kotak uji</text>
+  <path d="M974 539V555" class="arrow"/>
+  <path d="M911 558 Q974.5 556 1039 558 Q1044 558 1043 564 L1042 628 Q1042 634 1037 634 L911 633 Q906 633 906 628 L907 564 Q907 558 911 558Z" fill="#e7daf9" class="ink"/>
+  <text x="920" y="588" class="heading" text-anchor="start">Audit</text>
+  <text x="920" y="616" class="body" text-anchor="start">Metadata</text>
+  <g transform="translate(285 643) rotate(-4 17 16)" class="ink" fill="#cce6fc"><path d="M3 8v18c0 8 28 8 28 0V8" /><ellipse cx="17" cy="8" rx="14" ry="6" fill="#fffdf8"/><path d="M3 17c0 8 28 8 28 0M25 23h1"/></g>
+  <g transform="translate(285 643) rotate(-4 17 16)" fill="url(#hatch)" stroke="none"><path d="M3 8v18c0 8 28 8 28 0V8" /><ellipse cx="17" cy="8" rx="14" ry="6" fill="#fffdf8"/><path d="M3 17c0 8 28 8 28 0M25 23h1"/></g>
+  <text x="331" y="663" class="note" text-anchor="start">PostgreSQL langsung · database per service, termasuk Provider</text>
+  <text x="37" y="739" class="note" text-anchor="start">Profil lokal memakai Vite dan HTTP loopback. Diagram ini menunjukkan routing pada profil LKE.</text>
+</svg>

@@ -2,19 +2,9 @@
 
 Mulai dengan kubeconfig lab, tiga node Ready, CSI sehat, dan hasil render lengkap. Simpan `LAB_ENDPOINT`, `LAB_CLUSTER_ID`, `LAB_SYSTEM_UID`, dan `LAB_NAMESPACE_UID` di `$LAB_HOME/cluster.env`; `source scripts/lab-env.sh` memuat nilai itu beserta kubeconfig, fungsi `lab_*`, `rabbitlab_kubectl`, dan alias `rk`. Fase ini membuat workload dan PVC bila dijalankan sesudah persetujuan. Semua perintah di zsh dari root repo.
 
-~~~mermaid
-flowchart LR
- A[Preflight] --> B[Argo dan cert-manager]
- B --> C[CA dan sertifikat]
- C --> D[Vault 3 anggota Raft]
- D --> E[Unseal dan Kubernetes Auth]
- E --> F[VSO dan controller]
- F --> G[Telemetry]
- F --> H[Secret aplikasi]
- H --> J[CNPG dan RabbitMQ]
- J --> L[Topologi dan migrasi]
- L --> M[Worker dan Gateway]
-~~~
+![Bootstrap LKE dari preflight, base, dan Vault hingga controller. Telemetry bercabang dari controller. Secret aplikasi dan state mendahului topologi, migrasi, worker, dan Gateway.](../diagrams/bootstrap-platform.svg)
+
+Garis putus-putus menunjukkan cabang telemetry. Ikuti gerbang readiness pada setiap fase sebelum menyinkronkan fase aplikasi berikutnya.
 
 1. Paket upstream dimiliki oleh server-side apply rabbitlab-platform. Argo mengelola AppProject dan fase aplikasi dari Git. Render memakai [pin chart](../../platform/packages.json) dan [lock](../../platform/upstream.lock.json).
 

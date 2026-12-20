@@ -1,0 +1,94 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1120 770" width="1120" height="770" role="img" aria-labelledby="title description">
+  <title id="title">Perjalanan pesanan</title>
+  <desc id="description">Order menerima checkout, mencatat outbox, lalu RabbitMQ menyalurkan event saga. Tiga cabang berakhir dengan pesanan selesai atau batal, lalu Notification mengirim ke kotak uji.</desc>
+  <defs>
+    <pattern id="hatch" width="6" height="6" patternUnits="userSpaceOnUse" patternTransform="rotate(38)"><path d="M0 0v6" stroke="#483c33" stroke-opacity=".12"/></pattern>
+    <marker id="arrow" markerWidth="10" markerHeight="9" refX="8" refY="4.5" orient="auto" markerUnits="userSpaceOnUse"><path d="m0 0 9 4.5-9 4.5 2-4.5Z" fill="#292520"/></marker>
+  </defs>
+  <style>
+    text {fill:#292520;font-family:"Comic Sans MS","Trebuchet MS",sans-serif}
+    .title {font-size:36px;font-weight:700}
+    .heading {font-size:20px;font-weight:700}
+    .body {font-size:16px}
+    .note {font-size:15px;fill:#534a42}
+    .code {font:15px ui-monospace,"DejaVu Sans Mono",monospace}
+    .ink {stroke:#292520;stroke-width:1.7;stroke-linecap:round;stroke-linejoin:round}
+    .arrow {fill:none;stroke:#292520;stroke-width:1.65;stroke-linecap:round;stroke-linejoin:round;marker-end:url(#arrow)}
+  </style>
+  <rect width="1120" height="770" fill="#f8f6f1"/>
+  <path d="M17 13 Q560.0 11 1104 13 Q1109 13 1108 19 L1107 752 Q1107 758 1102 758 L17 757 Q12 757 12 752 L13 19 Q13 13 17 13Z" fill="#fffdf8" class="ink"/>
+  <path d="M35 85q195 2 383-2" fill="none" stroke="#f8c689" stroke-width="5" stroke-linecap="round"/>
+  <text x="36" y="66" class="title" text-anchor="start">Perjalanan pesanan</text>
+  <path d="M45 113 Q273.5 111 503 113 Q508 113 507 119 L506 204 Q506 210 501 210 L45 209 Q40 209 40 204 L41 119 Q41 113 45 113Z" fill="#cce6fc" class="ink"/>
+  <g transform="translate(53 125) rotate(-4 17 16)" class="ink" fill="#cce6fc"><rect x="1" y="3" width="32" height="25" rx="3"/><path d="M1 10h32M5 7h2m3 0h2m3 0h2m-5 10-4 3 4 3m10-6 4 3-4 3"/></g>
+  <g transform="translate(53 125) rotate(-4 17 16)" fill="url(#hatch)" stroke="none"><rect x="1" y="3" width="32" height="25" rx="3"/><path d="M1 10h32M5 7h2m3 0h2m3 0h2m-5 10-4 3 4 3m10-6 4 3-4 3"/></g>
+  <text x="97" y="143" class="heading" text-anchor="start">Terima checkout</text>
+  <text x="54" y="171" class="code" text-anchor="start">POST /api/v1/orders + Idempotency-Key</text>
+  <text x="54" y="193" class="body" text-anchor="start">Commit pesanan + outbox → 202 + Location.</text>
+  <circle cx="490" cy="128" r="13" fill="#fff1bd" class="ink"/>
+  <text x="490" y="133" class="code" text-anchor="middle">1</text>
+  <path d="M571 113 Q823.0 111 1076 113 Q1081 113 1080 119 L1079 204 Q1079 210 1074 210 L571 209 Q566 209 566 204 L567 119 Q567 113 571 113Z" fill="#ffd7ab" class="ink"/>
+  <g transform="translate(579 125) rotate(-4 17 16)" class="ink" fill="#ffd7ab"><path d="m17 2 14 7v15l-14 8-14-8V9Z M3 9l14 8 14-8M17 17v15M10 5l14 8"/></g>
+  <g transform="translate(579 125) rotate(-4 17 16)" fill="url(#hatch)" stroke="none"><path d="m17 2 14 7v15l-14 8-14-8V9Z M3 9l14 8 14-8M17 17v15M10 5l14 8"/></g>
+  <text x="623" y="143" class="heading" text-anchor="start">Coba reservasi stok</text>
+  <text x="580" y="171" class="code" text-anchor="start">order.created.v1</text>
+  <text x="580" y="193" class="body" text-anchor="start">Inventory mengonsumsi event dari RabbitMQ.</text>
+  <circle cx="1063" cy="128" r="13" fill="#fff1bd" class="ink"/>
+  <text x="1063" y="133" class="code" text-anchor="middle">2</text>
+  <path d="M509 159H562" class="arrow"/>
+  <path d="M820 211V239H203M820 239H914" class="ink" fill="none"/>
+  <path d="M203 239V271" class="arrow"/>
+  <path d="M558 239V271" class="arrow"/>
+  <path d="M914 239V271" class="arrow"/>
+  <path d="M45 291 Q205.0 289 366 291 Q371 291 370 297 L369 558 Q369 564 364 564 L45 563 Q40 563 40 558 L41 297 Q41 291 45 291Z" fill="#fffdf8" class="ink" stroke-dasharray="7 5"/>
+  <path d="M59 277 Q161.5 275 265 277 Q270 277 269 283 L268 300 Q268 306 263 306 L59 305 Q54 305 54 300 L55 283 Q55 277 59 277Z" fill="#d3efcb" class="ink"/>
+  <text x="67" y="297" class="heading" text-anchor="start">Pembayaran sukses</text>
+  <path d="M400 291 Q560.0 289 721 291 Q726 291 725 297 L724 558 Q724 564 719 564 L400 563 Q395 563 395 558 L396 297 Q396 291 400 291Z" fill="#fffdf8" class="ink" stroke-dasharray="7 5"/>
+  <path d="M414 277 Q522.0 275 631 277 Q636 277 635 283 L634 300 Q634 306 629 306 L414 305 Q409 305 409 300 L410 283 Q410 277 414 277Z" fill="#f9d8d9" class="ink"/>
+  <text x="422" y="297" class="heading" text-anchor="start">Pembayaran ditolak</text>
+  <path d="M755 291 Q915.0 289 1076 291 Q1081 291 1080 297 L1079 558 Q1079 564 1074 564 L755 563 Q750 563 750 558 L751 297 Q751 291 755 291Z" fill="#fffdf8" class="ink" stroke-dasharray="7 5"/>
+  <path d="M769 277 Q838.5 275 909 277 Q914 277 913 283 L912 300 Q912 306 907 306 L769 305 Q764 305 764 300 L765 283 Q765 277 769 277Z" fill="#fff0b6" class="ink"/>
+  <text x="777" y="297" class="heading" text-anchor="start">Stok kurang</text>
+  <path d="M59 322 Q205.0 320 352 322 Q357 322 356 328 L355 405 Q355 411 350 411 L59 410 Q54 410 54 405 L55 328 Q55 322 59 322Z" fill="#cce6fc" class="ink"/>
+  <text x="68" y="352" class="heading" text-anchor="start">Stok sudah direservasi</text>
+  <text x="68" y="380" class="code" text-anchor="start">inventory.reserved.v1</text>
+  <path d="M414 322 Q560.0 320 707 322 Q712 322 711 328 L710 405 Q710 411 705 411 L414 410 Q409 410 409 405 L410 328 Q410 322 414 322Z" fill="#cce6fc" class="ink"/>
+  <text x="423" y="352" class="heading" text-anchor="start">Stok sudah direservasi</text>
+  <text x="423" y="380" class="code" text-anchor="start">inventory.reserved.v1</text>
+  <path d="M769 322 Q915.0 320 1062 322 Q1067 322 1066 328 L1065 405 Q1065 411 1060 411 L769 410 Q764 410 764 405 L765 328 Q765 322 769 322Z" fill="#fff0b6" class="ink"/>
+  <text x="778" y="352" class="heading" text-anchor="start">Reservasi ditolak</text>
+  <text x="778" y="380" class="code" text-anchor="start">inventory.rejected.v1</text>
+  <path d="M203 411V431" class="arrow"/>
+  <path d="M558 411V431" class="arrow"/>
+  <path d="M59 434 Q205.0 432 352 434 Q357 434 356 440 L355 541 Q355 547 350 547 L59 546 Q54 546 54 541 L55 440 Q55 434 59 434Z" fill="#d3efcb" class="ink"/>
+  <text x="68" y="464" class="heading" text-anchor="start">Pembayaran tercatat</text>
+  <text x="68" y="492" class="code" text-anchor="start">payment.captured.v1</text>
+  <text x="68" y="514" class="body" text-anchor="start">Inventory mengurangi stok fisik.</text>
+  <text x="68" y="536" class="code" text-anchor="start">inventory.committed.v1</text>
+  <path d="M414 434 Q560.0 432 707 434 Q712 434 711 440 L710 541 Q710 547 705 547 L414 546 Q409 546 409 541 L410 440 Q410 434 414 434Z" fill="#f9d8d9" class="ink"/>
+  <text x="423" y="464" class="heading" text-anchor="start">Pembayaran ditolak</text>
+  <text x="423" y="492" class="code" text-anchor="start">payment.declined.v1</text>
+  <text x="423" y="514" class="body" text-anchor="start">Inventory melepas reservasi.</text>
+  <text x="423" y="536" class="code" text-anchor="start">inventory.released.v1</text>
+  <text x="779" y="454" class="body" text-anchor="start">Order membatalkan pesanan.</text>
+  <text x="779" y="478" class="note" text-anchor="start">Cabang selesai sebelum pembayaran.</text>
+  <path d="M203 565V585" class="arrow"/>
+  <path d="M558 565V585" class="arrow"/>
+  <path d="M914 565V585" class="arrow"/>
+  <path d="M59 588 Q205.0 586 352 588 Q357 588 356 594 L355 656 Q355 662 350 662 L59 661 Q54 661 54 656 L55 594 Q55 588 59 588Z" fill="#d3efcb" class="ink"/>
+  <text x="68" y="618" class="heading" text-anchor="start">Order · COMPLETED</text>
+  <text x="68" y="646" class="code" text-anchor="start">order.completed.v1</text>
+  <path d="M414 588 Q560.0 586 707 588 Q712 588 711 594 L710 656 Q710 662 705 662 L414 661 Q409 661 409 656 L410 594 Q410 588 414 588Z" fill="#f9d8d9" class="ink"/>
+  <text x="423" y="618" class="heading" text-anchor="start">Order · CANCELLED</text>
+  <text x="423" y="646" class="code" text-anchor="start">order.cancelled.v1</text>
+  <path d="M769 588 Q915.0 586 1062 588 Q1067 588 1066 594 L1065 656 Q1065 662 1060 662 L769 661 Q764 661 764 656 L765 594 Q765 588 769 588Z" fill="#f9d8d9" class="ink"/>
+  <text x="778" y="618" class="heading" text-anchor="start">Order · CANCELLED</text>
+  <text x="778" y="646" class="code" text-anchor="start">order.cancelled.v1</text>
+  <path d="M203 662V678H914V662M558 662V678" class="ink" fill="none"/>
+  <path d="M558 678V695" class="arrow"/>
+  <path d="M238 698 Q558.0 696 879 698 Q884 698 883 704 L882 744 Q882 750 877 750 L238 749 Q233 749 233 744 L234 704 Q234 698 238 698Z" fill="#e7daf9" class="ink"/>
+  <g transform="translate(246 710) rotate(-4 17 16)" class="ink" fill="#e7daf9"><rect x="1" y="6" width="32" height="23" rx="3"/><path d="m2 8 15 11L32 8M2 27l10-10m20 10L22 17"/></g>
+  <g transform="translate(246 710) rotate(-4 17 16)" fill="url(#hatch)" stroke="none"><rect x="1" y="6" width="32" height="23" rx="3"/><path d="m2 8 15 11L32 8M2 27l10-10m20 10L22 17"/></g>
+  <text x="290" y="728" class="heading" text-anchor="start">Kotak uji</text>
+  <text x="399" y="729" class="code" text-anchor="start">notification.delivered.v1 → Order</text>
+</svg>
