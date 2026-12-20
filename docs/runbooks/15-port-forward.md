@@ -65,7 +65,7 @@ for spec in "${tunnels[@]}"; do
   read -r ns svc local remote <<< "$spec"
   rk -n "$ns" port-forward --address 127.0.0.1 "svc/$svc" "$local:$remote" \
     >"/tmp/opencode/pf-$local.log" 2>&1 &
-  pids+=($!)
+  pids+=(${!})
 done
 trap 'kill "${pids[@]}" 2>/dev/null' INT TERM EXIT
 ```
