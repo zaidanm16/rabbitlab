@@ -21,6 +21,8 @@ rk -n rabbitlab exec broker-server-0 -- rabbitmqctl cluster_status
 
 Setiap fase `task deploy -- <fase> --dry-run` mencetak Application/AppProject yang akan di-apply beserta langkah sync dan gerbang readiness tanpa mengubah cluster.
 
+**Catatan 0/1 setelah root Application aktif.** `rabbitlab-apps` dan `rabbitlab-edge` memakai auto-sync, sehingga pod aplikasi bisa muncul sebelum fase `topology` dan `migrations` dijalankan. Pod akan tertahan `0/1` dengan log `ACCESS_REFUSED` (user/vhost RabbitMQ belum dibuat) atau `permission denied for database` (`scripts/migrate.sh` baru memberi `CONNECT` ke role runtime setelah migrasi). Itu normal: selesaikan blok `topology` dan `migrations` di bawah, lalu tunggu pod menjadi Ready. `postgres-3` yang masih `Init` saat PVC baru dibuat juga normal; tunggu `readyInstances` mencapai 3 sebelum menjalankan topologi/migrasi.
+
 **Hasil run LKE 776683** tiga instance PostgreSQL CNPG (`postgres-1..3`) Ready 3/3, tiga broker RabbitMQ (`broker-server-0..2`) Ready 3/3, enam Database CNPG dibuat, dan PVC RWO 150 GiB Bound (broker 3×20 GiB, PostgreSQL 3×10 GiB, Vault 3×10 GiB, telemetry 3×10 GiB). Tunggu sebelum deklarasi queue. Cocokkan PodDisruptionBudget buatan operator. Periksa PVC RWO dan volume attach.
 
 Catatan troubleshooting saat run pertama:
