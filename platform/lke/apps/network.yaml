@@ -1,1673 +1,789 @@
 ---
-{
-  "apiVersion": "networking.k8s.io/v1",
-  "kind": "NetworkPolicy",
-  "metadata": {
-    "name": "default-deny",
-    "namespace": "rabbitlab"
-  },
-  "spec": {
-    "egress": [],
-    "ingress": [],
-    "podSelector": {
-      "matchLabels": {}
-    },
-    "policyTypes": [
-      "Ingress",
-      "Egress"
-    ]
-  }
-}
+apiVersion: networking.k8s.io/v1
+kind: NetworkPolicy
+metadata:
+  name: default-deny
+  namespace: rabbitlab
+spec:
+  egress: []
+  ingress: []
+  podSelector:
+    matchLabels: {}
+  policyTypes:
+    - Ingress
+    - Egress
 ---
-{
-  "apiVersion": "networking.k8s.io/v1",
-  "kind": "NetworkPolicy",
-  "metadata": {
-    "name": "dns",
-    "namespace": "rabbitlab"
-  },
-  "spec": {
-    "egress": [
-      {
-        "ports": [
-          {
-            "port": 53,
-            "protocol": "UDP"
-          },
-          {
-            "port": 53,
-            "protocol": "TCP"
-          }
-        ],
-        "to": [
-          {
-            "namespaceSelector": {
-              "matchLabels": {
-                "kubernetes.io/metadata.name": "kube-system"
-              }
-            },
-            "podSelector": {
-              "matchLabels": {
-                "k8s-app": "kube-dns"
-              }
-            }
-          }
-        ]
-      }
-    ],
-    "podSelector": {
-      "matchLabels": {}
-    },
-    "policyTypes": [
-      "Egress"
-    ]
-  }
-}
+apiVersion: networking.k8s.io/v1
+kind: NetworkPolicy
+metadata:
+  name: dns
+  namespace: rabbitlab
+spec:
+  egress:
+    - ports:
+        - port: 53
+          protocol: UDP
+        - port: 53
+          protocol: TCP
+      to:
+        - namespaceSelector:
+            matchLabels:
+              kubernetes.io/metadata.name: kube-system
+          podSelector:
+            matchLabels:
+              k8s-app: kube-dns
+  podSelector:
+    matchLabels: {}
+  policyTypes:
+    - Egress
 ---
-{
-  "apiVersion": "networking.k8s.io/v1",
-  "kind": "NetworkPolicy",
-  "metadata": {
-    "name": "net-order-api",
-    "namespace": "rabbitlab"
-  },
-  "spec": {
-    "egress": [
-      {
-        "ports": [
-          {
-            "port": 5432,
-            "protocol": "TCP"
-          }
-        ],
-        "to": [
-          {
-            "podSelector": {
-              "matchLabels": {
-                "cnpg.io/cluster": "postgres"
-              }
-            }
-          }
-        ]
-      },
-      {
-        "ports": [
-          {
-            "port": 4318,
-            "protocol": "TCP"
-          }
-        ],
-        "to": [
-          {
-            "namespaceSelector": {
-              "matchLabels": {
-                "kubernetes.io/metadata.name": "observability"
-              }
-            }
-          }
-        ]
-      },
-      {
-        "ports": [
-          {
-            "port": 80,
-            "protocol": "TCP"
-          }
-        ],
-        "to": [
-          {
-            "podSelector": {
-              "matchLabels": {
-                "gateway.networking.k8s.io/gateway-name": "rabbitlab"
-              }
-            }
-          }
-        ]
-      }
-    ],
-    "ingress": [
-      {
-        "from": [
-          {
-            "namespaceSelector": {
-              "matchLabels": {
-                "kubernetes.io/metadata.name": "observability"
-              }
-            }
-          }
-        ],
-        "ports": [
-          {
-            "port": 9090,
-            "protocol": "TCP"
-          }
-        ]
-      },
-      {
-        "from": [
-          {
-            "podSelector": {
-              "matchLabels": {
-                "gateway.networking.k8s.io/gateway-name": "rabbitlab"
-              }
-            }
-          }
-        ],
-        "ports": [
-          {
-            "port": 8080,
-            "protocol": "TCP"
-          }
-        ]
-      }
-    ],
-    "podSelector": {
-      "matchLabels": {
-        "app.kubernetes.io/name": "order-api"
-      }
-    },
-    "policyTypes": [
-      "Ingress",
-      "Egress"
-    ]
-  }
-}
+apiVersion: networking.k8s.io/v1
+kind: NetworkPolicy
+metadata:
+  name: net-order-api
+  namespace: rabbitlab
+spec:
+  egress:
+    - ports:
+        - port: 5432
+          protocol: TCP
+      to:
+        - podSelector:
+            matchLabels:
+              cnpg.io/cluster: postgres
+    - ports:
+        - port: 4318
+          protocol: TCP
+      to:
+        - namespaceSelector:
+            matchLabels:
+              kubernetes.io/metadata.name: observability
+    - ports:
+        - port: 80
+          protocol: TCP
+      to:
+        - podSelector:
+            matchLabels:
+              gateway.networking.k8s.io/gateway-name: rabbitlab
+  ingress:
+    - from:
+        - namespaceSelector:
+            matchLabels:
+              kubernetes.io/metadata.name: observability
+      ports:
+        - port: 9090
+          protocol: TCP
+    - from:
+        - podSelector:
+            matchLabels:
+              gateway.networking.k8s.io/gateway-name: rabbitlab
+      ports:
+        - port: 8080
+          protocol: TCP
+  podSelector:
+    matchLabels:
+      app.kubernetes.io/name: order-api
+  policyTypes:
+    - Ingress
+    - Egress
 ---
-{
-  "apiVersion": "networking.k8s.io/v1",
-  "kind": "NetworkPolicy",
-  "metadata": {
-    "name": "net-order-worker",
-    "namespace": "rabbitlab"
-  },
-  "spec": {
-    "egress": [
-      {
-        "ports": [
-          {
-            "port": 5432,
-            "protocol": "TCP"
-          }
-        ],
-        "to": [
-          {
-            "podSelector": {
-              "matchLabels": {
-                "cnpg.io/cluster": "postgres"
-              }
-            }
-          }
-        ]
-      },
-      {
-        "ports": [
-          {
-            "port": 4318,
-            "protocol": "TCP"
-          }
-        ],
-        "to": [
-          {
-            "namespaceSelector": {
-              "matchLabels": {
-                "kubernetes.io/metadata.name": "observability"
-              }
-            }
-          }
-        ]
-      },
-      {
-        "ports": [
-          {
-            "port": 5671,
-            "protocol": "TCP"
-          }
-        ],
-        "to": [
-          {
-            "podSelector": {
-              "matchLabels": {
-                "app.kubernetes.io/name": "broker"
-              }
-            }
-          }
-        ]
-      }
-    ],
-    "ingress": [
-      {
-        "from": [
-          {
-            "namespaceSelector": {
-              "matchLabels": {
-                "kubernetes.io/metadata.name": "observability"
-              }
-            }
-          }
-        ],
-        "ports": [
-          {
-            "port": 9090,
-            "protocol": "TCP"
-          }
-        ]
-      }
-    ],
-    "podSelector": {
-      "matchLabels": {
-        "app.kubernetes.io/name": "order-worker"
-      }
-    },
-    "policyTypes": [
-      "Ingress",
-      "Egress"
-    ]
-  }
-}
+apiVersion: networking.k8s.io/v1
+kind: NetworkPolicy
+metadata:
+  name: net-order-worker
+  namespace: rabbitlab
+spec:
+  egress:
+    - ports:
+        - port: 5432
+          protocol: TCP
+      to:
+        - podSelector:
+            matchLabels:
+              cnpg.io/cluster: postgres
+    - ports:
+        - port: 4318
+          protocol: TCP
+      to:
+        - namespaceSelector:
+            matchLabels:
+              kubernetes.io/metadata.name: observability
+    - ports:
+        - port: 5671
+          protocol: TCP
+      to:
+        - podSelector:
+            matchLabels:
+              app.kubernetes.io/name: broker
+  ingress:
+    - from:
+        - namespaceSelector:
+            matchLabels:
+              kubernetes.io/metadata.name: observability
+      ports:
+        - port: 9090
+          protocol: TCP
+  podSelector:
+    matchLabels:
+      app.kubernetes.io/name: order-worker
+  policyTypes:
+    - Ingress
+    - Egress
 ---
-{
-  "apiVersion": "networking.k8s.io/v1",
-  "kind": "NetworkPolicy",
-  "metadata": {
-    "name": "net-order-relay",
-    "namespace": "rabbitlab"
-  },
-  "spec": {
-    "egress": [
-      {
-        "ports": [
-          {
-            "port": 5432,
-            "protocol": "TCP"
-          }
-        ],
-        "to": [
-          {
-            "podSelector": {
-              "matchLabels": {
-                "cnpg.io/cluster": "postgres"
-              }
-            }
-          }
-        ]
-      },
-      {
-        "ports": [
-          {
-            "port": 4318,
-            "protocol": "TCP"
-          }
-        ],
-        "to": [
-          {
-            "namespaceSelector": {
-              "matchLabels": {
-                "kubernetes.io/metadata.name": "observability"
-              }
-            }
-          }
-        ]
-      },
-      {
-        "ports": [
-          {
-            "port": 5671,
-            "protocol": "TCP"
-          }
-        ],
-        "to": [
-          {
-            "podSelector": {
-              "matchLabels": {
-                "app.kubernetes.io/name": "broker"
-              }
-            }
-          }
-        ]
-      }
-    ],
-    "ingress": [
-      {
-        "from": [
-          {
-            "namespaceSelector": {
-              "matchLabels": {
-                "kubernetes.io/metadata.name": "observability"
-              }
-            }
-          }
-        ],
-        "ports": [
-          {
-            "port": 9090,
-            "protocol": "TCP"
-          }
-        ]
-      }
-    ],
-    "podSelector": {
-      "matchLabels": {
-        "app.kubernetes.io/name": "order-relay"
-      }
-    },
-    "policyTypes": [
-      "Ingress",
-      "Egress"
-    ]
-  }
-}
+apiVersion: networking.k8s.io/v1
+kind: NetworkPolicy
+metadata:
+  name: net-order-relay
+  namespace: rabbitlab
+spec:
+  egress:
+    - ports:
+        - port: 5432
+          protocol: TCP
+      to:
+        - podSelector:
+            matchLabels:
+              cnpg.io/cluster: postgres
+    - ports:
+        - port: 4318
+          protocol: TCP
+      to:
+        - namespaceSelector:
+            matchLabels:
+              kubernetes.io/metadata.name: observability
+    - ports:
+        - port: 5671
+          protocol: TCP
+      to:
+        - podSelector:
+            matchLabels:
+              app.kubernetes.io/name: broker
+  ingress:
+    - from:
+        - namespaceSelector:
+            matchLabels:
+              kubernetes.io/metadata.name: observability
+      ports:
+        - port: 9090
+          protocol: TCP
+  podSelector:
+    matchLabels:
+      app.kubernetes.io/name: order-relay
+  policyTypes:
+    - Ingress
+    - Egress
 ---
-{
-  "apiVersion": "networking.k8s.io/v1",
-  "kind": "NetworkPolicy",
-  "metadata": {
-    "name": "net-inventory",
-    "namespace": "rabbitlab"
-  },
-  "spec": {
-    "egress": [
-      {
-        "ports": [
-          {
-            "port": 5432,
-            "protocol": "TCP"
-          }
-        ],
-        "to": [
-          {
-            "podSelector": {
-              "matchLabels": {
-                "cnpg.io/cluster": "postgres"
-              }
-            }
-          }
-        ]
-      },
-      {
-        "ports": [
-          {
-            "port": 4318,
-            "protocol": "TCP"
-          }
-        ],
-        "to": [
-          {
-            "namespaceSelector": {
-              "matchLabels": {
-                "kubernetes.io/metadata.name": "observability"
-              }
-            }
-          }
-        ]
-      },
-      {
-        "ports": [
-          {
-            "port": 5671,
-            "protocol": "TCP"
-          }
-        ],
-        "to": [
-          {
-            "podSelector": {
-              "matchLabels": {
-                "app.kubernetes.io/name": "broker"
-              }
-            }
-          }
-        ]
-      }
-    ],
-    "ingress": [
-      {
-        "from": [
-          {
-            "namespaceSelector": {
-              "matchLabels": {
-                "kubernetes.io/metadata.name": "observability"
-              }
-            }
-          }
-        ],
-        "ports": [
-          {
-            "port": 9090,
-            "protocol": "TCP"
-          }
-        ]
-      },
-      {
-        "from": [
-          {
-            "podSelector": {
-              "matchLabels": {
-                "gateway.networking.k8s.io/gateway-name": "rabbitlab"
-              }
-            }
-          }
-        ],
-        "ports": [
-          {
-            "port": 8080,
-            "protocol": "TCP"
-          }
-        ]
-      }
-    ],
-    "podSelector": {
-      "matchLabels": {
-        "app.kubernetes.io/name": "inventory"
-      }
-    },
-    "policyTypes": [
-      "Ingress",
-      "Egress"
-    ]
-  }
-}
+apiVersion: networking.k8s.io/v1
+kind: NetworkPolicy
+metadata:
+  name: net-inventory
+  namespace: rabbitlab
+spec:
+  egress:
+    - ports:
+        - port: 5432
+          protocol: TCP
+      to:
+        - podSelector:
+            matchLabels:
+              cnpg.io/cluster: postgres
+    - ports:
+        - port: 4318
+          protocol: TCP
+      to:
+        - namespaceSelector:
+            matchLabels:
+              kubernetes.io/metadata.name: observability
+    - ports:
+        - port: 5671
+          protocol: TCP
+      to:
+        - podSelector:
+            matchLabels:
+              app.kubernetes.io/name: broker
+  ingress:
+    - from:
+        - namespaceSelector:
+            matchLabels:
+              kubernetes.io/metadata.name: observability
+      ports:
+        - port: 9090
+          protocol: TCP
+    - from:
+        - podSelector:
+            matchLabels:
+              gateway.networking.k8s.io/gateway-name: rabbitlab
+      ports:
+        - port: 8080
+          protocol: TCP
+  podSelector:
+    matchLabels:
+      app.kubernetes.io/name: inventory
+  policyTypes:
+    - Ingress
+    - Egress
 ---
-{
-  "apiVersion": "networking.k8s.io/v1",
-  "kind": "NetworkPolicy",
-  "metadata": {
-    "name": "net-payment",
-    "namespace": "rabbitlab"
-  },
-  "spec": {
-    "egress": [
-      {
-        "ports": [
-          {
-            "port": 5432,
-            "protocol": "TCP"
-          }
-        ],
-        "to": [
-          {
-            "podSelector": {
-              "matchLabels": {
-                "cnpg.io/cluster": "postgres"
-              }
-            }
-          }
-        ]
-      },
-      {
-        "ports": [
-          {
-            "port": 4318,
-            "protocol": "TCP"
-          }
-        ],
-        "to": [
-          {
-            "namespaceSelector": {
-              "matchLabels": {
-                "kubernetes.io/metadata.name": "observability"
-              }
-            }
-          }
-        ]
-      },
-      {
-        "ports": [
-          {
-            "port": 5671,
-            "protocol": "TCP"
-          }
-        ],
-        "to": [
-          {
-            "podSelector": {
-              "matchLabels": {
-                "app.kubernetes.io/name": "broker"
-              }
-            }
-          }
-        ]
-      },
-      {
-        "ports": [
-          {
-            "port": 80,
-            "protocol": "TCP"
-          }
-        ],
-        "to": [
-          {
-            "podSelector": {
-              "matchLabels": {
-                "gateway.networking.k8s.io/gateway-name": "rabbitlab"
-              }
-            }
-          }
-        ]
-      }
-    ],
-    "ingress": [
-      {
-        "from": [
-          {
-            "namespaceSelector": {
-              "matchLabels": {
-                "kubernetes.io/metadata.name": "observability"
-              }
-            }
-          }
-        ],
-        "ports": [
-          {
-            "port": 9090,
-            "protocol": "TCP"
-          }
-        ]
-      }
-    ],
-    "podSelector": {
-      "matchLabels": {
-        "app.kubernetes.io/name": "payment"
-      }
-    },
-    "policyTypes": [
-      "Ingress",
-      "Egress"
-    ]
-  }
-}
+apiVersion: networking.k8s.io/v1
+kind: NetworkPolicy
+metadata:
+  name: net-payment
+  namespace: rabbitlab
+spec:
+  egress:
+    - ports:
+        - port: 5432
+          protocol: TCP
+      to:
+        - podSelector:
+            matchLabels:
+              cnpg.io/cluster: postgres
+    - ports:
+        - port: 4318
+          protocol: TCP
+      to:
+        - namespaceSelector:
+            matchLabels:
+              kubernetes.io/metadata.name: observability
+    - ports:
+        - port: 5671
+          protocol: TCP
+      to:
+        - podSelector:
+            matchLabels:
+              app.kubernetes.io/name: broker
+    - ports:
+        - port: 80
+          protocol: TCP
+      to:
+        - podSelector:
+            matchLabels:
+              gateway.networking.k8s.io/gateway-name: rabbitlab
+  ingress:
+    - from:
+        - namespaceSelector:
+            matchLabels:
+              kubernetes.io/metadata.name: observability
+      ports:
+        - port: 9090
+          protocol: TCP
+  podSelector:
+    matchLabels:
+      app.kubernetes.io/name: payment
+  policyTypes:
+    - Ingress
+    - Egress
 ---
-{
-  "apiVersion": "networking.k8s.io/v1",
-  "kind": "NetworkPolicy",
-  "metadata": {
-    "name": "net-provider",
-    "namespace": "rabbitlab"
-  },
-  "spec": {
-    "egress": [
-      {
-        "ports": [
-          {
-            "port": 5432,
-            "protocol": "TCP"
-          }
-        ],
-        "to": [
-          {
-            "podSelector": {
-              "matchLabels": {
-                "cnpg.io/cluster": "postgres"
-              }
-            }
-          }
-        ]
-      },
-      {
-        "ports": [
-          {
-            "port": 4318,
-            "protocol": "TCP"
-          }
-        ],
-        "to": [
-          {
-            "namespaceSelector": {
-              "matchLabels": {
-                "kubernetes.io/metadata.name": "observability"
-              }
-            }
-          }
-        ]
-      }
-    ],
-    "ingress": [
-      {
-        "from": [
-          {
-            "namespaceSelector": {
-              "matchLabels": {
-                "kubernetes.io/metadata.name": "observability"
-              }
-            }
-          }
-        ],
-        "ports": [
-          {
-            "port": 9090,
-            "protocol": "TCP"
-          }
-        ]
-      },
-      {
-        "from": [
-          {
-            "podSelector": {
-              "matchLabels": {
-                "gateway.networking.k8s.io/gateway-name": "rabbitlab"
-              }
-            }
-          }
-        ],
-        "ports": [
-          {
-            "port": 8080,
-            "protocol": "TCP"
-          }
-        ]
-      }
-    ],
-    "podSelector": {
-      "matchLabels": {
-        "app.kubernetes.io/name": "provider"
-      }
-    },
-    "policyTypes": [
-      "Ingress",
-      "Egress"
-    ]
-  }
-}
+apiVersion: networking.k8s.io/v1
+kind: NetworkPolicy
+metadata:
+  name: net-provider
+  namespace: rabbitlab
+spec:
+  egress:
+    - ports:
+        - port: 5432
+          protocol: TCP
+      to:
+        - podSelector:
+            matchLabels:
+              cnpg.io/cluster: postgres
+    - ports:
+        - port: 4318
+          protocol: TCP
+      to:
+        - namespaceSelector:
+            matchLabels:
+              kubernetes.io/metadata.name: observability
+  ingress:
+    - from:
+        - namespaceSelector:
+            matchLabels:
+              kubernetes.io/metadata.name: observability
+      ports:
+        - port: 9090
+          protocol: TCP
+    - from:
+        - podSelector:
+            matchLabels:
+              gateway.networking.k8s.io/gateway-name: rabbitlab
+      ports:
+        - port: 8080
+          protocol: TCP
+  podSelector:
+    matchLabels:
+      app.kubernetes.io/name: provider
+  policyTypes:
+    - Ingress
+    - Egress
 ---
-{
-  "apiVersion": "networking.k8s.io/v1",
-  "kind": "NetworkPolicy",
-  "metadata": {
-    "name": "net-audit",
-    "namespace": "rabbitlab"
-  },
-  "spec": {
-    "egress": [
-      {
-        "ports": [
-          {
-            "port": 5432,
-            "protocol": "TCP"
-          }
-        ],
-        "to": [
-          {
-            "podSelector": {
-              "matchLabels": {
-                "cnpg.io/cluster": "postgres"
-              }
-            }
-          }
-        ]
-      },
-      {
-        "ports": [
-          {
-            "port": 4318,
-            "protocol": "TCP"
-          }
-        ],
-        "to": [
-          {
-            "namespaceSelector": {
-              "matchLabels": {
-                "kubernetes.io/metadata.name": "observability"
-              }
-            }
-          }
-        ]
-      },
-      {
-        "ports": [
-          {
-            "port": 5671,
-            "protocol": "TCP"
-          }
-        ],
-        "to": [
-          {
-            "podSelector": {
-              "matchLabels": {
-                "app.kubernetes.io/name": "broker"
-              }
-            }
-          }
-        ]
-      }
-    ],
-    "ingress": [
-      {
-        "from": [
-          {
-            "namespaceSelector": {
-              "matchLabels": {
-                "kubernetes.io/metadata.name": "observability"
-              }
-            }
-          }
-        ],
-        "ports": [
-          {
-            "port": 9090,
-            "protocol": "TCP"
-          }
-        ]
-      },
-      {
-        "from": [
-          {
-            "namespaceSelector": {
-              "matchLabels": {
-                "kubernetes.io/metadata.name": "observability"
-              }
-            }
-          }
-        ],
-        "ports": [
-          {
-            "port": 8080,
-            "protocol": "TCP"
-          }
-        ]
-      }
-    ],
-    "podSelector": {
-      "matchLabels": {
-        "app.kubernetes.io/name": "audit"
-      }
-    },
-    "policyTypes": [
-      "Ingress",
-      "Egress"
-    ]
-  }
-}
+apiVersion: networking.k8s.io/v1
+kind: NetworkPolicy
+metadata:
+  name: net-audit
+  namespace: rabbitlab
+spec:
+  egress:
+    - ports:
+        - port: 5432
+          protocol: TCP
+      to:
+        - podSelector:
+            matchLabels:
+              cnpg.io/cluster: postgres
+    - ports:
+        - port: 4318
+          protocol: TCP
+      to:
+        - namespaceSelector:
+            matchLabels:
+              kubernetes.io/metadata.name: observability
+    - ports:
+        - port: 5671
+          protocol: TCP
+      to:
+        - podSelector:
+            matchLabels:
+              app.kubernetes.io/name: broker
+  ingress:
+    - from:
+        - namespaceSelector:
+            matchLabels:
+              kubernetes.io/metadata.name: observability
+      ports:
+        - port: 9090
+          protocol: TCP
+    - from:
+        - namespaceSelector:
+            matchLabels:
+              kubernetes.io/metadata.name: observability
+      ports:
+        - port: 8080
+          protocol: TCP
+  podSelector:
+    matchLabels:
+      app.kubernetes.io/name: audit
+  policyTypes:
+    - Ingress
+    - Egress
 ---
-{
-  "apiVersion": "networking.k8s.io/v1",
-  "kind": "NetworkPolicy",
-  "metadata": {
-    "name": "net-notification-api",
-    "namespace": "rabbitlab"
-  },
-  "spec": {
-    "egress": [
-      {
-        "ports": [
-          {
-            "port": 5432,
-            "protocol": "TCP"
-          }
-        ],
-        "to": [
-          {
-            "podSelector": {
-              "matchLabels": {
-                "cnpg.io/cluster": "postgres"
-              }
-            }
-          }
-        ]
-      },
-      {
-        "ports": [
-          {
-            "port": 4318,
-            "protocol": "TCP"
-          }
-        ],
-        "to": [
-          {
-            "namespaceSelector": {
-              "matchLabels": {
-                "kubernetes.io/metadata.name": "observability"
-              }
-            }
-          }
-        ]
-      }
-    ],
-    "ingress": [
-      {
-        "from": [
-          {
-            "namespaceSelector": {
-              "matchLabels": {
-                "kubernetes.io/metadata.name": "observability"
-              }
-            }
-          }
-        ],
-        "ports": [
-          {
-            "port": 9090,
-            "protocol": "TCP"
-          }
-        ]
-      },
-      {
-        "from": [
-          {
-            "podSelector": {
-              "matchLabels": {
-                "gateway.networking.k8s.io/gateway-name": "rabbitlab"
-              }
-            }
-          }
-        ],
-        "ports": [
-          {
-            "port": 8080,
-            "protocol": "TCP"
-          }
-        ]
-      }
-    ],
-    "podSelector": {
-      "matchLabels": {
-        "app.kubernetes.io/name": "notification-api"
-      }
-    },
-    "policyTypes": [
-      "Ingress",
-      "Egress"
-    ]
-  }
-}
+apiVersion: networking.k8s.io/v1
+kind: NetworkPolicy
+metadata:
+  name: net-notification-api
+  namespace: rabbitlab
+spec:
+  egress:
+    - ports:
+        - port: 5432
+          protocol: TCP
+      to:
+        - podSelector:
+            matchLabels:
+              cnpg.io/cluster: postgres
+    - ports:
+        - port: 4318
+          protocol: TCP
+      to:
+        - namespaceSelector:
+            matchLabels:
+              kubernetes.io/metadata.name: observability
+  ingress:
+    - from:
+        - namespaceSelector:
+            matchLabels:
+              kubernetes.io/metadata.name: observability
+      ports:
+        - port: 9090
+          protocol: TCP
+    - from:
+        - podSelector:
+            matchLabels:
+              gateway.networking.k8s.io/gateway-name: rabbitlab
+      ports:
+        - port: 8080
+          protocol: TCP
+  podSelector:
+    matchLabels:
+      app.kubernetes.io/name: notification-api
+  policyTypes:
+    - Ingress
+    - Egress
 ---
-{
-  "apiVersion": "networking.k8s.io/v1",
-  "kind": "NetworkPolicy",
-  "metadata": {
-    "name": "net-notification-worker",
-    "namespace": "rabbitlab"
-  },
-  "spec": {
-    "egress": [
-      {
-        "ports": [
-          {
-            "port": 5432,
-            "protocol": "TCP"
-          }
-        ],
-        "to": [
-          {
-            "podSelector": {
-              "matchLabels": {
-                "cnpg.io/cluster": "postgres"
-              }
-            }
-          }
-        ]
-      },
-      {
-        "ports": [
-          {
-            "port": 4318,
-            "protocol": "TCP"
-          }
-        ],
-        "to": [
-          {
-            "namespaceSelector": {
-              "matchLabels": {
-                "kubernetes.io/metadata.name": "observability"
-              }
-            }
-          }
-        ]
-      },
-      {
-        "ports": [
-          {
-            "port": 5671,
-            "protocol": "TCP"
-          }
-        ],
-        "to": [
-          {
-            "podSelector": {
-              "matchLabels": {
-                "app.kubernetes.io/name": "broker"
-              }
-            }
-          }
-        ]
-      }
-    ],
-    "ingress": [
-      {
-        "from": [
-          {
-            "namespaceSelector": {
-              "matchLabels": {
-                "kubernetes.io/metadata.name": "observability"
-              }
-            }
-          }
-        ],
-        "ports": [
-          {
-            "port": 9090,
-            "protocol": "TCP"
-          }
-        ]
-      }
-    ],
-    "podSelector": {
-      "matchLabels": {
-        "app.kubernetes.io/name": "notification-worker"
-      }
-    },
-    "policyTypes": [
-      "Ingress",
-      "Egress"
-    ]
-  }
-}
+apiVersion: networking.k8s.io/v1
+kind: NetworkPolicy
+metadata:
+  name: net-notification-worker
+  namespace: rabbitlab
+spec:
+  egress:
+    - ports:
+        - port: 5432
+          protocol: TCP
+      to:
+        - podSelector:
+            matchLabels:
+              cnpg.io/cluster: postgres
+    - ports:
+        - port: 4318
+          protocol: TCP
+      to:
+        - namespaceSelector:
+            matchLabels:
+              kubernetes.io/metadata.name: observability
+    - ports:
+        - port: 5671
+          protocol: TCP
+      to:
+        - podSelector:
+            matchLabels:
+              app.kubernetes.io/name: broker
+  ingress:
+    - from:
+        - namespaceSelector:
+            matchLabels:
+              kubernetes.io/metadata.name: observability
+      ports:
+        - port: 9090
+          protocol: TCP
+  podSelector:
+    matchLabels:
+      app.kubernetes.io/name: notification-worker
+  policyTypes:
+    - Ingress
+    - Egress
 ---
-{
-  "apiVersion": "networking.k8s.io/v1",
-  "kind": "NetworkPolicy",
-  "metadata": {
-    "name": "net-store",
-    "namespace": "rabbitlab"
-  },
-  "spec": {
-    "egress": [],
-    "ingress": [
-      {
-        "from": [
-          {
-            "podSelector": {
-              "matchLabels": {
-                "gateway.networking.k8s.io/gateway-name": "rabbitlab"
-              }
-            }
-          }
-        ],
-        "ports": [
-          {
-            "port": 8080,
-            "protocol": "TCP"
-          }
-        ]
-      }
-    ],
-    "podSelector": {
-      "matchLabels": {
-        "app.kubernetes.io/name": "store"
-      }
-    },
-    "policyTypes": [
-      "Ingress",
-      "Egress"
-    ]
-  }
-}
+apiVersion: networking.k8s.io/v1
+kind: NetworkPolicy
+metadata:
+  name: net-store
+  namespace: rabbitlab
+spec:
+  egress: []
+  ingress:
+    - from:
+        - podSelector:
+            matchLabels:
+              gateway.networking.k8s.io/gateway-name: rabbitlab
+      ports:
+        - port: 8080
+          protocol: TCP
+  podSelector:
+    matchLabels:
+      app.kubernetes.io/name: store
+  policyTypes:
+    - Ingress
+    - Egress
 ---
-{
-  "apiVersion": "networking.k8s.io/v1",
-  "kind": "NetworkPolicy",
-  "metadata": {
-    "name": "net-kong",
-    "namespace": "rabbitlab"
-  },
-  "spec": {
-    "egress": [
-      {
-        "ports": [
-          {
-            "port": 80,
-            "protocol": "TCP"
-          }
-        ],
-        "to": [
-          {
-            "podSelector": {
-              "matchLabels": {
-                "gateway.networking.k8s.io/gateway-name": "rabbitlab"
-              }
-            }
-          }
-        ]
-      }
-    ],
-    "ingress": [
-      {
-        "from": [
-          {
-            "podSelector": {
-              "matchLabels": {
-                "gateway.networking.k8s.io/gateway-name": "rabbitlab"
-              }
-            }
-          }
-        ],
-        "ports": [
-          {
-            "port": 8080,
-            "protocol": "TCP"
-          }
-        ]
-      }
-    ],
-    "podSelector": {
-      "matchLabels": {
-        "app.kubernetes.io/name": "kong"
-      }
-    },
-    "policyTypes": [
-      "Ingress",
-      "Egress"
-    ]
-  }
-}
+apiVersion: networking.k8s.io/v1
+kind: NetworkPolicy
+metadata:
+  name: net-kong
+  namespace: rabbitlab
+spec:
+  egress:
+    - ports:
+        - port: 80
+          protocol: TCP
+      to:
+        - podSelector:
+            matchLabels:
+              gateway.networking.k8s.io/gateway-name: rabbitlab
+  ingress:
+    - from:
+        - podSelector:
+            matchLabels:
+              gateway.networking.k8s.io/gateway-name: rabbitlab
+      ports:
+        - port: 8080
+          protocol: TCP
+  podSelector:
+    matchLabels:
+      app.kubernetes.io/name: kong
+  policyTypes:
+    - Ingress
+    - Egress
 ---
-{
-  "apiVersion": "networking.k8s.io/v1",
-  "kind": "NetworkPolicy",
-  "metadata": {
-    "name": "ngf-data-plane",
-    "namespace": "rabbitlab"
-  },
-  "spec": {
-    "egress": [
-      {
-        "ports": [
-          {
-            "port": 8080,
-            "protocol": "TCP"
-          }
-        ],
-        "to": [
-          {
-            "podSelector": {
-              "matchLabels": {
-                "app.kubernetes.io/name": "store"
-              }
-            }
-          },
-          {
-            "podSelector": {
-              "matchLabels": {
-                "app.kubernetes.io/name": "kong"
-              }
-            }
-          },
-          {
-            "podSelector": {
-              "matchLabels": {
-                "app.kubernetes.io/name": "order-api"
-              }
-            }
-          },
-          {
-            "podSelector": {
-              "matchLabels": {
-                "app.kubernetes.io/name": "inventory"
-              }
-            }
-          },
-          {
-            "podSelector": {
-              "matchLabels": {
-                "app.kubernetes.io/name": "notification-api"
-              }
-            }
-          },
-          {
-            "podSelector": {
-              "matchLabels": {
-                "app.kubernetes.io/name": "provider"
-              }
-            }
-          }
-        ]
-      },
-      {
-        "ports": [
-          {
-            "port": 443,
-            "protocol": "TCP"
-          },
-          {
-            "port": 8443,
-            "protocol": "TCP"
-          }
-        ],
-        "to": [
-          {
-            "namespaceSelector": {
-              "matchLabels": {
-                "kubernetes.io/metadata.name": "nginx-gateway"
-              }
-            }
-          }
-        ]
-      }
-    ],
-    "ingress": [
-      {
-        "from": [
-          {
-            "namespaceSelector": {
-              "matchLabels": {
-                "kubernetes.io/metadata.name": "nginx-gateway"
-              }
-            }
-          }
-        ],
-        "ports": [
-          {
-            "port": 443,
-            "protocol": "TCP"
-          }
-        ]
-      },
-      {
-        "from": [
-          {
-            "namespaceSelector": {
-              "matchLabels": {
-                "kubernetes.io/metadata.name": "rabbitlab"
-              }
-            }
-          }
-        ],
-        "ports": [
-          {
-            "port": 80,
-            "protocol": "TCP"
-          }
-        ]
-      }
-    ],
-    "podSelector": {
-      "matchLabels": {
-        "gateway.networking.k8s.io/gateway-name": "rabbitlab"
-      }
-    },
-    "policyTypes": [
-      "Ingress",
-      "Egress"
-    ]
-  }
-}
+apiVersion: networking.k8s.io/v1
+kind: NetworkPolicy
+metadata:
+  name: ngf-data-plane
+  namespace: rabbitlab
+spec:
+  egress:
+    - ports:
+        - port: 8080
+          protocol: TCP
+      to:
+        - podSelector:
+            matchLabels:
+              app.kubernetes.io/name: store
+        - podSelector:
+            matchLabels:
+              app.kubernetes.io/name: kong
+        - podSelector:
+            matchLabels:
+              app.kubernetes.io/name: order-api
+        - podSelector:
+            matchLabels:
+              app.kubernetes.io/name: inventory
+        - podSelector:
+            matchLabels:
+              app.kubernetes.io/name: notification-api
+        - podSelector:
+            matchLabels:
+              app.kubernetes.io/name: provider
+    - ports:
+        - port: 443
+          protocol: TCP
+        - port: 8443
+          protocol: TCP
+      to:
+        - namespaceSelector:
+            matchLabels:
+              kubernetes.io/metadata.name: nginx-gateway
+  ingress:
+    - from:
+        - namespaceSelector:
+            matchLabels:
+              kubernetes.io/metadata.name: nginx-gateway
+      ports:
+        - port: 443
+          protocol: TCP
+    - from:
+        - namespaceSelector:
+            matchLabels:
+              kubernetes.io/metadata.name: rabbitlab
+      ports:
+        - port: 80
+          protocol: TCP
+  podSelector:
+    matchLabels:
+      gateway.networking.k8s.io/gateway-name: rabbitlab
+  policyTypes:
+    - Ingress
+    - Egress
 ---
-{
-  "apiVersion": "networking.k8s.io/v1",
-  "kind": "NetworkPolicy",
-  "metadata": {
-    "name": "migration",
-    "namespace": "rabbitlab"
-  },
-  "spec": {
-    "egress": [
-      {
-        "ports": [
-          {
-            "port": 5432,
-            "protocol": "TCP"
-          }
-        ],
-        "to": [
-          {
-            "podSelector": {
-              "matchLabels": {
-                "cnpg.io/cluster": "postgres"
-              }
-            }
-          }
-        ]
-      }
-    ],
-    "ingress": [],
-    "podSelector": {
-      "matchLabels": {
-        "app.kubernetes.io/name": "migration"
-      }
-    },
-    "policyTypes": [
-      "Ingress",
-      "Egress"
-    ]
-  }
-}
+apiVersion: networking.k8s.io/v1
+kind: NetworkPolicy
+metadata:
+  name: migration
+  namespace: rabbitlab
+spec:
+  egress:
+    - ports:
+        - port: 5432
+          protocol: TCP
+      to:
+        - podSelector:
+            matchLabels:
+              cnpg.io/cluster: postgres
+  ingress: []
+  podSelector:
+    matchLabels:
+      app.kubernetes.io/name: migration
+  policyTypes:
+    - Ingress
+    - Egress
 ---
-{
-  "apiVersion": "networking.k8s.io/v1",
-  "kind": "NetworkPolicy",
-  "metadata": {
-    "name": "postgres",
-    "namespace": "rabbitlab"
-  },
-  "spec": {
-    "egress": [
-      {
-        "ports": [
-          {
-            "port": 5432,
-            "protocol": "TCP"
-          },
-          {
-            "port": 8000,
-            "protocol": "TCP"
-          }
-        ],
-        "to": [
-          {
-            "podSelector": {
-              "matchLabels": {
-                "cnpg.io/cluster": "postgres"
-              }
-            }
-          }
-        ]
-      },
-      {
-        "ports": [
-          {
-            "port": 443,
-            "protocol": "TCP"
-          },
-          {
-            "port": 6443,
-            "protocol": "TCP"
-          }
-        ]
-      }
-    ],
-    "ingress": [
-      {
-        "from": [
-          {
-            "podSelector": {
-              "matchLabels": {
-                "app.kubernetes.io/name": "order-api"
-              }
-            }
-          },
-          {
-            "podSelector": {
-              "matchLabels": {
-                "app.kubernetes.io/name": "order-worker"
-              }
-            }
-          },
-          {
-            "podSelector": {
-              "matchLabels": {
-                "app.kubernetes.io/name": "order-relay"
-              }
-            }
-          },
-          {
-            "podSelector": {
-              "matchLabels": {
-                "app.kubernetes.io/name": "inventory"
-              }
-            }
-          },
-          {
-            "podSelector": {
-              "matchLabels": {
-                "app.kubernetes.io/name": "payment"
-              }
-            }
-          },
-          {
-            "podSelector": {
-              "matchLabels": {
-                "app.kubernetes.io/name": "provider"
-              }
-            }
-          },
-          {
-            "podSelector": {
-              "matchLabels": {
-                "app.kubernetes.io/name": "audit"
-              }
-            }
-          },
-          {
-            "podSelector": {
-              "matchLabels": {
-                "app.kubernetes.io/name": "notification-api"
-              }
-            }
-          },
-          {
-            "podSelector": {
-              "matchLabels": {
-                "app.kubernetes.io/name": "notification-worker"
-              }
-            }
-          },
-          {
-            "podSelector": {
-              "matchLabels": {
-                "app.kubernetes.io/name": "migration"
-              }
-            }
-          },
-          {
-            "podSelector": {
-              "matchLabels": {
-                "cnpg.io/cluster": "postgres"
-              }
-            }
-          },
-          {
-            "namespaceSelector": {
-              "matchLabels": {
-                "kubernetes.io/metadata.name": "cnpg-system"
-              }
-            }
-          },
-          {
-            "namespaceSelector": {
-              "matchLabels": {
-                "kubernetes.io/metadata.name": "observability"
-              }
-            }
-          },
-          {
-            "podSelector": {
-              "matchLabels": {
-                "app.kubernetes.io/name": "backup"
-              }
-            }
-          }
-        ],
-        "ports": [
-          {
-            "port": 5432,
-            "protocol": "TCP"
-          },
-          {
-            "port": 8000,
-            "protocol": "TCP"
-          },
-          {
-            "port": 9187,
-            "protocol": "TCP"
-          }
-        ]
-      }
-    ],
-    "podSelector": {
-      "matchLabels": {
-        "cnpg.io/cluster": "postgres"
-      }
-    },
-    "policyTypes": [
-      "Ingress",
-      "Egress"
-    ]
-  }
-}
+apiVersion: networking.k8s.io/v1
+kind: NetworkPolicy
+metadata:
+  name: postgres
+  namespace: rabbitlab
+spec:
+  egress:
+    - ports:
+        - port: 5432
+          protocol: TCP
+        - port: 8000
+          protocol: TCP
+      to:
+        - podSelector:
+            matchLabels:
+              cnpg.io/cluster: postgres
+    - ports:
+        - port: 443
+          protocol: TCP
+        - port: 6443
+          protocol: TCP
+  ingress:
+    - from:
+        - podSelector:
+            matchLabels:
+              app.kubernetes.io/name: order-api
+        - podSelector:
+            matchLabels:
+              app.kubernetes.io/name: order-worker
+        - podSelector:
+            matchLabels:
+              app.kubernetes.io/name: order-relay
+        - podSelector:
+            matchLabels:
+              app.kubernetes.io/name: inventory
+        - podSelector:
+            matchLabels:
+              app.kubernetes.io/name: payment
+        - podSelector:
+            matchLabels:
+              app.kubernetes.io/name: provider
+        - podSelector:
+            matchLabels:
+              app.kubernetes.io/name: audit
+        - podSelector:
+            matchLabels:
+              app.kubernetes.io/name: notification-api
+        - podSelector:
+            matchLabels:
+              app.kubernetes.io/name: notification-worker
+        - podSelector:
+            matchLabels:
+              app.kubernetes.io/name: migration
+        - podSelector:
+            matchLabels:
+              cnpg.io/cluster: postgres
+        - namespaceSelector:
+            matchLabels:
+              kubernetes.io/metadata.name: cnpg-system
+        - namespaceSelector:
+            matchLabels:
+              kubernetes.io/metadata.name: observability
+        - podSelector:
+            matchLabels:
+              app.kubernetes.io/name: backup
+      ports:
+        - port: 5432
+          protocol: TCP
+        - port: 8000
+          protocol: TCP
+        - port: 9187
+          protocol: TCP
+  podSelector:
+    matchLabels:
+      cnpg.io/cluster: postgres
+  policyTypes:
+    - Ingress
+    - Egress
 ---
-{
-  "apiVersion": "networking.k8s.io/v1",
-  "kind": "NetworkPolicy",
-  "metadata": {
-    "name": "broker",
-    "namespace": "rabbitlab"
-  },
-  "spec": {
-    "egress": [
-      {
-        "ports": [
-          {
-            "port": 4369,
-            "protocol": "TCP"
-          },
-          {
-            "port": 25672,
-            "protocol": "TCP"
-          }
-        ],
-        "to": [
-          {
-            "podSelector": {
-              "matchLabels": {
-                "app.kubernetes.io/name": "broker"
-              }
-            }
-          }
-        ]
-      },
-      {
-        "ports": [
-          {
-            "port": 443,
-            "protocol": "TCP"
-          },
-          {
-            "port": 6443,
-            "protocol": "TCP"
-          }
-        ]
-      }
-    ],
-    "ingress": [
-      {
-        "from": [
-          {
-            "podSelector": {
-              "matchLabels": {
-                "app.kubernetes.io/name": "audit"
-              }
-            }
-          },
-          {
-            "podSelector": {
-              "matchLabels": {
-                "app.kubernetes.io/name": "inventory"
-              }
-            }
-          },
-          {
-            "podSelector": {
-              "matchLabels": {
-                "app.kubernetes.io/name": "notification-worker"
-              }
-            }
-          },
-          {
-            "podSelector": {
-              "matchLabels": {
-                "app.kubernetes.io/name": "order-relay"
-              }
-            }
-          },
-          {
-            "podSelector": {
-              "matchLabels": {
-                "app.kubernetes.io/name": "order-worker"
-              }
-            }
-          },
-          {
-            "podSelector": {
-              "matchLabels": {
-                "app.kubernetes.io/name": "payment"
-              }
-            }
-          },
-          {
-            "namespaceSelector": {
-              "matchLabels": {
-                "kubernetes.io/metadata.name": "keda"
-              }
-            }
-          }
-        ],
-        "ports": [
-          {
-            "port": 5671,
-            "protocol": "TCP"
-          }
-        ]
-      },
-      {
-        "from": [
-          {
-            "podSelector": {
-              "matchLabels": {
-                "app.kubernetes.io/name": "backup"
-              }
-            }
-          }
-        ],
-        "ports": [
-          {
-            "port": 15671,
-            "protocol": "TCP"
-          }
-        ]
-      },
-      {
-        "from": [
-          {
-            "podSelector": {
-              "matchLabels": {
-                "app.kubernetes.io/name": "broker"
-              }
-            }
-          }
-        ],
-        "ports": [
-          {
-            "port": 4369,
-            "protocol": "TCP"
-          },
-          {
-            "port": 25672,
-            "protocol": "TCP"
-          }
-        ]
-      },
-      {
-        "from": [
-          {
-            "namespaceSelector": {
-              "matchLabels": {
-                "kubernetes.io/metadata.name": "rabbitmq-system"
-              }
-            }
-          }
-        ],
-        "ports": [
-          {
-            "port": 15671,
-            "protocol": "TCP"
-          }
-        ]
-      },
-      {
-        "from": [
-          {
-            "namespaceSelector": {
-              "matchLabels": {
-                "kubernetes.io/metadata.name": "observability"
-              }
-            }
-          }
-        ],
-        "ports": [
-          {
-            "port": 15691,
-            "protocol": "TCP"
-          },
-          {
-            "port": 15692,
-            "protocol": "TCP"
-          }
-        ]
-      }
-    ],
-    "podSelector": {
-      "matchLabels": {
-        "app.kubernetes.io/name": "broker"
-      }
-    },
-    "policyTypes": [
-      "Ingress",
-      "Egress"
-    ]
-  }
-}
+apiVersion: networking.k8s.io/v1
+kind: NetworkPolicy
+metadata:
+  name: broker
+  namespace: rabbitlab
+spec:
+  egress:
+    - ports:
+        - port: 4369
+          protocol: TCP
+        - port: 25672
+          protocol: TCP
+      to:
+        - podSelector:
+            matchLabels:
+              app.kubernetes.io/name: broker
+    - ports:
+        - port: 443
+          protocol: TCP
+        - port: 6443
+          protocol: TCP
+  ingress:
+    - from:
+        - podSelector:
+            matchLabels:
+              app.kubernetes.io/name: audit
+        - podSelector:
+            matchLabels:
+              app.kubernetes.io/name: inventory
+        - podSelector:
+            matchLabels:
+              app.kubernetes.io/name: notification-worker
+        - podSelector:
+            matchLabels:
+              app.kubernetes.io/name: order-relay
+        - podSelector:
+            matchLabels:
+              app.kubernetes.io/name: order-worker
+        - podSelector:
+            matchLabels:
+              app.kubernetes.io/name: payment
+        - namespaceSelector:
+            matchLabels:
+              kubernetes.io/metadata.name: keda
+      ports:
+        - port: 5671
+          protocol: TCP
+    - from:
+        - podSelector:
+            matchLabels:
+              app.kubernetes.io/name: backup
+      ports:
+        - port: 15671
+          protocol: TCP
+    - from:
+        - podSelector:
+            matchLabels:
+              app.kubernetes.io/name: broker
+      ports:
+        - port: 4369
+          protocol: TCP
+        - port: 25672
+          protocol: TCP
+    - from:
+        - namespaceSelector:
+            matchLabels:
+              kubernetes.io/metadata.name: rabbitmq-system
+      ports:
+        - port: 15671
+          protocol: TCP
+    - from:
+        - namespaceSelector:
+            matchLabels:
+              kubernetes.io/metadata.name: observability
+      ports:
+        - port: 15691
+          protocol: TCP
+        - port: 15692
+          protocol: TCP
+  podSelector:
+    matchLabels:
+      app.kubernetes.io/name: broker
+  policyTypes:
+    - Ingress
+    - Egress
 ---
-{
-  "apiVersion": "networking.k8s.io/v1",
-  "kind": "NetworkPolicy",
-  "metadata": {
-    "name": "net-backup",
-    "namespace": "rabbitlab"
-  },
-  "spec": {
-    "egress": [
-      {
-        "ports": [
-          {
-            "port": 5432,
-            "protocol": "TCP"
-          }
-        ],
-        "to": [
-          {
-            "podSelector": {
-              "matchLabels": {
-                "cnpg.io/cluster": "postgres"
-              }
-            }
-          }
-        ]
-      },
-      {
-        "ports": [
-          {
-            "port": 5671,
-            "protocol": "TCP"
-          },
-          {
-            "port": 15671,
-            "protocol": "TCP"
-          }
-        ],
-        "to": [
-          {
-            "podSelector": {
-              "matchLabels": {
-                "app.kubernetes.io/name": "broker"
-              }
-            }
-          }
-        ]
-      },
-      {
-        "ports": [
-          {
-            "port": 8200,
-            "protocol": "TCP"
-          }
-        ],
-        "to": [
-          {
-            "namespaceSelector": {
-              "matchLabels": {
-                "kubernetes.io/metadata.name": "rabbitlab-vault"
-              }
-            }
-          }
-        ]
-      }
-    ],
-    "ingress": [],
-    "podSelector": {
-      "matchLabels": {
-        "app.kubernetes.io/name": "backup"
-      }
-    },
-    "policyTypes": [
-      "Ingress",
-      "Egress"
-    ]
-  }
-}
+apiVersion: networking.k8s.io/v1
+kind: NetworkPolicy
+metadata:
+  name: net-backup
+  namespace: rabbitlab
+spec:
+  egress:
+    - ports:
+        - port: 5432
+          protocol: TCP
+      to:
+        - podSelector:
+            matchLabels:
+              cnpg.io/cluster: postgres
+    - ports:
+        - port: 5671
+          protocol: TCP
+        - port: 15671
+          protocol: TCP
+      to:
+        - podSelector:
+            matchLabels:
+              app.kubernetes.io/name: broker
+    - ports:
+        - port: 8200
+          protocol: TCP
+      to:
+        - namespaceSelector:
+            matchLabels:
+              kubernetes.io/metadata.name: rabbitlab-vault
+  ingress: []
+  podSelector:
+    matchLabels:
+      app.kubernetes.io/name: backup
+  policyTypes:
+    - Ingress
+    - Egress

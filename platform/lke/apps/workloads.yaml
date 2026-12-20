@@ -1,2399 +1,1506 @@
 ---
-{
-  "apiVersion": "v1",
-  "automountServiceAccountToken": false,
-  "kind": "ServiceAccount",
-  "metadata": {
-    "name": "order-api",
-    "namespace": "rabbitlab"
-  }
-}
+apiVersion: v1
+automountServiceAccountToken: false
+kind: ServiceAccount
+metadata:
+  name: order-api
+  namespace: rabbitlab
 ---
-{
-  "apiVersion": "apps/v1",
-  "kind": "Deployment",
-  "metadata": {
-    "name": "order-api",
-    "namespace": "rabbitlab"
-  },
-  "spec": {
-    "replicas": 2,
-    "selector": {
-      "matchLabels": {
-        "app.kubernetes.io/name": "order-api"
-      }
-    },
-    "strategy": {
-      "rollingUpdate": {
-        "maxSurge": 1,
-        "maxUnavailable": 0
-      },
-      "type": "RollingUpdate"
-    },
-    "template": {
-      "metadata": {
-        "labels": {
-          "app.kubernetes.io/name": "order-api"
-        }
-      },
-      "spec": {
-        "automountServiceAccountToken": false,
-        "containers": [
-          {
-            "env": [
-              {
-                "name": "ROLE",
-                "value": "order-api"
-              },
-              {
-                "name": "OTEL_EXPORTER_OTLP_ENDPOINT",
-                "value": "http://alloy.observability.svc:4318"
-              },
-              {
-                "name": "METRICS_PORT",
-                "value": "9090"
-              },
-              {
-                "name": "DATABASE_URL",
-                "valueFrom": {
-                  "secretKeyRef": {
-                    "key": "url",
-                    "name": "db-order"
-                  }
-                }
-              },
-              {
-                "name": "SESSION_SECRET",
-                "valueFrom": {
-                  "secretKeyRef": {
-                    "key": "session",
-                    "name": "order-auth"
-                  }
-                }
-              },
-              {
-                "name": "OPERATOR_TOKEN",
-                "valueFrom": {
-                  "secretKeyRef": {
-                    "key": "operator",
-                    "name": "order-auth"
-                  }
-                }
-              },
-              {
-                "name": "PUBLIC_ORIGIN",
-                "value": "https://lab.jai-dev.work:18443"
-              },
-              {
-                "name": "OUTBOX_MAX_PENDING",
-                "value": "1000"
-              },
-              {
-                "name": "OUTBOX_MAX_AGE_SECONDS",
-                "value": "120"
-              },
-              {
-                "name": "ORDER_DB_MAX_BYTES",
-                "value": "1073741824"
-              },
-              {
-                "name": "INVENTORY_URL",
-                "value": "http://rabbitlab-nginx.rabbitlab.svc:80"
-              },
-              {
-                "name": "NOTIFICATION_URL",
-                "value": "http://rabbitlab-nginx.rabbitlab.svc:80"
-              }
-            ],
-            "image": "rabbitlab.local/node",
-            "imagePullPolicy": "IfNotPresent",
-            "livenessProbe": {
-              "failureThreshold": 3,
-              "httpGet": {
-                "path": "/healthz",
-                "port": 8080
-              },
-              "periodSeconds": 15,
-              "timeoutSeconds": 2
-            },
-            "name": "order-api",
-            "ports": [
-              {
-                "containerPort": 8080,
-                "name": "http"
-              },
-              {
-                "containerPort": 9090,
-                "name": "metrics"
-              }
-            ],
-            "readinessProbe": {
-              "failureThreshold": 3,
-              "httpGet": {
-                "path": "/readyz",
-                "port": 8080
-              },
-              "periodSeconds": 2,
-              "timeoutSeconds": 2
-            },
-            "resources": {
-              "limits": {
-                "cpu": "500m",
-                "ephemeral-storage": "128Mi",
-                "memory": "256Mi"
-              },
-              "requests": {
-                "cpu": "80m",
-                "ephemeral-storage": "32Mi",
-                "memory": "160Mi"
-              }
-            },
-            "securityContext": {
-              "allowPrivilegeEscalation": false,
-              "capabilities": {
-                "drop": [
-                  "ALL"
-                ]
-              },
-              "readOnlyRootFilesystem": true
-            },
-            "startupProbe": {
-              "failureThreshold": 40,
-              "httpGet": {
-                "path": "/healthz",
-                "port": 8080
-              },
-              "periodSeconds": 2,
-              "timeoutSeconds": 2
-            },
-            "volumeMounts": [
-              {
-                "mountPath": "/tmp",
-                "name": "tmp"
-              },
-              {
-                "mountPath": "/db-ca",
-                "name": "db-ca",
-                "readOnly": true
-              }
-            ]
-          }
-        ],
-        "enableServiceLinks": false,
-        "securityContext": {
-          "fsGroup": 1000,
-          "runAsNonRoot": true,
-          "runAsUser": 1000,
-          "seccompProfile": {
-            "type": "RuntimeDefault"
-          }
-        },
-        "serviceAccountName": "order-api",
-        "terminationGracePeriodSeconds": 30,
-        "topologySpreadConstraints": [
-          {
-            "labelSelector": {
-              "matchLabels": {
-                "app.kubernetes.io/name": "order-api"
-              }
-            },
-            "maxSkew": 1,
-            "topologyKey": "kubernetes.io/hostname",
-            "whenUnsatisfiable": "ScheduleAnyway"
-          }
-        ],
-        "volumes": [
-          {
-            "emptyDir": {
-              "sizeLimit": "64Mi"
-            },
-            "name": "tmp"
-          },
-          {
-            "name": "db-ca",
-            "secret": {
-              "items": [
-                {
-                  "key": "ca.crt",
-                  "path": "ca.crt"
-                }
-              ],
-              "secretName": "postgres-ca"
-            }
-          }
-        ]
-      }
-    }
-  }
-}
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: order-api
+  namespace: rabbitlab
+spec:
+  replicas: 2
+  selector:
+    matchLabels:
+      app.kubernetes.io/name: order-api
+  strategy:
+    rollingUpdate:
+      maxSurge: 1
+      maxUnavailable: 0
+    type: RollingUpdate
+  template:
+    metadata:
+      labels:
+        app.kubernetes.io/name: order-api
+    spec:
+      automountServiceAccountToken: false
+      containers:
+        - env:
+            - name: ROLE
+              value: order-api
+            - name: OTEL_EXPORTER_OTLP_ENDPOINT
+              value: http://alloy.observability.svc:4318
+            - name: METRICS_PORT
+              value: "9090"
+            - name: DATABASE_URL
+              valueFrom:
+                secretKeyRef:
+                  key: url
+                  name: db-order
+            - name: SESSION_SECRET
+              valueFrom:
+                secretKeyRef:
+                  key: session
+                  name: order-auth
+            - name: OPERATOR_TOKEN
+              valueFrom:
+                secretKeyRef:
+                  key: operator
+                  name: order-auth
+            - name: PUBLIC_ORIGIN
+              value: https://lab.jai-dev.work:18443
+            - name: OUTBOX_MAX_PENDING
+              value: "1000"
+            - name: OUTBOX_MAX_AGE_SECONDS
+              value: "120"
+            - name: ORDER_DB_MAX_BYTES
+              value: "1073741824"
+            - name: INVENTORY_URL
+              value: http://rabbitlab-nginx.rabbitlab.svc:80
+            - name: NOTIFICATION_URL
+              value: http://rabbitlab-nginx.rabbitlab.svc:80
+          image: rabbitlab.local/node
+          imagePullPolicy: IfNotPresent
+          livenessProbe:
+            failureThreshold: 3
+            httpGet:
+              path: /healthz
+              port: 8080
+            periodSeconds: 15
+            timeoutSeconds: 2
+          name: order-api
+          ports:
+            - containerPort: 8080
+              name: http
+            - containerPort: 9090
+              name: metrics
+          readinessProbe:
+            failureThreshold: 3
+            httpGet:
+              path: /readyz
+              port: 8080
+            periodSeconds: 2
+            timeoutSeconds: 2
+          resources:
+            limits:
+              cpu: 500m
+              ephemeral-storage: 128Mi
+              memory: 256Mi
+            requests:
+              cpu: 80m
+              ephemeral-storage: 32Mi
+              memory: 160Mi
+          securityContext:
+            allowPrivilegeEscalation: false
+            capabilities:
+              drop:
+                - ALL
+            readOnlyRootFilesystem: true
+          startupProbe:
+            failureThreshold: 40
+            httpGet:
+              path: /healthz
+              port: 8080
+            periodSeconds: 2
+            timeoutSeconds: 2
+          volumeMounts:
+            - mountPath: /tmp
+              name: tmp
+            - mountPath: /db-ca
+              name: db-ca
+              readOnly: true
+      enableServiceLinks: false
+      securityContext:
+        fsGroup: 1000
+        runAsNonRoot: true
+        runAsUser: 1000
+        seccompProfile:
+          type: RuntimeDefault
+      serviceAccountName: order-api
+      terminationGracePeriodSeconds: 30
+      topologySpreadConstraints:
+        - labelSelector:
+            matchLabels:
+              app.kubernetes.io/name: order-api
+          maxSkew: 1
+          topologyKey: kubernetes.io/hostname
+          whenUnsatisfiable: ScheduleAnyway
+      volumes:
+        - emptyDir:
+            sizeLimit: 64Mi
+          name: tmp
+        - name: db-ca
+          secret:
+            items:
+              - key: ca.crt
+                path: ca.crt
+            secretName: postgres-ca
 ---
-{
-  "apiVersion": "v1",
-  "kind": "Service",
-  "metadata": {
-    "name": "order-api",
-    "namespace": "rabbitlab"
-  },
-  "spec": {
-    "ports": [
-      {
-        "name": "http",
-        "port": 8080,
-        "targetPort": "http"
-      }
-    ],
-    "selector": {
-      "app.kubernetes.io/name": "order-api"
-    },
-    "type": "ClusterIP"
-  }
-}
+apiVersion: v1
+kind: Service
+metadata:
+  name: order-api
+  namespace: rabbitlab
+spec:
+  ports:
+    - name: http
+      port: 8080
+      targetPort: http
+  selector:
+    app.kubernetes.io/name: order-api
+  type: ClusterIP
 ---
-{
-  "apiVersion": "policy/v1",
-  "kind": "PodDisruptionBudget",
-  "metadata": {
-    "name": "order-api",
-    "namespace": "rabbitlab"
-  },
-  "spec": {
-    "minAvailable": 1,
-    "selector": {
-      "matchLabels": {
-        "app.kubernetes.io/name": "order-api"
-      }
-    }
-  }
-}
+apiVersion: policy/v1
+kind: PodDisruptionBudget
+metadata:
+  name: order-api
+  namespace: rabbitlab
+spec:
+  minAvailable: 1
+  selector:
+    matchLabels:
+      app.kubernetes.io/name: order-api
 ---
-{
-  "apiVersion": "v1",
-  "automountServiceAccountToken": false,
-  "kind": "ServiceAccount",
-  "metadata": {
-    "name": "order-worker",
-    "namespace": "rabbitlab"
-  }
-}
+apiVersion: v1
+automountServiceAccountToken: false
+kind: ServiceAccount
+metadata:
+  name: order-worker
+  namespace: rabbitlab
 ---
-{
-  "apiVersion": "apps/v1",
-  "kind": "Deployment",
-  "metadata": {
-    "name": "order-worker",
-    "namespace": "rabbitlab"
-  },
-  "spec": {
-    "replicas": 1,
-    "selector": {
-      "matchLabels": {
-        "app.kubernetes.io/name": "order-worker"
-      }
-    },
-    "strategy": {
-      "rollingUpdate": {
-        "maxSurge": 1,
-        "maxUnavailable": 0
-      },
-      "type": "RollingUpdate"
-    },
-    "template": {
-      "metadata": {
-        "labels": {
-          "app.kubernetes.io/name": "order-worker"
-        }
-      },
-      "spec": {
-        "automountServiceAccountToken": false,
-        "containers": [
-          {
-            "env": [
-              {
-                "name": "ROLE",
-                "value": "order-worker"
-              },
-              {
-                "name": "OTEL_EXPORTER_OTLP_ENDPOINT",
-                "value": "http://alloy.observability.svc:4318"
-              },
-              {
-                "name": "METRICS_PORT",
-                "value": "9090"
-              },
-              {
-                "name": "DATABASE_URL",
-                "valueFrom": {
-                  "secretKeyRef": {
-                    "key": "url",
-                    "name": "db-order"
-                  }
-                }
-              },
-              {
-                "name": "AMQP_URL",
-                "valueFrom": {
-                  "secretKeyRef": {
-                    "key": "url",
-                    "name": "amqp-order-consumer"
-                  }
-                }
-              },
-              {
-                "name": "AMQP_CA_FILE",
-                "value": "/trust/ca.crt"
-              },
-              {
-                "name": "SSL_CERT_FILE",
-                "value": "/trust/ca.crt"
-              }
-            ],
-            "image": "rabbitlab.local/node",
-            "imagePullPolicy": "IfNotPresent",
-            "livenessProbe": {
-              "failureThreshold": 3,
-              "httpGet": {
-                "path": "/healthz",
-                "port": "metrics"
-              },
-              "periodSeconds": 10,
-              "timeoutSeconds": 2
-            },
-            "name": "order-worker",
-            "ports": [
-              {
-                "containerPort": 9090,
-                "name": "metrics"
-              }
-            ],
-            "readinessProbe": {
-              "failureThreshold": 3,
-              "httpGet": {
-                "path": "/readyz",
-                "port": "metrics"
-              },
-              "periodSeconds": 3,
-              "timeoutSeconds": 2
-            },
-            "resources": {
-              "limits": {
-                "cpu": "500m",
-                "ephemeral-storage": "128Mi",
-                "memory": "256Mi"
-              },
-              "requests": {
-                "cpu": "80m",
-                "ephemeral-storage": "32Mi",
-                "memory": "160Mi"
-              }
-            },
-            "securityContext": {
-              "allowPrivilegeEscalation": false,
-              "capabilities": {
-                "drop": [
-                  "ALL"
-                ]
-              },
-              "readOnlyRootFilesystem": true
-            },
-            "startupProbe": {
-              "failureThreshold": 40,
-              "httpGet": {
-                "path": "/healthz",
-                "port": "metrics"
-              },
-              "periodSeconds": 2,
-              "timeoutSeconds": 2
-            },
-            "volumeMounts": [
-              {
-                "mountPath": "/tmp",
-                "name": "tmp"
-              },
-              {
-                "mountPath": "/db-ca",
-                "name": "db-ca",
-                "readOnly": true
-              },
-              {
-                "mountPath": "/trust",
-                "name": "ca",
-                "readOnly": true
-              }
-            ]
-          }
-        ],
-        "enableServiceLinks": false,
-        "securityContext": {
-          "fsGroup": 1000,
-          "runAsNonRoot": true,
-          "runAsUser": 1000,
-          "seccompProfile": {
-            "type": "RuntimeDefault"
-          }
-        },
-        "serviceAccountName": "order-worker",
-        "terminationGracePeriodSeconds": 30,
-        "volumes": [
-          {
-            "emptyDir": {
-              "sizeLimit": "64Mi"
-            },
-            "name": "tmp"
-          },
-          {
-            "name": "db-ca",
-            "secret": {
-              "items": [
-                {
-                  "key": "ca.crt",
-                  "path": "ca.crt"
-                }
-              ],
-              "secretName": "postgres-ca"
-            }
-          },
-          {
-            "configMap": {
-              "name": "rabbitlab-trust"
-            },
-            "name": "ca"
-          }
-        ]
-      }
-    }
-  }
-}
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: order-worker
+  namespace: rabbitlab
+spec:
+  replicas: 1
+  selector:
+    matchLabels:
+      app.kubernetes.io/name: order-worker
+  strategy:
+    rollingUpdate:
+      maxSurge: 1
+      maxUnavailable: 0
+    type: RollingUpdate
+  template:
+    metadata:
+      labels:
+        app.kubernetes.io/name: order-worker
+    spec:
+      automountServiceAccountToken: false
+      containers:
+        - env:
+            - name: ROLE
+              value: order-worker
+            - name: OTEL_EXPORTER_OTLP_ENDPOINT
+              value: http://alloy.observability.svc:4318
+            - name: METRICS_PORT
+              value: "9090"
+            - name: DATABASE_URL
+              valueFrom:
+                secretKeyRef:
+                  key: url
+                  name: db-order
+            - name: AMQP_URL
+              valueFrom:
+                secretKeyRef:
+                  key: url
+                  name: amqp-order-consumer
+            - name: AMQP_CA_FILE
+              value: /trust/ca.crt
+            - name: SSL_CERT_FILE
+              value: /trust/ca.crt
+          image: rabbitlab.local/node
+          imagePullPolicy: IfNotPresent
+          livenessProbe:
+            failureThreshold: 3
+            httpGet:
+              path: /healthz
+              port: metrics
+            periodSeconds: 10
+            timeoutSeconds: 2
+          name: order-worker
+          ports:
+            - containerPort: 9090
+              name: metrics
+          readinessProbe:
+            failureThreshold: 3
+            httpGet:
+              path: /readyz
+              port: metrics
+            periodSeconds: 3
+            timeoutSeconds: 2
+          resources:
+            limits:
+              cpu: 500m
+              ephemeral-storage: 128Mi
+              memory: 256Mi
+            requests:
+              cpu: 80m
+              ephemeral-storage: 32Mi
+              memory: 160Mi
+          securityContext:
+            allowPrivilegeEscalation: false
+            capabilities:
+              drop:
+                - ALL
+            readOnlyRootFilesystem: true
+          startupProbe:
+            failureThreshold: 40
+            httpGet:
+              path: /healthz
+              port: metrics
+            periodSeconds: 2
+            timeoutSeconds: 2
+          volumeMounts:
+            - mountPath: /tmp
+              name: tmp
+            - mountPath: /db-ca
+              name: db-ca
+              readOnly: true
+            - mountPath: /trust
+              name: ca
+              readOnly: true
+      enableServiceLinks: false
+      securityContext:
+        fsGroup: 1000
+        runAsNonRoot: true
+        runAsUser: 1000
+        seccompProfile:
+          type: RuntimeDefault
+      serviceAccountName: order-worker
+      terminationGracePeriodSeconds: 30
+      volumes:
+        - emptyDir:
+            sizeLimit: 64Mi
+          name: tmp
+        - name: db-ca
+          secret:
+            items:
+              - key: ca.crt
+                path: ca.crt
+            secretName: postgres-ca
+        - configMap:
+            name: rabbitlab-trust
+          name: ca
 ---
-{
-  "apiVersion": "v1",
-  "automountServiceAccountToken": false,
-  "kind": "ServiceAccount",
-  "metadata": {
-    "name": "order-relay",
-    "namespace": "rabbitlab"
-  }
-}
+apiVersion: v1
+automountServiceAccountToken: false
+kind: ServiceAccount
+metadata:
+  name: order-relay
+  namespace: rabbitlab
 ---
-{
-  "apiVersion": "apps/v1",
-  "kind": "Deployment",
-  "metadata": {
-    "name": "order-relay",
-    "namespace": "rabbitlab"
-  },
-  "spec": {
-    "replicas": 1,
-    "selector": {
-      "matchLabels": {
-        "app.kubernetes.io/name": "order-relay"
-      }
-    },
-    "strategy": {
-      "rollingUpdate": {
-        "maxSurge": 1,
-        "maxUnavailable": 0
-      },
-      "type": "RollingUpdate"
-    },
-    "template": {
-      "metadata": {
-        "labels": {
-          "app.kubernetes.io/name": "order-relay"
-        }
-      },
-      "spec": {
-        "automountServiceAccountToken": false,
-        "containers": [
-          {
-            "env": [
-              {
-                "name": "ROLE",
-                "value": "order-relay"
-              },
-              {
-                "name": "OTEL_EXPORTER_OTLP_ENDPOINT",
-                "value": "http://alloy.observability.svc:4318"
-              },
-              {
-                "name": "METRICS_PORT",
-                "value": "9090"
-              },
-              {
-                "name": "DATABASE_URL",
-                "valueFrom": {
-                  "secretKeyRef": {
-                    "key": "url",
-                    "name": "db-order"
-                  }
-                }
-              },
-              {
-                "name": "AMQP_PUBLISH_URL",
-                "valueFrom": {
-                  "secretKeyRef": {
-                    "key": "url",
-                    "name": "amqp-order-publisher"
-                  }
-                }
-              },
-              {
-                "name": "AMQP_CA_FILE",
-                "value": "/trust/ca.crt"
-              },
-              {
-                "name": "SSL_CERT_FILE",
-                "value": "/trust/ca.crt"
-              }
-            ],
-            "image": "rabbitlab.local/node",
-            "imagePullPolicy": "IfNotPresent",
-            "livenessProbe": {
-              "failureThreshold": 3,
-              "httpGet": {
-                "path": "/healthz",
-                "port": "metrics"
-              },
-              "periodSeconds": 10,
-              "timeoutSeconds": 2
-            },
-            "name": "order-relay",
-            "ports": [
-              {
-                "containerPort": 9090,
-                "name": "metrics"
-              }
-            ],
-            "readinessProbe": {
-              "failureThreshold": 3,
-              "httpGet": {
-                "path": "/readyz",
-                "port": "metrics"
-              },
-              "periodSeconds": 3,
-              "timeoutSeconds": 2
-            },
-            "resources": {
-              "limits": {
-                "cpu": "500m",
-                "ephemeral-storage": "128Mi",
-                "memory": "256Mi"
-              },
-              "requests": {
-                "cpu": "80m",
-                "ephemeral-storage": "32Mi",
-                "memory": "160Mi"
-              }
-            },
-            "securityContext": {
-              "allowPrivilegeEscalation": false,
-              "capabilities": {
-                "drop": [
-                  "ALL"
-                ]
-              },
-              "readOnlyRootFilesystem": true
-            },
-            "startupProbe": {
-              "failureThreshold": 40,
-              "httpGet": {
-                "path": "/healthz",
-                "port": "metrics"
-              },
-              "periodSeconds": 2,
-              "timeoutSeconds": 2
-            },
-            "volumeMounts": [
-              {
-                "mountPath": "/tmp",
-                "name": "tmp"
-              },
-              {
-                "mountPath": "/db-ca",
-                "name": "db-ca",
-                "readOnly": true
-              },
-              {
-                "mountPath": "/trust",
-                "name": "ca",
-                "readOnly": true
-              }
-            ]
-          }
-        ],
-        "enableServiceLinks": false,
-        "securityContext": {
-          "fsGroup": 1000,
-          "runAsNonRoot": true,
-          "runAsUser": 1000,
-          "seccompProfile": {
-            "type": "RuntimeDefault"
-          }
-        },
-        "serviceAccountName": "order-relay",
-        "terminationGracePeriodSeconds": 30,
-        "volumes": [
-          {
-            "emptyDir": {
-              "sizeLimit": "64Mi"
-            },
-            "name": "tmp"
-          },
-          {
-            "name": "db-ca",
-            "secret": {
-              "items": [
-                {
-                  "key": "ca.crt",
-                  "path": "ca.crt"
-                }
-              ],
-              "secretName": "postgres-ca"
-            }
-          },
-          {
-            "configMap": {
-              "name": "rabbitlab-trust"
-            },
-            "name": "ca"
-          }
-        ]
-      }
-    }
-  }
-}
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: order-relay
+  namespace: rabbitlab
+spec:
+  replicas: 1
+  selector:
+    matchLabels:
+      app.kubernetes.io/name: order-relay
+  strategy:
+    rollingUpdate:
+      maxSurge: 1
+      maxUnavailable: 0
+    type: RollingUpdate
+  template:
+    metadata:
+      labels:
+        app.kubernetes.io/name: order-relay
+    spec:
+      automountServiceAccountToken: false
+      containers:
+        - env:
+            - name: ROLE
+              value: order-relay
+            - name: OTEL_EXPORTER_OTLP_ENDPOINT
+              value: http://alloy.observability.svc:4318
+            - name: METRICS_PORT
+              value: "9090"
+            - name: DATABASE_URL
+              valueFrom:
+                secretKeyRef:
+                  key: url
+                  name: db-order
+            - name: AMQP_PUBLISH_URL
+              valueFrom:
+                secretKeyRef:
+                  key: url
+                  name: amqp-order-publisher
+            - name: AMQP_CA_FILE
+              value: /trust/ca.crt
+            - name: SSL_CERT_FILE
+              value: /trust/ca.crt
+          image: rabbitlab.local/node
+          imagePullPolicy: IfNotPresent
+          livenessProbe:
+            failureThreshold: 3
+            httpGet:
+              path: /healthz
+              port: metrics
+            periodSeconds: 10
+            timeoutSeconds: 2
+          name: order-relay
+          ports:
+            - containerPort: 9090
+              name: metrics
+          readinessProbe:
+            failureThreshold: 3
+            httpGet:
+              path: /readyz
+              port: metrics
+            periodSeconds: 3
+            timeoutSeconds: 2
+          resources:
+            limits:
+              cpu: 500m
+              ephemeral-storage: 128Mi
+              memory: 256Mi
+            requests:
+              cpu: 80m
+              ephemeral-storage: 32Mi
+              memory: 160Mi
+          securityContext:
+            allowPrivilegeEscalation: false
+            capabilities:
+              drop:
+                - ALL
+            readOnlyRootFilesystem: true
+          startupProbe:
+            failureThreshold: 40
+            httpGet:
+              path: /healthz
+              port: metrics
+            periodSeconds: 2
+            timeoutSeconds: 2
+          volumeMounts:
+            - mountPath: /tmp
+              name: tmp
+            - mountPath: /db-ca
+              name: db-ca
+              readOnly: true
+            - mountPath: /trust
+              name: ca
+              readOnly: true
+      enableServiceLinks: false
+      securityContext:
+        fsGroup: 1000
+        runAsNonRoot: true
+        runAsUser: 1000
+        seccompProfile:
+          type: RuntimeDefault
+      serviceAccountName: order-relay
+      terminationGracePeriodSeconds: 30
+      volumes:
+        - emptyDir:
+            sizeLimit: 64Mi
+          name: tmp
+        - name: db-ca
+          secret:
+            items:
+              - key: ca.crt
+                path: ca.crt
+            secretName: postgres-ca
+        - configMap:
+            name: rabbitlab-trust
+          name: ca
 ---
-{
-  "apiVersion": "v1",
-  "automountServiceAccountToken": false,
-  "kind": "ServiceAccount",
-  "metadata": {
-    "name": "inventory",
-    "namespace": "rabbitlab"
-  }
-}
+apiVersion: v1
+automountServiceAccountToken: false
+kind: ServiceAccount
+metadata:
+  name: inventory
+  namespace: rabbitlab
 ---
-{
-  "apiVersion": "apps/v1",
-  "kind": "Deployment",
-  "metadata": {
-    "name": "inventory",
-    "namespace": "rabbitlab"
-  },
-  "spec": {
-    "selector": {
-      "matchLabels": {
-        "app.kubernetes.io/name": "inventory"
-      }
-    },
-    "strategy": {
-      "rollingUpdate": {
-        "maxSurge": 1,
-        "maxUnavailable": 0
-      },
-      "type": "RollingUpdate"
-    },
-    "template": {
-      "metadata": {
-        "labels": {
-          "app.kubernetes.io/name": "inventory"
-        }
-      },
-      "spec": {
-        "automountServiceAccountToken": false,
-        "containers": [
-          {
-            "env": [
-              {
-                "name": "ROLE",
-                "value": "inventory"
-              },
-              {
-                "name": "OTEL_EXPORTER_OTLP_ENDPOINT",
-                "value": "http://alloy.observability.svc:4318"
-              },
-              {
-                "name": "METRICS_PORT",
-                "value": "9090"
-              },
-              {
-                "name": "DATABASE_URL",
-                "valueFrom": {
-                  "secretKeyRef": {
-                    "key": "url",
-                    "name": "db-inventory"
-                  }
-                }
-              },
-              {
-                "name": "AMQP_URL",
-                "valueFrom": {
-                  "secretKeyRef": {
-                    "key": "url",
-                    "name": "amqp-inventory-consumer"
-                  }
-                }
-              },
-              {
-                "name": "AMQP_PUBLISH_URL",
-                "valueFrom": {
-                  "secretKeyRef": {
-                    "key": "url",
-                    "name": "amqp-inventory-publisher"
-                  }
-                }
-              },
-              {
-                "name": "AMQP_CA_FILE",
-                "value": "/trust/ca.crt"
-              },
-              {
-                "name": "SSL_CERT_FILE",
-                "value": "/trust/ca.crt"
-              }
-            ],
-            "image": "rabbitlab.local/go",
-            "imagePullPolicy": "IfNotPresent",
-            "livenessProbe": {
-              "failureThreshold": 3,
-              "httpGet": {
-                "path": "/healthz",
-                "port": 8080
-              },
-              "periodSeconds": 15,
-              "timeoutSeconds": 2
-            },
-            "name": "inventory",
-            "ports": [
-              {
-                "containerPort": 8080,
-                "name": "http"
-              },
-              {
-                "containerPort": 9090,
-                "name": "metrics"
-              }
-            ],
-            "readinessProbe": {
-              "failureThreshold": 3,
-              "httpGet": {
-                "path": "/readyz",
-                "port": 8080
-              },
-              "periodSeconds": 2,
-              "timeoutSeconds": 2
-            },
-            "resources": {
-              "limits": {
-                "cpu": "500m",
-                "ephemeral-storage": "128Mi",
-                "memory": "256Mi"
-              },
-              "requests": {
-                "cpu": "80m",
-                "ephemeral-storage": "32Mi",
-                "memory": "96Mi"
-              }
-            },
-            "securityContext": {
-              "allowPrivilegeEscalation": false,
-              "capabilities": {
-                "drop": [
-                  "ALL"
-                ]
-              },
-              "readOnlyRootFilesystem": true
-            },
-            "startupProbe": {
-              "failureThreshold": 40,
-              "httpGet": {
-                "path": "/healthz",
-                "port": 8080
-              },
-              "periodSeconds": 2,
-              "timeoutSeconds": 2
-            },
-            "volumeMounts": [
-              {
-                "mountPath": "/tmp",
-                "name": "tmp"
-              },
-              {
-                "mountPath": "/db-ca",
-                "name": "db-ca",
-                "readOnly": true
-              },
-              {
-                "mountPath": "/trust",
-                "name": "ca",
-                "readOnly": true
-              }
-            ]
-          }
-        ],
-        "enableServiceLinks": false,
-        "securityContext": {
-          "fsGroup": 10001,
-          "runAsNonRoot": true,
-          "runAsUser": 10001,
-          "seccompProfile": {
-            "type": "RuntimeDefault"
-          }
-        },
-        "serviceAccountName": "inventory",
-        "terminationGracePeriodSeconds": 30,
-        "volumes": [
-          {
-            "emptyDir": {
-              "sizeLimit": "64Mi"
-            },
-            "name": "tmp"
-          },
-          {
-            "name": "db-ca",
-            "secret": {
-              "items": [
-                {
-                  "key": "ca.crt",
-                  "path": "ca.crt"
-                }
-              ],
-              "secretName": "postgres-ca"
-            }
-          },
-          {
-            "configMap": {
-              "name": "rabbitlab-trust"
-            },
-            "name": "ca"
-          }
-        ]
-      }
-    }
-  }
-}
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: inventory
+  namespace: rabbitlab
+spec:
+  selector:
+    matchLabels:
+      app.kubernetes.io/name: inventory
+  strategy:
+    rollingUpdate:
+      maxSurge: 1
+      maxUnavailable: 0
+    type: RollingUpdate
+  template:
+    metadata:
+      labels:
+        app.kubernetes.io/name: inventory
+    spec:
+      automountServiceAccountToken: false
+      containers:
+        - env:
+            - name: ROLE
+              value: inventory
+            - name: OTEL_EXPORTER_OTLP_ENDPOINT
+              value: http://alloy.observability.svc:4318
+            - name: METRICS_PORT
+              value: "9090"
+            - name: DATABASE_URL
+              valueFrom:
+                secretKeyRef:
+                  key: url
+                  name: db-inventory
+            - name: AMQP_URL
+              valueFrom:
+                secretKeyRef:
+                  key: url
+                  name: amqp-inventory-consumer
+            - name: AMQP_PUBLISH_URL
+              valueFrom:
+                secretKeyRef:
+                  key: url
+                  name: amqp-inventory-publisher
+            - name: AMQP_CA_FILE
+              value: /trust/ca.crt
+            - name: SSL_CERT_FILE
+              value: /trust/ca.crt
+          image: rabbitlab.local/go
+          imagePullPolicy: IfNotPresent
+          livenessProbe:
+            failureThreshold: 3
+            httpGet:
+              path: /healthz
+              port: 8080
+            periodSeconds: 15
+            timeoutSeconds: 2
+          name: inventory
+          ports:
+            - containerPort: 8080
+              name: http
+            - containerPort: 9090
+              name: metrics
+          readinessProbe:
+            failureThreshold: 3
+            httpGet:
+              path: /readyz
+              port: 8080
+            periodSeconds: 2
+            timeoutSeconds: 2
+          resources:
+            limits:
+              cpu: 500m
+              ephemeral-storage: 128Mi
+              memory: 256Mi
+            requests:
+              cpu: 80m
+              ephemeral-storage: 32Mi
+              memory: 96Mi
+          securityContext:
+            allowPrivilegeEscalation: false
+            capabilities:
+              drop:
+                - ALL
+            readOnlyRootFilesystem: true
+          startupProbe:
+            failureThreshold: 40
+            httpGet:
+              path: /healthz
+              port: 8080
+            periodSeconds: 2
+            timeoutSeconds: 2
+          volumeMounts:
+            - mountPath: /tmp
+              name: tmp
+            - mountPath: /db-ca
+              name: db-ca
+              readOnly: true
+            - mountPath: /trust
+              name: ca
+              readOnly: true
+      enableServiceLinks: false
+      securityContext:
+        fsGroup: 10001
+        runAsNonRoot: true
+        runAsUser: 10001
+        seccompProfile:
+          type: RuntimeDefault
+      serviceAccountName: inventory
+      terminationGracePeriodSeconds: 30
+      volumes:
+        - emptyDir:
+            sizeLimit: 64Mi
+          name: tmp
+        - name: db-ca
+          secret:
+            items:
+              - key: ca.crt
+                path: ca.crt
+            secretName: postgres-ca
+        - configMap:
+            name: rabbitlab-trust
+          name: ca
 ---
-{
-  "apiVersion": "v1",
-  "kind": "Service",
-  "metadata": {
-    "name": "inventory",
-    "namespace": "rabbitlab"
-  },
-  "spec": {
-    "ports": [
-      {
-        "name": "http",
-        "port": 8080,
-        "targetPort": "http"
-      }
-    ],
-    "selector": {
-      "app.kubernetes.io/name": "inventory"
-    },
-    "type": "ClusterIP"
-  }
-}
+apiVersion: v1
+kind: Service
+metadata:
+  name: inventory
+  namespace: rabbitlab
+spec:
+  ports:
+    - name: http
+      port: 8080
+      targetPort: http
+  selector:
+    app.kubernetes.io/name: inventory
+  type: ClusterIP
 ---
-{
-  "apiVersion": "v1",
-  "automountServiceAccountToken": false,
-  "kind": "ServiceAccount",
-  "metadata": {
-    "name": "payment",
-    "namespace": "rabbitlab"
-  }
-}
+apiVersion: v1
+automountServiceAccountToken: false
+kind: ServiceAccount
+metadata:
+  name: payment
+  namespace: rabbitlab
 ---
-{
-  "apiVersion": "apps/v1",
-  "kind": "Deployment",
-  "metadata": {
-    "name": "payment",
-    "namespace": "rabbitlab"
-  },
-  "spec": {
-    "replicas": 1,
-    "selector": {
-      "matchLabels": {
-        "app.kubernetes.io/name": "payment"
-      }
-    },
-    "strategy": {
-      "rollingUpdate": {
-        "maxSurge": 1,
-        "maxUnavailable": 0
-      },
-      "type": "RollingUpdate"
-    },
-    "template": {
-      "metadata": {
-        "labels": {
-          "app.kubernetes.io/name": "payment"
-        }
-      },
-      "spec": {
-        "automountServiceAccountToken": false,
-        "containers": [
-          {
-            "env": [
-              {
-                "name": "ROLE",
-                "value": "payment"
-              },
-              {
-                "name": "OTEL_EXPORTER_OTLP_ENDPOINT",
-                "value": "http://alloy.observability.svc:4318"
-              },
-              {
-                "name": "METRICS_PORT",
-                "value": "9090"
-              },
-              {
-                "name": "DATABASE_URL",
-                "valueFrom": {
-                  "secretKeyRef": {
-                    "key": "url",
-                    "name": "db-payment"
-                  }
-                }
-              },
-              {
-                "name": "AMQP_URL",
-                "valueFrom": {
-                  "secretKeyRef": {
-                    "key": "url",
-                    "name": "amqp-payment-consumer"
-                  }
-                }
-              },
-              {
-                "name": "AMQP_PUBLISH_URL",
-                "valueFrom": {
-                  "secretKeyRef": {
-                    "key": "url",
-                    "name": "amqp-payment-publisher"
-                  }
-                }
-              },
-              {
-                "name": "AMQP_CA_FILE",
-                "value": "/trust/ca.crt"
-              },
-              {
-                "name": "SSL_CERT_FILE",
-                "value": "/trust/ca.crt"
-              },
-              {
-                "name": "PROVIDER_URL",
-                "value": "http://rabbitlab-nginx.rabbitlab.svc:80"
-              }
-            ],
-            "image": "rabbitlab.local/payment",
-            "imagePullPolicy": "IfNotPresent",
-            "livenessProbe": {
-              "failureThreshold": 3,
-              "httpGet": {
-                "path": "/healthz",
-                "port": 8080
-              },
-              "periodSeconds": 15,
-              "timeoutSeconds": 2
-            },
-            "name": "payment",
-            "ports": [
-              {
-                "containerPort": 8080,
-                "name": "http"
-              },
-              {
-                "containerPort": 9090,
-                "name": "metrics"
-              }
-            ],
-            "readinessProbe": {
-              "failureThreshold": 3,
-              "httpGet": {
-                "path": "/readyz",
-                "port": 8080
-              },
-              "periodSeconds": 2,
-              "timeoutSeconds": 2
-            },
-            "resources": {
-              "limits": {
-                "cpu": "500m",
-                "ephemeral-storage": "128Mi",
-                "memory": "256Mi"
-              },
-              "requests": {
-                "cpu": "80m",
-                "ephemeral-storage": "32Mi",
-                "memory": "96Mi"
-              }
-            },
-            "securityContext": {
-              "allowPrivilegeEscalation": false,
-              "capabilities": {
-                "drop": [
-                  "ALL"
-                ]
-              },
-              "readOnlyRootFilesystem": true
-            },
-            "startupProbe": {
-              "failureThreshold": 40,
-              "httpGet": {
-                "path": "/healthz",
-                "port": 8080
-              },
-              "periodSeconds": 2,
-              "timeoutSeconds": 2
-            },
-            "volumeMounts": [
-              {
-                "mountPath": "/tmp",
-                "name": "tmp"
-              },
-              {
-                "mountPath": "/db-ca",
-                "name": "db-ca",
-                "readOnly": true
-              },
-              {
-                "mountPath": "/trust",
-                "name": "ca",
-                "readOnly": true
-              }
-            ]
-          }
-        ],
-        "enableServiceLinks": false,
-        "securityContext": {
-          "fsGroup": 10001,
-          "runAsNonRoot": true,
-          "runAsUser": 10001,
-          "seccompProfile": {
-            "type": "RuntimeDefault"
-          }
-        },
-        "serviceAccountName": "payment",
-        "terminationGracePeriodSeconds": 30,
-        "volumes": [
-          {
-            "emptyDir": {
-              "sizeLimit": "64Mi"
-            },
-            "name": "tmp"
-          },
-          {
-            "name": "db-ca",
-            "secret": {
-              "items": [
-                {
-                  "key": "ca.crt",
-                  "path": "ca.crt"
-                }
-              ],
-              "secretName": "postgres-ca"
-            }
-          },
-          {
-            "configMap": {
-              "name": "rabbitlab-trust"
-            },
-            "name": "ca"
-          }
-        ]
-      }
-    }
-  }
-}
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: payment
+  namespace: rabbitlab
+spec:
+  replicas: 1
+  selector:
+    matchLabels:
+      app.kubernetes.io/name: payment
+  strategy:
+    rollingUpdate:
+      maxSurge: 1
+      maxUnavailable: 0
+    type: RollingUpdate
+  template:
+    metadata:
+      labels:
+        app.kubernetes.io/name: payment
+    spec:
+      automountServiceAccountToken: false
+      containers:
+        - env:
+            - name: ROLE
+              value: payment
+            - name: OTEL_EXPORTER_OTLP_ENDPOINT
+              value: http://alloy.observability.svc:4318
+            - name: METRICS_PORT
+              value: "9090"
+            - name: DATABASE_URL
+              valueFrom:
+                secretKeyRef:
+                  key: url
+                  name: db-payment
+            - name: AMQP_URL
+              valueFrom:
+                secretKeyRef:
+                  key: url
+                  name: amqp-payment-consumer
+            - name: AMQP_PUBLISH_URL
+              valueFrom:
+                secretKeyRef:
+                  key: url
+                  name: amqp-payment-publisher
+            - name: AMQP_CA_FILE
+              value: /trust/ca.crt
+            - name: SSL_CERT_FILE
+              value: /trust/ca.crt
+            - name: PROVIDER_URL
+              value: http://rabbitlab-nginx.rabbitlab.svc:80
+          image: rabbitlab.local/payment
+          imagePullPolicy: IfNotPresent
+          livenessProbe:
+            failureThreshold: 3
+            httpGet:
+              path: /healthz
+              port: 8080
+            periodSeconds: 15
+            timeoutSeconds: 2
+          name: payment
+          ports:
+            - containerPort: 8080
+              name: http
+            - containerPort: 9090
+              name: metrics
+          readinessProbe:
+            failureThreshold: 3
+            httpGet:
+              path: /readyz
+              port: 8080
+            periodSeconds: 2
+            timeoutSeconds: 2
+          resources:
+            limits:
+              cpu: 500m
+              ephemeral-storage: 128Mi
+              memory: 256Mi
+            requests:
+              cpu: 80m
+              ephemeral-storage: 32Mi
+              memory: 96Mi
+          securityContext:
+            allowPrivilegeEscalation: false
+            capabilities:
+              drop:
+                - ALL
+            readOnlyRootFilesystem: true
+          startupProbe:
+            failureThreshold: 40
+            httpGet:
+              path: /healthz
+              port: 8080
+            periodSeconds: 2
+            timeoutSeconds: 2
+          volumeMounts:
+            - mountPath: /tmp
+              name: tmp
+            - mountPath: /db-ca
+              name: db-ca
+              readOnly: true
+            - mountPath: /trust
+              name: ca
+              readOnly: true
+      enableServiceLinks: false
+      securityContext:
+        fsGroup: 10001
+        runAsNonRoot: true
+        runAsUser: 10001
+        seccompProfile:
+          type: RuntimeDefault
+      serviceAccountName: payment
+      terminationGracePeriodSeconds: 30
+      volumes:
+        - emptyDir:
+            sizeLimit: 64Mi
+          name: tmp
+        - name: db-ca
+          secret:
+            items:
+              - key: ca.crt
+                path: ca.crt
+            secretName: postgres-ca
+        - configMap:
+            name: rabbitlab-trust
+          name: ca
 ---
-{
-  "apiVersion": "v1",
-  "kind": "Service",
-  "metadata": {
-    "name": "payment",
-    "namespace": "rabbitlab"
-  },
-  "spec": {
-    "ports": [
-      {
-        "name": "http",
-        "port": 8080,
-        "targetPort": "http"
-      }
-    ],
-    "selector": {
-      "app.kubernetes.io/name": "payment"
-    },
-    "type": "ClusterIP"
-  }
-}
+apiVersion: v1
+kind: Service
+metadata:
+  name: payment
+  namespace: rabbitlab
+spec:
+  ports:
+    - name: http
+      port: 8080
+      targetPort: http
+  selector:
+    app.kubernetes.io/name: payment
+  type: ClusterIP
 ---
-{
-  "apiVersion": "v1",
-  "automountServiceAccountToken": false,
-  "kind": "ServiceAccount",
-  "metadata": {
-    "name": "provider",
-    "namespace": "rabbitlab"
-  }
-}
+apiVersion: v1
+automountServiceAccountToken: false
+kind: ServiceAccount
+metadata:
+  name: provider
+  namespace: rabbitlab
 ---
-{
-  "apiVersion": "apps/v1",
-  "kind": "Deployment",
-  "metadata": {
-    "name": "provider",
-    "namespace": "rabbitlab"
-  },
-  "spec": {
-    "replicas": 1,
-    "selector": {
-      "matchLabels": {
-        "app.kubernetes.io/name": "provider"
-      }
-    },
-    "strategy": {
-      "rollingUpdate": {
-        "maxSurge": 1,
-        "maxUnavailable": 0
-      },
-      "type": "RollingUpdate"
-    },
-    "template": {
-      "metadata": {
-        "labels": {
-          "app.kubernetes.io/name": "provider"
-        }
-      },
-      "spec": {
-        "automountServiceAccountToken": false,
-        "containers": [
-          {
-            "env": [
-              {
-                "name": "ROLE",
-                "value": "provider"
-              },
-              {
-                "name": "OTEL_EXPORTER_OTLP_ENDPOINT",
-                "value": "http://alloy.observability.svc:4318"
-              },
-              {
-                "name": "METRICS_PORT",
-                "value": "9090"
-              },
-              {
-                "name": "DATABASE_URL",
-                "valueFrom": {
-                  "secretKeyRef": {
-                    "key": "url",
-                    "name": "db-provider"
-                  }
-                }
-              }
-            ],
-            "image": "rabbitlab.local/payment",
-            "imagePullPolicy": "IfNotPresent",
-            "livenessProbe": {
-              "failureThreshold": 3,
-              "httpGet": {
-                "path": "/healthz",
-                "port": 8080
-              },
-              "periodSeconds": 15,
-              "timeoutSeconds": 2
-            },
-            "name": "provider",
-            "ports": [
-              {
-                "containerPort": 8080,
-                "name": "http"
-              },
-              {
-                "containerPort": 9090,
-                "name": "metrics"
-              }
-            ],
-            "readinessProbe": {
-              "failureThreshold": 3,
-              "httpGet": {
-                "path": "/readyz",
-                "port": 8080
-              },
-              "periodSeconds": 2,
-              "timeoutSeconds": 2
-            },
-            "resources": {
-              "limits": {
-                "cpu": "500m",
-                "ephemeral-storage": "128Mi",
-                "memory": "256Mi"
-              },
-              "requests": {
-                "cpu": "80m",
-                "ephemeral-storage": "32Mi",
-                "memory": "96Mi"
-              }
-            },
-            "securityContext": {
-              "allowPrivilegeEscalation": false,
-              "capabilities": {
-                "drop": [
-                  "ALL"
-                ]
-              },
-              "readOnlyRootFilesystem": true
-            },
-            "startupProbe": {
-              "failureThreshold": 40,
-              "httpGet": {
-                "path": "/healthz",
-                "port": 8080
-              },
-              "periodSeconds": 2,
-              "timeoutSeconds": 2
-            },
-            "volumeMounts": [
-              {
-                "mountPath": "/tmp",
-                "name": "tmp"
-              },
-              {
-                "mountPath": "/db-ca",
-                "name": "db-ca",
-                "readOnly": true
-              }
-            ]
-          }
-        ],
-        "enableServiceLinks": false,
-        "securityContext": {
-          "fsGroup": 10001,
-          "runAsNonRoot": true,
-          "runAsUser": 10001,
-          "seccompProfile": {
-            "type": "RuntimeDefault"
-          }
-        },
-        "serviceAccountName": "provider",
-        "terminationGracePeriodSeconds": 30,
-        "volumes": [
-          {
-            "emptyDir": {
-              "sizeLimit": "64Mi"
-            },
-            "name": "tmp"
-          },
-          {
-            "name": "db-ca",
-            "secret": {
-              "items": [
-                {
-                  "key": "ca.crt",
-                  "path": "ca.crt"
-                }
-              ],
-              "secretName": "postgres-ca"
-            }
-          }
-        ]
-      }
-    }
-  }
-}
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: provider
+  namespace: rabbitlab
+spec:
+  replicas: 1
+  selector:
+    matchLabels:
+      app.kubernetes.io/name: provider
+  strategy:
+    rollingUpdate:
+      maxSurge: 1
+      maxUnavailable: 0
+    type: RollingUpdate
+  template:
+    metadata:
+      labels:
+        app.kubernetes.io/name: provider
+    spec:
+      automountServiceAccountToken: false
+      containers:
+        - env:
+            - name: ROLE
+              value: provider
+            - name: OTEL_EXPORTER_OTLP_ENDPOINT
+              value: http://alloy.observability.svc:4318
+            - name: METRICS_PORT
+              value: "9090"
+            - name: DATABASE_URL
+              valueFrom:
+                secretKeyRef:
+                  key: url
+                  name: db-provider
+          image: rabbitlab.local/payment
+          imagePullPolicy: IfNotPresent
+          livenessProbe:
+            failureThreshold: 3
+            httpGet:
+              path: /healthz
+              port: 8080
+            periodSeconds: 15
+            timeoutSeconds: 2
+          name: provider
+          ports:
+            - containerPort: 8080
+              name: http
+            - containerPort: 9090
+              name: metrics
+          readinessProbe:
+            failureThreshold: 3
+            httpGet:
+              path: /readyz
+              port: 8080
+            periodSeconds: 2
+            timeoutSeconds: 2
+          resources:
+            limits:
+              cpu: 500m
+              ephemeral-storage: 128Mi
+              memory: 256Mi
+            requests:
+              cpu: 80m
+              ephemeral-storage: 32Mi
+              memory: 96Mi
+          securityContext:
+            allowPrivilegeEscalation: false
+            capabilities:
+              drop:
+                - ALL
+            readOnlyRootFilesystem: true
+          startupProbe:
+            failureThreshold: 40
+            httpGet:
+              path: /healthz
+              port: 8080
+            periodSeconds: 2
+            timeoutSeconds: 2
+          volumeMounts:
+            - mountPath: /tmp
+              name: tmp
+            - mountPath: /db-ca
+              name: db-ca
+              readOnly: true
+      enableServiceLinks: false
+      securityContext:
+        fsGroup: 10001
+        runAsNonRoot: true
+        runAsUser: 10001
+        seccompProfile:
+          type: RuntimeDefault
+      serviceAccountName: provider
+      terminationGracePeriodSeconds: 30
+      volumes:
+        - emptyDir:
+            sizeLimit: 64Mi
+          name: tmp
+        - name: db-ca
+          secret:
+            items:
+              - key: ca.crt
+                path: ca.crt
+            secretName: postgres-ca
 ---
-{
-  "apiVersion": "v1",
-  "kind": "Service",
-  "metadata": {
-    "name": "provider",
-    "namespace": "rabbitlab"
-  },
-  "spec": {
-    "ports": [
-      {
-        "name": "http",
-        "port": 8080,
-        "targetPort": "http"
-      }
-    ],
-    "selector": {
-      "app.kubernetes.io/name": "provider"
-    },
-    "type": "ClusterIP"
-  }
-}
+apiVersion: v1
+kind: Service
+metadata:
+  name: provider
+  namespace: rabbitlab
+spec:
+  ports:
+    - name: http
+      port: 8080
+      targetPort: http
+  selector:
+    app.kubernetes.io/name: provider
+  type: ClusterIP
 ---
-{
-  "apiVersion": "v1",
-  "automountServiceAccountToken": false,
-  "kind": "ServiceAccount",
-  "metadata": {
-    "name": "audit",
-    "namespace": "rabbitlab"
-  }
-}
+apiVersion: v1
+automountServiceAccountToken: false
+kind: ServiceAccount
+metadata:
+  name: audit
+  namespace: rabbitlab
 ---
-{
-  "apiVersion": "apps/v1",
-  "kind": "Deployment",
-  "metadata": {
-    "name": "audit",
-    "namespace": "rabbitlab"
-  },
-  "spec": {
-    "replicas": 1,
-    "selector": {
-      "matchLabels": {
-        "app.kubernetes.io/name": "audit"
-      }
-    },
-    "strategy": {
-      "rollingUpdate": {
-        "maxSurge": 1,
-        "maxUnavailable": 0
-      },
-      "type": "RollingUpdate"
-    },
-    "template": {
-      "metadata": {
-        "labels": {
-          "app.kubernetes.io/name": "audit"
-        }
-      },
-      "spec": {
-        "automountServiceAccountToken": false,
-        "containers": [
-          {
-            "env": [
-              {
-                "name": "ROLE",
-                "value": "audit"
-              },
-              {
-                "name": "OTEL_EXPORTER_OTLP_ENDPOINT",
-                "value": "http://alloy.observability.svc:4318"
-              },
-              {
-                "name": "METRICS_PORT",
-                "value": "9090"
-              },
-              {
-                "name": "DATABASE_URL",
-                "valueFrom": {
-                  "secretKeyRef": {
-                    "key": "url",
-                    "name": "db-audit"
-                  }
-                }
-              },
-              {
-                "name": "AMQP_URL",
-                "valueFrom": {
-                  "secretKeyRef": {
-                    "key": "url",
-                    "name": "amqp-audit-consumer"
-                  }
-                }
-              },
-              {
-                "name": "AMQP_PUBLISH_URL",
-                "valueFrom": {
-                  "secretKeyRef": {
-                    "key": "url",
-                    "name": "amqp-audit-publisher"
-                  }
-                }
-              },
-              {
-                "name": "AMQP_CA_FILE",
-                "value": "/trust/ca.crt"
-              },
-              {
-                "name": "SSL_CERT_FILE",
-                "value": "/trust/ca.crt"
-              },
-              {
-                "name": "AUDIT_READ_DATABASE_URL",
-                "valueFrom": {
-                  "secretKeyRef": {
-                    "key": "url",
-                    "name": "db-audit-read"
-                  }
-                }
-              },
-              {
-                "name": "OPERATOR_TOKEN",
-                "valueFrom": {
-                  "secretKeyRef": {
-                    "key": "operator",
-                    "name": "order-auth"
-                  }
-                }
-              }
-            ],
-            "image": "rabbitlab.local/go",
-            "imagePullPolicy": "IfNotPresent",
-            "livenessProbe": {
-              "failureThreshold": 3,
-              "httpGet": {
-                "path": "/healthz",
-                "port": 8080
-              },
-              "periodSeconds": 15,
-              "timeoutSeconds": 2
-            },
-            "name": "audit",
-            "ports": [
-              {
-                "containerPort": 8080,
-                "name": "http"
-              },
-              {
-                "containerPort": 9090,
-                "name": "metrics"
-              }
-            ],
-            "readinessProbe": {
-              "failureThreshold": 3,
-              "httpGet": {
-                "path": "/readyz",
-                "port": 8080
-              },
-              "periodSeconds": 2,
-              "timeoutSeconds": 2
-            },
-            "resources": {
-              "limits": {
-                "cpu": "500m",
-                "ephemeral-storage": "128Mi",
-                "memory": "256Mi"
-              },
-              "requests": {
-                "cpu": "80m",
-                "ephemeral-storage": "32Mi",
-                "memory": "96Mi"
-              }
-            },
-            "securityContext": {
-              "allowPrivilegeEscalation": false,
-              "capabilities": {
-                "drop": [
-                  "ALL"
-                ]
-              },
-              "readOnlyRootFilesystem": true
-            },
-            "startupProbe": {
-              "failureThreshold": 40,
-              "httpGet": {
-                "path": "/healthz",
-                "port": 8080
-              },
-              "periodSeconds": 2,
-              "timeoutSeconds": 2
-            },
-            "volumeMounts": [
-              {
-                "mountPath": "/tmp",
-                "name": "tmp"
-              },
-              {
-                "mountPath": "/db-ca",
-                "name": "db-ca",
-                "readOnly": true
-              },
-              {
-                "mountPath": "/trust",
-                "name": "ca",
-                "readOnly": true
-              }
-            ]
-          }
-        ],
-        "enableServiceLinks": false,
-        "securityContext": {
-          "fsGroup": 10001,
-          "runAsNonRoot": true,
-          "runAsUser": 10001,
-          "seccompProfile": {
-            "type": "RuntimeDefault"
-          }
-        },
-        "serviceAccountName": "audit",
-        "terminationGracePeriodSeconds": 30,
-        "volumes": [
-          {
-            "emptyDir": {
-              "sizeLimit": "64Mi"
-            },
-            "name": "tmp"
-          },
-          {
-            "name": "db-ca",
-            "secret": {
-              "items": [
-                {
-                  "key": "ca.crt",
-                  "path": "ca.crt"
-                }
-              ],
-              "secretName": "postgres-ca"
-            }
-          },
-          {
-            "configMap": {
-              "name": "rabbitlab-trust"
-            },
-            "name": "ca"
-          }
-        ]
-      }
-    }
-  }
-}
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: audit
+  namespace: rabbitlab
+spec:
+  replicas: 1
+  selector:
+    matchLabels:
+      app.kubernetes.io/name: audit
+  strategy:
+    rollingUpdate:
+      maxSurge: 1
+      maxUnavailable: 0
+    type: RollingUpdate
+  template:
+    metadata:
+      labels:
+        app.kubernetes.io/name: audit
+    spec:
+      automountServiceAccountToken: false
+      containers:
+        - env:
+            - name: ROLE
+              value: audit
+            - name: OTEL_EXPORTER_OTLP_ENDPOINT
+              value: http://alloy.observability.svc:4318
+            - name: METRICS_PORT
+              value: "9090"
+            - name: DATABASE_URL
+              valueFrom:
+                secretKeyRef:
+                  key: url
+                  name: db-audit
+            - name: AMQP_URL
+              valueFrom:
+                secretKeyRef:
+                  key: url
+                  name: amqp-audit-consumer
+            - name: AMQP_PUBLISH_URL
+              valueFrom:
+                secretKeyRef:
+                  key: url
+                  name: amqp-audit-publisher
+            - name: AMQP_CA_FILE
+              value: /trust/ca.crt
+            - name: SSL_CERT_FILE
+              value: /trust/ca.crt
+            - name: AUDIT_READ_DATABASE_URL
+              valueFrom:
+                secretKeyRef:
+                  key: url
+                  name: db-audit-read
+            - name: OPERATOR_TOKEN
+              valueFrom:
+                secretKeyRef:
+                  key: operator
+                  name: order-auth
+          image: rabbitlab.local/go
+          imagePullPolicy: IfNotPresent
+          livenessProbe:
+            failureThreshold: 3
+            httpGet:
+              path: /healthz
+              port: 8080
+            periodSeconds: 15
+            timeoutSeconds: 2
+          name: audit
+          ports:
+            - containerPort: 8080
+              name: http
+            - containerPort: 9090
+              name: metrics
+          readinessProbe:
+            failureThreshold: 3
+            httpGet:
+              path: /readyz
+              port: 8080
+            periodSeconds: 2
+            timeoutSeconds: 2
+          resources:
+            limits:
+              cpu: 500m
+              ephemeral-storage: 128Mi
+              memory: 256Mi
+            requests:
+              cpu: 80m
+              ephemeral-storage: 32Mi
+              memory: 96Mi
+          securityContext:
+            allowPrivilegeEscalation: false
+            capabilities:
+              drop:
+                - ALL
+            readOnlyRootFilesystem: true
+          startupProbe:
+            failureThreshold: 40
+            httpGet:
+              path: /healthz
+              port: 8080
+            periodSeconds: 2
+            timeoutSeconds: 2
+          volumeMounts:
+            - mountPath: /tmp
+              name: tmp
+            - mountPath: /db-ca
+              name: db-ca
+              readOnly: true
+            - mountPath: /trust
+              name: ca
+              readOnly: true
+      enableServiceLinks: false
+      securityContext:
+        fsGroup: 10001
+        runAsNonRoot: true
+        runAsUser: 10001
+        seccompProfile:
+          type: RuntimeDefault
+      serviceAccountName: audit
+      terminationGracePeriodSeconds: 30
+      volumes:
+        - emptyDir:
+            sizeLimit: 64Mi
+          name: tmp
+        - name: db-ca
+          secret:
+            items:
+              - key: ca.crt
+                path: ca.crt
+            secretName: postgres-ca
+        - configMap:
+            name: rabbitlab-trust
+          name: ca
 ---
-{
-  "apiVersion": "v1",
-  "kind": "Service",
-  "metadata": {
-    "name": "audit",
-    "namespace": "rabbitlab"
-  },
-  "spec": {
-    "ports": [
-      {
-        "name": "http",
-        "port": 8080,
-        "targetPort": "http"
-      }
-    ],
-    "selector": {
-      "app.kubernetes.io/name": "audit"
-    },
-    "type": "ClusterIP"
-  }
-}
+apiVersion: v1
+kind: Service
+metadata:
+  name: audit
+  namespace: rabbitlab
+spec:
+  ports:
+    - name: http
+      port: 8080
+      targetPort: http
+  selector:
+    app.kubernetes.io/name: audit
+  type: ClusterIP
 ---
-{
-  "apiVersion": "v1",
-  "automountServiceAccountToken": false,
-  "kind": "ServiceAccount",
-  "metadata": {
-    "name": "notification-api",
-    "namespace": "rabbitlab"
-  }
-}
+apiVersion: v1
+automountServiceAccountToken: false
+kind: ServiceAccount
+metadata:
+  name: notification-api
+  namespace: rabbitlab
 ---
-{
-  "apiVersion": "apps/v1",
-  "kind": "Deployment",
-  "metadata": {
-    "name": "notification-api",
-    "namespace": "rabbitlab"
-  },
-  "spec": {
-    "replicas": 1,
-    "selector": {
-      "matchLabels": {
-        "app.kubernetes.io/name": "notification-api"
-      }
-    },
-    "strategy": {
-      "rollingUpdate": {
-        "maxSurge": 1,
-        "maxUnavailable": 0
-      },
-      "type": "RollingUpdate"
-    },
-    "template": {
-      "metadata": {
-        "labels": {
-          "app.kubernetes.io/name": "notification-api"
-        }
-      },
-      "spec": {
-        "automountServiceAccountToken": false,
-        "containers": [
-          {
-            "env": [
-              {
-                "name": "ROLE",
-                "value": "notification-api"
-              },
-              {
-                "name": "OTEL_EXPORTER_OTLP_ENDPOINT",
-                "value": "http://alloy.observability.svc:4318"
-              },
-              {
-                "name": "METRICS_PORT",
-                "value": "9090"
-              },
-              {
-                "name": "DATABASE_URL",
-                "valueFrom": {
-                  "secretKeyRef": {
-                    "key": "url",
-                    "name": "db-notification"
-                  }
-                }
-              }
-            ],
-            "image": "rabbitlab.local/node",
-            "imagePullPolicy": "IfNotPresent",
-            "livenessProbe": {
-              "failureThreshold": 3,
-              "httpGet": {
-                "path": "/healthz",
-                "port": 8080
-              },
-              "periodSeconds": 15,
-              "timeoutSeconds": 2
-            },
-            "name": "notification-api",
-            "ports": [
-              {
-                "containerPort": 8080,
-                "name": "http"
-              },
-              {
-                "containerPort": 9090,
-                "name": "metrics"
-              }
-            ],
-            "readinessProbe": {
-              "failureThreshold": 3,
-              "httpGet": {
-                "path": "/readyz",
-                "port": 8080
-              },
-              "periodSeconds": 2,
-              "timeoutSeconds": 2
-            },
-            "resources": {
-              "limits": {
-                "cpu": "500m",
-                "ephemeral-storage": "128Mi",
-                "memory": "256Mi"
-              },
-              "requests": {
-                "cpu": "80m",
-                "ephemeral-storage": "32Mi",
-                "memory": "160Mi"
-              }
-            },
-            "securityContext": {
-              "allowPrivilegeEscalation": false,
-              "capabilities": {
-                "drop": [
-                  "ALL"
-                ]
-              },
-              "readOnlyRootFilesystem": true
-            },
-            "startupProbe": {
-              "failureThreshold": 40,
-              "httpGet": {
-                "path": "/healthz",
-                "port": 8080
-              },
-              "periodSeconds": 2,
-              "timeoutSeconds": 2
-            },
-            "volumeMounts": [
-              {
-                "mountPath": "/tmp",
-                "name": "tmp"
-              },
-              {
-                "mountPath": "/db-ca",
-                "name": "db-ca",
-                "readOnly": true
-              }
-            ]
-          }
-        ],
-        "enableServiceLinks": false,
-        "securityContext": {
-          "fsGroup": 1000,
-          "runAsNonRoot": true,
-          "runAsUser": 1000,
-          "seccompProfile": {
-            "type": "RuntimeDefault"
-          }
-        },
-        "serviceAccountName": "notification-api",
-        "terminationGracePeriodSeconds": 30,
-        "volumes": [
-          {
-            "emptyDir": {
-              "sizeLimit": "64Mi"
-            },
-            "name": "tmp"
-          },
-          {
-            "name": "db-ca",
-            "secret": {
-              "items": [
-                {
-                  "key": "ca.crt",
-                  "path": "ca.crt"
-                }
-              ],
-              "secretName": "postgres-ca"
-            }
-          }
-        ]
-      }
-    }
-  }
-}
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: notification-api
+  namespace: rabbitlab
+spec:
+  replicas: 1
+  selector:
+    matchLabels:
+      app.kubernetes.io/name: notification-api
+  strategy:
+    rollingUpdate:
+      maxSurge: 1
+      maxUnavailable: 0
+    type: RollingUpdate
+  template:
+    metadata:
+      labels:
+        app.kubernetes.io/name: notification-api
+    spec:
+      automountServiceAccountToken: false
+      containers:
+        - env:
+            - name: ROLE
+              value: notification-api
+            - name: OTEL_EXPORTER_OTLP_ENDPOINT
+              value: http://alloy.observability.svc:4318
+            - name: METRICS_PORT
+              value: "9090"
+            - name: DATABASE_URL
+              valueFrom:
+                secretKeyRef:
+                  key: url
+                  name: db-notification
+          image: rabbitlab.local/node
+          imagePullPolicy: IfNotPresent
+          livenessProbe:
+            failureThreshold: 3
+            httpGet:
+              path: /healthz
+              port: 8080
+            periodSeconds: 15
+            timeoutSeconds: 2
+          name: notification-api
+          ports:
+            - containerPort: 8080
+              name: http
+            - containerPort: 9090
+              name: metrics
+          readinessProbe:
+            failureThreshold: 3
+            httpGet:
+              path: /readyz
+              port: 8080
+            periodSeconds: 2
+            timeoutSeconds: 2
+          resources:
+            limits:
+              cpu: 500m
+              ephemeral-storage: 128Mi
+              memory: 256Mi
+            requests:
+              cpu: 80m
+              ephemeral-storage: 32Mi
+              memory: 160Mi
+          securityContext:
+            allowPrivilegeEscalation: false
+            capabilities:
+              drop:
+                - ALL
+            readOnlyRootFilesystem: true
+          startupProbe:
+            failureThreshold: 40
+            httpGet:
+              path: /healthz
+              port: 8080
+            periodSeconds: 2
+            timeoutSeconds: 2
+          volumeMounts:
+            - mountPath: /tmp
+              name: tmp
+            - mountPath: /db-ca
+              name: db-ca
+              readOnly: true
+      enableServiceLinks: false
+      securityContext:
+        fsGroup: 1000
+        runAsNonRoot: true
+        runAsUser: 1000
+        seccompProfile:
+          type: RuntimeDefault
+      serviceAccountName: notification-api
+      terminationGracePeriodSeconds: 30
+      volumes:
+        - emptyDir:
+            sizeLimit: 64Mi
+          name: tmp
+        - name: db-ca
+          secret:
+            items:
+              - key: ca.crt
+                path: ca.crt
+            secretName: postgres-ca
 ---
-{
-  "apiVersion": "v1",
-  "kind": "Service",
-  "metadata": {
-    "name": "notification-api",
-    "namespace": "rabbitlab"
-  },
-  "spec": {
-    "ports": [
-      {
-        "name": "http",
-        "port": 8080,
-        "targetPort": "http"
-      }
-    ],
-    "selector": {
-      "app.kubernetes.io/name": "notification-api"
-    },
-    "type": "ClusterIP"
-  }
-}
+apiVersion: v1
+kind: Service
+metadata:
+  name: notification-api
+  namespace: rabbitlab
+spec:
+  ports:
+    - name: http
+      port: 8080
+      targetPort: http
+  selector:
+    app.kubernetes.io/name: notification-api
+  type: ClusterIP
 ---
-{
-  "apiVersion": "v1",
-  "automountServiceAccountToken": false,
-  "kind": "ServiceAccount",
-  "metadata": {
-    "name": "notification-worker",
-    "namespace": "rabbitlab"
-  }
-}
+apiVersion: v1
+automountServiceAccountToken: false
+kind: ServiceAccount
+metadata:
+  name: notification-worker
+  namespace: rabbitlab
 ---
-{
-  "apiVersion": "apps/v1",
-  "kind": "Deployment",
-  "metadata": {
-    "name": "notification-worker",
-    "namespace": "rabbitlab"
-  },
-  "spec": {
-    "replicas": 1,
-    "selector": {
-      "matchLabels": {
-        "app.kubernetes.io/name": "notification-worker"
-      }
-    },
-    "strategy": {
-      "rollingUpdate": {
-        "maxSurge": 1,
-        "maxUnavailable": 0
-      },
-      "type": "RollingUpdate"
-    },
-    "template": {
-      "metadata": {
-        "labels": {
-          "app.kubernetes.io/name": "notification-worker"
-        }
-      },
-      "spec": {
-        "automountServiceAccountToken": false,
-        "containers": [
-          {
-            "env": [
-              {
-                "name": "ROLE",
-                "value": "notification-worker"
-              },
-              {
-                "name": "OTEL_EXPORTER_OTLP_ENDPOINT",
-                "value": "http://alloy.observability.svc:4318"
-              },
-              {
-                "name": "METRICS_PORT",
-                "value": "9090"
-              },
-              {
-                "name": "DATABASE_URL",
-                "valueFrom": {
-                  "secretKeyRef": {
-                    "key": "url",
-                    "name": "db-notification"
-                  }
-                }
-              },
-              {
-                "name": "AMQP_URL",
-                "valueFrom": {
-                  "secretKeyRef": {
-                    "key": "url",
-                    "name": "amqp-notification-consumer"
-                  }
-                }
-              },
-              {
-                "name": "AMQP_PUBLISH_URL",
-                "valueFrom": {
-                  "secretKeyRef": {
-                    "key": "url",
-                    "name": "amqp-notification-publisher"
-                  }
-                }
-              },
-              {
-                "name": "AMQP_CA_FILE",
-                "value": "/trust/ca.crt"
-              },
-              {
-                "name": "SSL_CERT_FILE",
-                "value": "/trust/ca.crt"
-              }
-            ],
-            "image": "rabbitlab.local/node",
-            "imagePullPolicy": "IfNotPresent",
-            "livenessProbe": {
-              "failureThreshold": 3,
-              "httpGet": {
-                "path": "/healthz",
-                "port": "metrics"
-              },
-              "periodSeconds": 10,
-              "timeoutSeconds": 2
-            },
-            "name": "notification-worker",
-            "ports": [
-              {
-                "containerPort": 9090,
-                "name": "metrics"
-              }
-            ],
-            "readinessProbe": {
-              "failureThreshold": 3,
-              "httpGet": {
-                "path": "/readyz",
-                "port": "metrics"
-              },
-              "periodSeconds": 3,
-              "timeoutSeconds": 2
-            },
-            "resources": {
-              "limits": {
-                "cpu": "500m",
-                "ephemeral-storage": "128Mi",
-                "memory": "256Mi"
-              },
-              "requests": {
-                "cpu": "80m",
-                "ephemeral-storage": "32Mi",
-                "memory": "160Mi"
-              }
-            },
-            "securityContext": {
-              "allowPrivilegeEscalation": false,
-              "capabilities": {
-                "drop": [
-                  "ALL"
-                ]
-              },
-              "readOnlyRootFilesystem": true
-            },
-            "startupProbe": {
-              "failureThreshold": 40,
-              "httpGet": {
-                "path": "/healthz",
-                "port": "metrics"
-              },
-              "periodSeconds": 2,
-              "timeoutSeconds": 2
-            },
-            "volumeMounts": [
-              {
-                "mountPath": "/tmp",
-                "name": "tmp"
-              },
-              {
-                "mountPath": "/db-ca",
-                "name": "db-ca",
-                "readOnly": true
-              },
-              {
-                "mountPath": "/trust",
-                "name": "ca",
-                "readOnly": true
-              }
-            ]
-          }
-        ],
-        "enableServiceLinks": false,
-        "securityContext": {
-          "fsGroup": 1000,
-          "runAsNonRoot": true,
-          "runAsUser": 1000,
-          "seccompProfile": {
-            "type": "RuntimeDefault"
-          }
-        },
-        "serviceAccountName": "notification-worker",
-        "terminationGracePeriodSeconds": 30,
-        "volumes": [
-          {
-            "emptyDir": {
-              "sizeLimit": "64Mi"
-            },
-            "name": "tmp"
-          },
-          {
-            "name": "db-ca",
-            "secret": {
-              "items": [
-                {
-                  "key": "ca.crt",
-                  "path": "ca.crt"
-                }
-              ],
-              "secretName": "postgres-ca"
-            }
-          },
-          {
-            "configMap": {
-              "name": "rabbitlab-trust"
-            },
-            "name": "ca"
-          }
-        ]
-      }
-    }
-  }
-}
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: notification-worker
+  namespace: rabbitlab
+spec:
+  replicas: 1
+  selector:
+    matchLabels:
+      app.kubernetes.io/name: notification-worker
+  strategy:
+    rollingUpdate:
+      maxSurge: 1
+      maxUnavailable: 0
+    type: RollingUpdate
+  template:
+    metadata:
+      labels:
+        app.kubernetes.io/name: notification-worker
+    spec:
+      automountServiceAccountToken: false
+      containers:
+        - env:
+            - name: ROLE
+              value: notification-worker
+            - name: OTEL_EXPORTER_OTLP_ENDPOINT
+              value: http://alloy.observability.svc:4318
+            - name: METRICS_PORT
+              value: "9090"
+            - name: DATABASE_URL
+              valueFrom:
+                secretKeyRef:
+                  key: url
+                  name: db-notification
+            - name: AMQP_URL
+              valueFrom:
+                secretKeyRef:
+                  key: url
+                  name: amqp-notification-consumer
+            - name: AMQP_PUBLISH_URL
+              valueFrom:
+                secretKeyRef:
+                  key: url
+                  name: amqp-notification-publisher
+            - name: AMQP_CA_FILE
+              value: /trust/ca.crt
+            - name: SSL_CERT_FILE
+              value: /trust/ca.crt
+          image: rabbitlab.local/node
+          imagePullPolicy: IfNotPresent
+          livenessProbe:
+            failureThreshold: 3
+            httpGet:
+              path: /healthz
+              port: metrics
+            periodSeconds: 10
+            timeoutSeconds: 2
+          name: notification-worker
+          ports:
+            - containerPort: 9090
+              name: metrics
+          readinessProbe:
+            failureThreshold: 3
+            httpGet:
+              path: /readyz
+              port: metrics
+            periodSeconds: 3
+            timeoutSeconds: 2
+          resources:
+            limits:
+              cpu: 500m
+              ephemeral-storage: 128Mi
+              memory: 256Mi
+            requests:
+              cpu: 80m
+              ephemeral-storage: 32Mi
+              memory: 160Mi
+          securityContext:
+            allowPrivilegeEscalation: false
+            capabilities:
+              drop:
+                - ALL
+            readOnlyRootFilesystem: true
+          startupProbe:
+            failureThreshold: 40
+            httpGet:
+              path: /healthz
+              port: metrics
+            periodSeconds: 2
+            timeoutSeconds: 2
+          volumeMounts:
+            - mountPath: /tmp
+              name: tmp
+            - mountPath: /db-ca
+              name: db-ca
+              readOnly: true
+            - mountPath: /trust
+              name: ca
+              readOnly: true
+      enableServiceLinks: false
+      securityContext:
+        fsGroup: 1000
+        runAsNonRoot: true
+        runAsUser: 1000
+        seccompProfile:
+          type: RuntimeDefault
+      serviceAccountName: notification-worker
+      terminationGracePeriodSeconds: 30
+      volumes:
+        - emptyDir:
+            sizeLimit: 64Mi
+          name: tmp
+        - name: db-ca
+          secret:
+            items:
+              - key: ca.crt
+                path: ca.crt
+            secretName: postgres-ca
+        - configMap:
+            name: rabbitlab-trust
+          name: ca
 ---
-{
-  "apiVersion": "v1",
-  "automountServiceAccountToken": false,
-  "kind": "ServiceAccount",
-  "metadata": {
-    "name": "store",
-    "namespace": "rabbitlab"
-  }
-}
+apiVersion: v1
+automountServiceAccountToken: false
+kind: ServiceAccount
+metadata:
+  name: store
+  namespace: rabbitlab
 ---
-{
-  "apiVersion": "apps/v1",
-  "kind": "Deployment",
-  "metadata": {
-    "name": "store",
-    "namespace": "rabbitlab"
-  },
-  "spec": {
-    "replicas": 2,
-    "selector": {
-      "matchLabels": {
-        "app.kubernetes.io/name": "store"
-      }
-    },
-    "strategy": {
-      "rollingUpdate": {
-        "maxSurge": 1,
-        "maxUnavailable": 0
-      },
-      "type": "RollingUpdate"
-    },
-    "template": {
-      "metadata": {
-        "labels": {
-          "app.kubernetes.io/name": "store"
-        }
-      },
-      "spec": {
-        "automountServiceAccountToken": false,
-        "containers": [
-          {
-            "env": [
-              {
-                "name": "ROLE",
-                "value": "store"
-              }
-            ],
-            "image": "rabbitlab.local/store",
-            "imagePullPolicy": "IfNotPresent",
-            "livenessProbe": {
-              "failureThreshold": 3,
-              "httpGet": {
-                "path": "/healthz",
-                "port": 8080
-              },
-              "periodSeconds": 15,
-              "timeoutSeconds": 2
-            },
-            "name": "store",
-            "ports": [
-              {
-                "containerPort": 8080,
-                "name": "http"
-              }
-            ],
-            "readinessProbe": {
-              "failureThreshold": 3,
-              "httpGet": {
-                "path": "/healthz",
-                "port": 8080
-              },
-              "periodSeconds": 2,
-              "timeoutSeconds": 2
-            },
-            "resources": {
-              "limits": {
-                "cpu": "500m",
-                "ephemeral-storage": "128Mi",
-                "memory": "256Mi"
-              },
-              "requests": {
-                "cpu": "80m",
-                "ephemeral-storage": "32Mi",
-                "memory": "96Mi"
-              }
-            },
-            "securityContext": {
-              "allowPrivilegeEscalation": false,
-              "capabilities": {
-                "drop": [
-                  "ALL"
-                ]
-              },
-              "readOnlyRootFilesystem": true
-            },
-            "startupProbe": {
-              "failureThreshold": 40,
-              "httpGet": {
-                "path": "/healthz",
-                "port": 8080
-              },
-              "periodSeconds": 2,
-              "timeoutSeconds": 2
-            },
-            "volumeMounts": [
-              {
-                "mountPath": "/tmp",
-                "name": "tmp"
-              }
-            ]
-          }
-        ],
-        "enableServiceLinks": false,
-        "securityContext": {
-          "fsGroup": 10001,
-          "runAsNonRoot": true,
-          "runAsUser": 10001,
-          "seccompProfile": {
-            "type": "RuntimeDefault"
-          }
-        },
-        "serviceAccountName": "store",
-        "terminationGracePeriodSeconds": 30,
-        "topologySpreadConstraints": [
-          {
-            "labelSelector": {
-              "matchLabels": {
-                "app.kubernetes.io/name": "store"
-              }
-            },
-            "maxSkew": 1,
-            "topologyKey": "kubernetes.io/hostname",
-            "whenUnsatisfiable": "ScheduleAnyway"
-          }
-        ],
-        "volumes": [
-          {
-            "emptyDir": {
-              "sizeLimit": "64Mi"
-            },
-            "name": "tmp"
-          }
-        ]
-      }
-    }
-  }
-}
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: store
+  namespace: rabbitlab
+spec:
+  replicas: 2
+  selector:
+    matchLabels:
+      app.kubernetes.io/name: store
+  strategy:
+    rollingUpdate:
+      maxSurge: 1
+      maxUnavailable: 0
+    type: RollingUpdate
+  template:
+    metadata:
+      labels:
+        app.kubernetes.io/name: store
+    spec:
+      automountServiceAccountToken: false
+      containers:
+        - env:
+            - name: ROLE
+              value: store
+          image: rabbitlab.local/store
+          imagePullPolicy: IfNotPresent
+          livenessProbe:
+            failureThreshold: 3
+            httpGet:
+              path: /healthz
+              port: 8080
+            periodSeconds: 15
+            timeoutSeconds: 2
+          name: store
+          ports:
+            - containerPort: 8080
+              name: http
+          readinessProbe:
+            failureThreshold: 3
+            httpGet:
+              path: /healthz
+              port: 8080
+            periodSeconds: 2
+            timeoutSeconds: 2
+          resources:
+            limits:
+              cpu: 500m
+              ephemeral-storage: 128Mi
+              memory: 256Mi
+            requests:
+              cpu: 80m
+              ephemeral-storage: 32Mi
+              memory: 96Mi
+          securityContext:
+            allowPrivilegeEscalation: false
+            capabilities:
+              drop:
+                - ALL
+            readOnlyRootFilesystem: true
+          startupProbe:
+            failureThreshold: 40
+            httpGet:
+              path: /healthz
+              port: 8080
+            periodSeconds: 2
+            timeoutSeconds: 2
+          volumeMounts:
+            - mountPath: /tmp
+              name: tmp
+      enableServiceLinks: false
+      securityContext:
+        fsGroup: 10001
+        runAsNonRoot: true
+        runAsUser: 10001
+        seccompProfile:
+          type: RuntimeDefault
+      serviceAccountName: store
+      terminationGracePeriodSeconds: 30
+      topologySpreadConstraints:
+        - labelSelector:
+            matchLabels:
+              app.kubernetes.io/name: store
+          maxSkew: 1
+          topologyKey: kubernetes.io/hostname
+          whenUnsatisfiable: ScheduleAnyway
+      volumes:
+        - emptyDir:
+            sizeLimit: 64Mi
+          name: tmp
 ---
-{
-  "apiVersion": "v1",
-  "kind": "Service",
-  "metadata": {
-    "name": "store",
-    "namespace": "rabbitlab"
-  },
-  "spec": {
-    "ports": [
-      {
-        "name": "http",
-        "port": 8080,
-        "targetPort": "http"
-      }
-    ],
-    "selector": {
-      "app.kubernetes.io/name": "store"
-    },
-    "type": "ClusterIP"
-  }
-}
+apiVersion: v1
+kind: Service
+metadata:
+  name: store
+  namespace: rabbitlab
+spec:
+  ports:
+    - name: http
+      port: 8080
+      targetPort: http
+  selector:
+    app.kubernetes.io/name: store
+  type: ClusterIP
 ---
-{
-  "apiVersion": "policy/v1",
-  "kind": "PodDisruptionBudget",
-  "metadata": {
-    "name": "store",
-    "namespace": "rabbitlab"
-  },
-  "spec": {
-    "minAvailable": 1,
-    "selector": {
-      "matchLabels": {
-        "app.kubernetes.io/name": "store"
-      }
-    }
-  }
-}
+apiVersion: policy/v1
+kind: PodDisruptionBudget
+metadata:
+  name: store
+  namespace: rabbitlab
+spec:
+  minAvailable: 1
+  selector:
+    matchLabels:
+      app.kubernetes.io/name: store
 ---
-{
-  "apiVersion": "v1",
-  "automountServiceAccountToken": false,
-  "kind": "ServiceAccount",
-  "metadata": {
-    "name": "kong",
-    "namespace": "rabbitlab"
-  }
-}
+apiVersion: v1
+automountServiceAccountToken: false
+kind: ServiceAccount
+metadata:
+  name: kong
+  namespace: rabbitlab
 ---
-{
-  "apiVersion": "apps/v1",
-  "kind": "Deployment",
-  "metadata": {
-    "name": "kong",
-    "namespace": "rabbitlab"
-  },
-  "spec": {
-    "replicas": 2,
-    "selector": {
-      "matchLabels": {
-        "app.kubernetes.io/name": "kong"
-      }
-    },
-    "strategy": {
-      "rollingUpdate": {
-        "maxSurge": 1,
-        "maxUnavailable": 0
-      },
-      "type": "RollingUpdate"
-    },
-    "template": {
-      "metadata": {
-        "labels": {
-          "app.kubernetes.io/name": "kong"
-        }
-      },
-      "spec": {
-        "automountServiceAccountToken": false,
-        "containers": [
-          {
-            "env": [
-              {
-                "name": "ROLE",
-                "value": "kong"
-              },
-              {
-                "name": "KONG_DATABASE",
-                "value": "off"
-              },
-              {
-                "name": "KONG_DECLARATIVE_CONFIG",
-                "value": "/config/kong.yml"
-              },
-              {
-                "name": "KONG_PREFIX",
-                "value": "/tmp/kong"
-              },
-              {
-                "name": "KONG_PROXY_LISTEN",
-                "value": "0.0.0.0:8080"
-              },
-              {
-                "name": "KONG_ADMIN_LISTEN",
-                "value": "off"
-              },
-              {
-                "name": "KONG_STATUS_LISTEN",
-                "value": "0.0.0.0:8100"
-              },
-              {
-                "name": "KONG_PROXY_ACCESS_LOG",
-                "value": "/dev/stdout"
-              },
-              {
-                "name": "KONG_PROXY_ERROR_LOG",
-                "value": "/dev/stderr"
-              }
-            ],
-            "image": "kong:3.9.1@sha256:9f749b03265c67476119cbaae3966bb61beb3c1e474d9ba5aa2c1d6d4c28a66f",
-            "imagePullPolicy": "IfNotPresent",
-            "livenessProbe": {
-              "failureThreshold": 3,
-              "httpGet": {
-                "path": "/status",
-                "port": 8100
-              },
-              "periodSeconds": 15,
-              "timeoutSeconds": 2
-            },
-            "name": "kong",
-            "ports": [
-              {
-                "containerPort": 8080,
-                "name": "http"
-              }
-            ],
-            "readinessProbe": {
-              "failureThreshold": 3,
-              "httpGet": {
-                "path": "/status/ready",
-                "port": 8100
-              },
-              "periodSeconds": 2,
-              "timeoutSeconds": 2
-            },
-            "resources": {
-              "limits": {
-                "cpu": "1",
-                "ephemeral-storage": "128Mi",
-                "memory": "512Mi"
-              },
-              "requests": {
-                "cpu": "150m",
-                "ephemeral-storage": "32Mi",
-                "memory": "160Mi"
-              }
-            },
-            "securityContext": {
-              "allowPrivilegeEscalation": false,
-              "capabilities": {
-                "drop": [
-                  "ALL"
-                ]
-              },
-              "readOnlyRootFilesystem": true
-            },
-            "startupProbe": {
-              "failureThreshold": 40,
-              "httpGet": {
-                "path": "/status",
-                "port": 8100
-              },
-              "periodSeconds": 2,
-              "timeoutSeconds": 2
-            },
-            "volumeMounts": [
-              {
-                "mountPath": "/tmp",
-                "name": "tmp"
-              },
-              {
-                "mountPath": "/config",
-                "name": "kong",
-                "readOnly": true
-              }
-            ]
-          }
-        ],
-        "enableServiceLinks": false,
-        "securityContext": {
-          "fsGroup": 10001,
-          "runAsNonRoot": true,
-          "runAsUser": 10001,
-          "seccompProfile": {
-            "type": "RuntimeDefault"
-          }
-        },
-        "serviceAccountName": "kong",
-        "terminationGracePeriodSeconds": 30,
-        "topologySpreadConstraints": [
-          {
-            "labelSelector": {
-              "matchLabels": {
-                "app.kubernetes.io/name": "kong"
-              }
-            },
-            "maxSkew": 1,
-            "topologyKey": "kubernetes.io/hostname",
-            "whenUnsatisfiable": "ScheduleAnyway"
-          }
-        ],
-        "volumes": [
-          {
-            "emptyDir": {
-              "sizeLimit": "64Mi"
-            },
-            "name": "tmp"
-          },
-          {
-            "configMap": {
-              "name": "kong-declarative"
-            },
-            "name": "kong"
-          }
-        ]
-      }
-    }
-  }
-}
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: kong
+  namespace: rabbitlab
+spec:
+  replicas: 2
+  selector:
+    matchLabels:
+      app.kubernetes.io/name: kong
+  strategy:
+    rollingUpdate:
+      maxSurge: 1
+      maxUnavailable: 0
+    type: RollingUpdate
+  template:
+    metadata:
+      labels:
+        app.kubernetes.io/name: kong
+    spec:
+      automountServiceAccountToken: false
+      containers:
+        - env:
+            - name: ROLE
+              value: kong
+            - name: KONG_DATABASE
+              value: "off"
+            - name: KONG_DECLARATIVE_CONFIG
+              value: /config/kong.yml
+            - name: KONG_PREFIX
+              value: /tmp/kong
+            - name: KONG_PROXY_LISTEN
+              value: 0.0.0.0:8080
+            - name: KONG_ADMIN_LISTEN
+              value: "off"
+            - name: KONG_STATUS_LISTEN
+              value: 0.0.0.0:8100
+            - name: KONG_PROXY_ACCESS_LOG
+              value: /dev/stdout
+            - name: KONG_PROXY_ERROR_LOG
+              value: /dev/stderr
+          image: kong:3.9.1@sha256:9f749b03265c67476119cbaae3966bb61beb3c1e474d9ba5aa2c1d6d4c28a66f
+          imagePullPolicy: IfNotPresent
+          livenessProbe:
+            failureThreshold: 3
+            httpGet:
+              path: /status
+              port: 8100
+            periodSeconds: 15
+            timeoutSeconds: 2
+          name: kong
+          ports:
+            - containerPort: 8080
+              name: http
+          readinessProbe:
+            failureThreshold: 3
+            httpGet:
+              path: /status/ready
+              port: 8100
+            periodSeconds: 2
+            timeoutSeconds: 2
+          resources:
+            limits:
+              cpu: "1"
+              ephemeral-storage: 128Mi
+              memory: 512Mi
+            requests:
+              cpu: 150m
+              ephemeral-storage: 32Mi
+              memory: 160Mi
+          securityContext:
+            allowPrivilegeEscalation: false
+            capabilities:
+              drop:
+                - ALL
+            readOnlyRootFilesystem: true
+          startupProbe:
+            failureThreshold: 40
+            httpGet:
+              path: /status
+              port: 8100
+            periodSeconds: 2
+            timeoutSeconds: 2
+          volumeMounts:
+            - mountPath: /tmp
+              name: tmp
+            - mountPath: /config
+              name: kong
+              readOnly: true
+      enableServiceLinks: false
+      securityContext:
+        fsGroup: 10001
+        runAsNonRoot: true
+        runAsUser: 10001
+        seccompProfile:
+          type: RuntimeDefault
+      serviceAccountName: kong
+      terminationGracePeriodSeconds: 30
+      topologySpreadConstraints:
+        - labelSelector:
+            matchLabels:
+              app.kubernetes.io/name: kong
+          maxSkew: 1
+          topologyKey: kubernetes.io/hostname
+          whenUnsatisfiable: ScheduleAnyway
+      volumes:
+        - emptyDir:
+            sizeLimit: 64Mi
+          name: tmp
+        - configMap:
+            name: kong-declarative
+          name: kong
 ---
-{
-  "apiVersion": "v1",
-  "kind": "Service",
-  "metadata": {
-    "name": "kong",
-    "namespace": "rabbitlab"
-  },
-  "spec": {
-    "ports": [
-      {
-        "name": "http",
-        "port": 8080,
-        "targetPort": "http"
-      }
-    ],
-    "selector": {
-      "app.kubernetes.io/name": "kong"
-    },
-    "type": "ClusterIP"
-  }
-}
+apiVersion: v1
+kind: Service
+metadata:
+  name: kong
+  namespace: rabbitlab
+spec:
+  ports:
+    - name: http
+      port: 8080
+      targetPort: http
+  selector:
+    app.kubernetes.io/name: kong
+  type: ClusterIP
 ---
-{
-  "apiVersion": "policy/v1",
-  "kind": "PodDisruptionBudget",
-  "metadata": {
-    "name": "kong",
-    "namespace": "rabbitlab"
-  },
-  "spec": {
-    "minAvailable": 1,
-    "selector": {
-      "matchLabels": {
-        "app.kubernetes.io/name": "kong"
-      }
-    }
-  }
-}
+apiVersion: policy/v1
+kind: PodDisruptionBudget
+metadata:
+  name: kong
+  namespace: rabbitlab
+spec:
+  minAvailable: 1
+  selector:
+    matchLabels:
+      app.kubernetes.io/name: kong

@@ -2,6 +2,7 @@
 """Generate checked-in LKE resources. The topology and catalog remain shared inputs."""
 import argparse
 import json
+import re
 import subprocess
 from pathlib import Path
 
@@ -223,8 +224,48 @@ def write(folder,name,content,check):
     if check:
         if not path.exists() or path.read_text()!=content: raise SystemExit(f"Generated file drift: {path.relative_to(ROOT)}")
     else: path.write_text(content)
+YAML_BOOLS={"y","yes","n","no","true","false","on","off","null","~"}
+YAML_NUMBER=re.compile(r"^[+-]?(?:(?:\d[\d_]*(?:\.\d*)?|\.\d+)(?:[eE][+-]?\d+)?|0[xX][0-9a-fA-F_]+|0[oO][0-7_]+|0[bB][01_]+)$")
+def yaml_scalar(value):
+    if value is True: return "true"
+    if value is False: return "false"
+    if value is None: return "null"
+    if isinstance(value,(int,float)): return str(value)
+    text=str(value)
+    plain=(text==text.strip() and bool(re.fullmatch(r"[A-Za-z0-9_./@+][A-Za-z0-9_ ./@:+-]*",text))
+           and ": " not in text and " #" not in text and not text.endswith(":")
+           and text.lower() not in YAML_BOOLS and not YAML_NUMBER.match(text))
+    return text if plain else json.dumps(text,ensure_ascii=False)
+def yaml_lines(value,indent=0):
+    pad="  "*indent
+    lines=[]
+    if isinstance(value,dict):
+        if not value: return [pad+"{}"]
+        for key in sorted(value):
+            item=value[key]; name=yaml_scalar(key)
+            if isinstance(item,dict):
+                if not item: lines.append(f"{pad}{name}: {{}}")
+                else: lines.append(f"{pad}{name}:"); lines.extend(yaml_lines(item,indent+1))
+            elif isinstance(item,list):
+                if not item: lines.append(f"{pad}{name}: []")
+                else: lines.append(f"{pad}{name}:"); lines.extend(yaml_lines(item,indent+1))
+            else: lines.append(f"{pad}{name}: {yaml_scalar(item)}")
+    elif isinstance(value,list):
+        if not value: return [pad+"[]"]
+        for item in value:
+            if isinstance(item,dict) and item:
+                sub=yaml_lines(item,indent+1)
+                lines.append(f"{pad}- {sub[0][len(pad)+2:]}")
+                lines.extend(sub[1:])
+            elif isinstance(item,list) and item:
+                lines.append(f"{pad}-"); lines.extend(yaml_lines(item,indent+1))
+            elif isinstance(item,dict): lines.append(f"{pad}- {{}}")
+            elif isinstance(item,list): lines.append(f"{pad}- []")
+            else: lines.append(f"{pad}- {yaml_scalar(item)}")
+    else: return [pad+yaml_scalar(value)]
+    return lines
 def serial(documents):
-    return "".join("---\n"+json.dumps(doc,sort_keys=True,indent=2)+"\n" for doc in documents)
+    return "".join("---\n"+"\n".join(yaml_lines(doc))+"\n" for doc in documents)
 def kustomization(files,folder):
     text="apiVersion: kustomize.config.k8s.io/v1beta1\nkind: Kustomization\nresources:\n"+"".join("  - "+file+"\n" for file in files)
     targets={"apps":("node","go","payment","store"),"migrations":("migrations",),"backup":("node",)}.get(folder,())
