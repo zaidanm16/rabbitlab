@@ -2,14 +2,21 @@ version: '3'
 
 tasks:
   preflight:
+    desc: Periksa tool, versi, dan koneksi baca ke cluster lab.
     cmds: [bash scripts/preflight.sh]
   deps:
+    desc: Pasang dependency Node, Go, dan Rust sesuai lockfile.
     cmds:
       - npm --prefix apps/node ci --ignore-scripts
       - npm --prefix apps/store ci --ignore-scripts
       - go -C apps/go mod download
       - cargo fetch --locked --manifest-path apps/payment/Cargo.toml
   verify:
+    desc: Jalankan seluruh pemeriksaan lokal tanpa mengubah cluster.
+    summary: |
+      Memasang dependency lalu menjalankan check/test Node, build store,
+      vet/test Go, fmt/test Rust, cek sinkronisasi render-lke, validasi
+      kustomize, dan syntax check script shell.
     deps: [deps]
     cmds:
       - npm --prefix apps/node run check
@@ -23,73 +30,176 @@ tasks:
       - bash -c 'for dir in platform/lke/* gitops/argocd; do kubectl kustomize "$dir" >/dev/null || exit; done'
       - bash -c 'for script in scripts/*.sh; do bash -n "$script" || exit; done'
   local:
+    desc: Jalankan RabbitLab lokal disposable dengan backend nyata di loopback.
+    summary: |
+      Menyiapkan PostgreSQL/RabbitMQ container dan seluruh service lokal,
+      lalu melayani store di http://127.0.0.1:54173 sampai dihentikan.
     cmds: [python3 scripts/local.py serve]
   test:
+    desc: Jalankan tes integrasi, delivery, dan restore di lingkungan lokal.
     cmds: [python3 scripts/local.py test]
   test-chaos:
+    desc: Jalankan tes lokal dengan injeksi crash RabbitMQ setelah commit/confirm.
+    summary: |
+      Menjalankan rangkaian tes lokal dengan RABBITLAB_CHAOS=1 untuk
+      membuktikan crash setelah publish/commit tetap menghasilkan state benar.
     env: {RABBITLAB_CHAOS: "1"}
     cmds: [python3 scripts/local.py test]
   test-ui:
+    desc: Jalankan tes lokal termasuk Playwright di Chromium.
+    summary: |
+      Menjalankan tes lokal seperti task test, lalu tests/browser.mjs pada
+      Chromium untuk empat viewport dan skenario operator. Memakai
+      CHROMIUM_EXECUTABLE bila Chromium sistem berada di path lain.
     env: {RABBITLAB_BROWSER: "1"}
     cmds: [python3 scripts/local.py test]
   demo:
+    desc: Jalankan skenario demo pesanan terhadap API lab.
+    summary: |
+      Meneruskan argumen ke scripts/demo.py. Opsi berguna: --url, --sku,
+      --quantity, --order, --mode decline|slow|unavailable|drop|
+      notification-delay, dan --demo-account 1|2. Contoh: task demo -- --sku KEI-75.
     cmds:
       - python3 scripts/demo.py {{.CLI_ARGS}}
   inspect-order:
+    desc: Tampilkan detail dan riwayat satu pesanan berdasarkan ID.
+    summary: |
+      Meneruskan argumen ke scripts/demo.py --order. Contoh:
+      task inspect-order -- <order-id>.
     cmds:
       - python3 scripts/demo.py --order {{.CLI_ARGS}}
   resolve:
+    desc: Kunci ulang chart/manifest upstream dan digest image platform.
+    summary: |
+      Membutuhkan helm, docker, uv, dan akses jaringan. Memperbarui
+      platform/upstream.lock.json; tinjau diff lock sebelum commit.
     cmds:
       - uv run --no-project --with PyYAML==6.0.3 python scripts/resolve-platform.py resolve
   render-platform:
+    desc: Render chart upstream terverifikasi ke .versions/rendered dan validasi CRD.
+    summary: |
+      Tidak menyentuh cluster. Memakai platform/packages.json dan
+      platform/upstream.lock.json untuk menghasilkan .versions/rendered/*.yaml,
+      lalu menjalankan scripts/check-crds.py. Jalankan sebelum task bootstrap.
     cmds:
       - uv run --no-project --with PyYAML==6.0.3 python scripts/resolve-platform.py render
       - uv run --no-project --with PyYAML==6.0.3 --with jsonschema==4.26.0 python scripts/check-crds.py
   bootstrap:
+    desc: Bootstrap platform LKE (base, vault, controllers, telemetry).
+    summary: |
+      Pemakaian: task bootstrap -- <fase> [--dry-run]
+      Fase: base (namespace, Argo CD, cert-manager, Porkbun webhook),
+      vault (issuer/certificate, Vault HA, kebijakan), controllers (CRD/operator),
+      telemetry (observability). --dry-run hanya preview dan butuh lab_identify;
+      apply sungguhan butuh RABBITLAB_APPLY="$LAB_CLUSTER_ID:$LAB_SYSTEM_UID".
+      render-platform harus sudah dijalankan dan CA disiapkan lewat bootstrap-ca.sh.
     cmds:
       - bash scripts/bootstrap.sh {{.CLI_ARGS}}
   deploy:
+    desc: Sinkronkan fase GitOps Argo CD ke revision commit yang ditinjau.
+    summary: |
+      Pemakaian: LAB_REVISION=<commit> task deploy -- <fase> [--dry-run]
+      Fase: project, access, state, topology, migrations, apps, edge.
+      Apply sungguhan butuh RABBITLAB_APPLY="$LAB_CLUSTER_ID:$LAB_SYSTEM_UID";
+      --dry-run hanya preview. Pastikan perubahan sudah di-push ke Git.
     cmds:
       - bash scripts/sync-lke.sh {{.CLI_ARGS}}
   bindings:
+    desc: Verifikasi izin dan binding RabbitMQ lewat API manajemen TLS.
     cmds: [python3 scripts/verify-bindings.py]
   dlq:
+    desc: Jalankan CLI redrive pesan DLQ RabbitMQ.
+    summary: |
+      Meneruskan argumen ke apps/node/src/redrive.ts. Mode dan opsi lihat
+      runbook operasional (mis. dry-run sebelum apply).
     cmds:
       - node apps/node/src/redrive.ts {{.CLI_ARGS}}
   scale-test:
+    desc: Jalankan load test k6 terhadap endpoint API lab.
+    summary: |
+      Memakai LAB_URL (default https://lab.jai-dev.work:18443) dan LAB_RATE
+      (1-10). Endpoint harus endpoint privat RabbitLab yang diizinkan tests/k6.js.
     cmds: [k6 run tests/k6.js]
   backup:
+    desc: Backup PostgreSQL, definisi RabbitMQ, dan opsional snapshot Vault.
+    summary: |
+      Pemakaian: task backup -- <direktori-absolut> [--dry-run]
+      Direktori harus di luar repo dan absolut. Snapshot Vault aktif bila
+      LAB_BACKUP_VAULT=1.
     cmds:
       - bash scripts/data.sh backup {{.CLI_ARGS}}
   restore:
+    desc: Restore backup ke cluster terisolasi.
+    summary: |
+      Pemakaian: task restore -- <direktori-backup> [--dry-run]
+      Butuh LAB_NAMESPACE_UID dan RABBITLAB_RESTORE_ISOLATED, serta cluster
+      tujuan tanpa workload aplikasi. Tidak boleh menimpa cluster sumber.
     cmds:
       - bash scripts/data.sh restore {{.CLI_ARGS}}
   linode:
+    desc: Buka CLI resource Linode (ringkasan, daftar, hapus volume dengan konfirmasi).
+    summary: |
+      Token dibaca dari LINODE_TOKEN atau ~/.local/share/rabbitlab/linode-token.
+      task linode -- --summary untuk ringkasan read-only tanpa menu interaktif.
+      Menu interaktif memakai fzf bila tersedia; penghapusan selalu minta konfirmasi.
     cmds:
       - python3 scripts/linode-cli.py {{.CLI_ARGS}}
   cost:
+    desc: Catat inventaris resource cluster untuk pengecekan biaya/penutupan.
+    summary: |
+      Pemakaian: task cost -- <direktori-absolut> [--dry-run]
+      Menyimpan node, PV, PVC, Service, dan VolumeAttachment ke direktori privat;
+      tidak menghapus resource apa pun.
     cmds:
       - bash scripts/inventory.sh {{.CLI_ARGS}}
   cleanup:
+    desc: Arsipkan inventaris sebelum cleanup dan penutupan.
+    summary: |
+      Pemakaian: task cleanup -- <direktori-absolut> [--dry-run]
+      Sama dengan task cost: hanya merekam inventaris, tidak menghapus cluster
+      atau volume. Hapus resource melalui Terraform/Cloud Manager.
     cmds:
       - bash scripts/inventory.sh {{.CLI_ARGS}}
   test-retry:
+    desc: Jalankan tes lokal dengan jendela retry diperpanjang.
+    summary: |
+      Menjalankan rangkaian tes lokal dengan RABBITLAB_RETRY_WINDOWS=1 untuk
+      skenario retry/redelivery.
     env: {RABBITLAB_RETRY_WINDOWS: "1"}
     cmds: [python3 scripts/local.py test]
   capacity:
+    desc: Hitung estimasi kapasitas CPU dan memori dari manifest ter-render.
+    summary: |
+      Butuh .versions/rendered (jalankan task render-platform lebih dulu) dan
+      PyYAML via uv. Meneruskan argumen opsional ke scripts/capacity.py,
+      mis. --cpu 3800 --memory 7000.
     cmds:
       - uv run --no-project --with PyYAML==6.0.3 python scripts/capacity.py {{.CLI_ARGS}}
   benchmark:
+    desc: Jalankan benchmark throughput/ACK consumer di lingkungan lokal.
+    summary: |
+      Menjalankan tes lokal dengan RABBITLAB_BENCHMARK=1 dan binary benchmark
+      Go untuk mengukur throughput pada broker lokal disposable.
     env: {RABBITLAB_BENCHMARK: "1"}
     cmds: [python3 scripts/local.py test]
   test-trace:
+    desc: Jalankan tes lokal dengan collector OTLP untuk verifikasi trace.
+    summary: |
+      Menjalankan rangkaian tes lokal dengan RABBITLAB_TRACE=1 dan memeriksa
+      rantai span lintas bahasa lewat tests/trace_capture.py.
     env: {RABBITLAB_TRACE: "1"}
     cmds: [python3 scripts/local.py test]
   test-alert:
+    desc: Validasi rule alert vmalert menggunakan tests/alert.py.
     cmds:
       - uv run --no-project --with PyYAML==6.0.3 python tests/alert.py
   verify-lke:
+    desc: Verifikasi identitas dan kesehatan cluster LKE yang terhubung (read-only).
     cmds: [bash scripts/verify-lke.sh]
   test-connectivity:
+    desc: Jalankan tes ketahanan saat broker/DB/koneksi terganggu.
+    summary: |
+      Menjalankan tes lokal dengan RABBITLAB_CONNECTIVITY=1 untuk skenario
+      koneksi putus dan pemulihan tanpa kehilangan data.
     env: {RABBITLAB_CONNECTIVITY: "1"}
     cmds: [python3 scripts/local.py test]
