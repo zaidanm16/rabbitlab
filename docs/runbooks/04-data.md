@@ -6,6 +6,9 @@ zsh di root repo, kubeconfig dan guard dari [bab platform](03-platform.md). Fase
 source scripts/lab-env.sh
 export RABBITLAB_APPLY="$LAB_CLUSTER_ID:$LAB_SYSTEM_UID"
 export LAB_REVISION=$(git rev-parse HEAD)
+# sekali saja: buat AppProject + Application fase lewat root Application
+rk apply -f gitops/bootstrap.yaml
+rk -n argocd get application rabbitlab-root -o jsonpath='{.status.sync.status} {.status.health.status}{"\n"}'
 task deploy -- project --dry-run
 task deploy -- project
 task deploy -- access

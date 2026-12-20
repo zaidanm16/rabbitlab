@@ -20,13 +20,15 @@ Garis putus-putus menunjukkan cabang telemetry. Ikuti gerbang readiness pada set
      printf 'export LAB_NAMESPACE_UID="%s"\n' "$LAB_NAMESPACE_UID" >> "$LAB_HOME/cluster.env"
    ~~~
 
-   Semua fase `task bootstrap -- <fase> --dry-run` menampilkan namespace dan objek yang akan di-apply tanpa mengubah cluster dan tanpa syarat `RABBITLAB_APPLY`. Fase `base` membuat namespace, Argo CD, dan cert-manager. Setelah Argo CD sehat, terapkan manifest GitOps root sekali: `rk apply -f gitops/bootstrap.yaml`; root Application `rabbitlab-root` lalu mengelola AppProject `rabbitlab` dan tujuh Application fase dari `gitops/argocd/`.
+   Semua fase `task bootstrap -- <fase> --dry-run` menampilkan namespace dan objek yang akan di-apply tanpa mengubah cluster dan tanpa syarat `RABBITLAB_APPLY`. Fase `base` membuat namespace, Argo CD, dan cert-manager. Manifest GitOps root diterapkan sekali di langkah 6 setelah seluruh fase platform siap; root Application `rabbitlab-root` lalu mengelola AppProject `rabbitlab` dan Application fase dari `gitops/argocd/`.
 
 2. Siapkan CA sekali. Pada resume gunakan file yang sama dan bandingkan fingerprint. Simpan kunci di luar checkout.
 
    ![Peta TLS RabbitLab, dari bootstrap CA untuk RabbitMQ dan API Vault hingga trust terpisah untuk edge, CNPG, dan komponen internal.](../diagrams/platform-tls.svg)
 
    `bootstrap-ca.sh` menyiapkan Secret penandatangan di namespace `cert-manager` dan mendistribusikan `ca.crt` lewat `rabbitlab-trust` dan `vault-ca`. Fase `vault` menerapkan manifest issuer dan sertifikat, lalu menunggu `Certificate/vault` berstatus `Ready` sebelum memasang Vault. Broker akan memakai `broker-tls` saat fase data. Lihat [peta pemakaian CA](../platform.md#ca-internal-rabbitlab) untuk trust per klien dan [batas TLS lainnya](../platform.md#batas-tls-lainnya) untuk edge, CNPG, dan jalur HTTP.
+
+   Sebelum `task bootstrap -- vault`, buat Secret `cert-manager/porkbun-api-credentials` dari file privat `$LAB_HOME/porkbun-api-key` dan `$LAB_HOME/porkbun-secret-key` (lihat [bab 11](11-tls-dns01.md)). Fase `vault` juga menerapkan `Certificate/rabbitlab-edge`; tanpa Secret ini challenge DNS-01 tertahan di `reading secret cert-manager/porkbun-api-credentials: not found`.
 
    ~~~zsh
    source scripts/lab-env.sh
@@ -40,6 +42,10 @@ Garis putus-putus menunjukkan cabang telemetry. Ikuti gerbang readiness pada set
    chmod 600 "$LAB_CA_KEY" "$LAB_CA_CERT"
    openssl x509 -in "$LAB_CA_CERT" -noout -fingerprint -sha256
    bash scripts/bootstrap-ca.sh
+   rk -n cert-manager create secret generic porkbun-api-credentials --dry-run=client -o yaml \
+     --from-file=api-key=<(tr -d '\n' < "$LAB_HOME/porkbun-api-key") \
+     --from-file=secret-key=<(tr -d '\n' < "$LAB_HOME/porkbun-secret-key") |
+     rk apply --server-side --field-manager=rabbitlab-platform -f -
    task bootstrap -- vault
    ~~~
 
@@ -160,7 +166,19 @@ Garis putus-putus menunjukkan cabang telemetry. Ikuti gerbang readiness pada set
 
    Plugin Grafana `victoriametrics-logs-datasource` di `platform/values/grafana.yaml` memakai format `id@versi` (`victoriametrics-logs-datasource@0.36.1`) untuk Grafana 13. Jika Grafana CrashLoop dengan pesan `failed to install plugin ... 404`, periksa format tersebut.
 
-6. Periksa EndpointSlice dan admission sebelum CR fase berikutnya. Jika penandatanganan webhook belum siap, cek Certificate, cert-manager cainjector dan log controller. Ulangi hanya fase yang tersendat. Jika `kube-state-metrics` gagal menghubungi apiserver (timeout ke `10.128.0.1:443`), pastikan NetworkPolicy `kube-state-metrics` di `platform/policies/runtime.yaml` sudah ter-apply.
+6. Terapkan manifest GitOps root sekali. Langkah ini membuat `AppProject/rabbitlab` dan Application fase (`rabbitlab-access`, `rabbitlab-state`, `rabbitlab-topology`, `rabbitlab-migrations`, `rabbitlab-apps`, `rabbitlab-edge`, `rabbitlab-backup`). Tanpa langkah ini, `task deploy -- project`/`access`/`state` di bab 04 akan gagal dengan pesan `Application ... belum ada`.
+
+   ~~~zsh
+   source scripts/lab-env.sh
+   export RABBITLAB_APPLY="$LAB_CLUSTER_ID:$LAB_SYSTEM_UID"
+   rk apply -f gitops/bootstrap.yaml
+   rk -n argocd get application rabbitlab-root -o jsonpath='{.status.sync.status} {.status.health.status}{"\n"}'
+   rk -n argocd get applications
+   ~~~
+
+   Tunggu `rabbitlab-root` berstatus `Synced Healthy` dan Application fase muncul sebelum menjalankan `task deploy -- <fase>` di bab 04.
+
+7. Periksa EndpointSlice dan admission sebelum CR fase berikutnya. Jika penandatanganan webhook belum siap, cek Certificate, cert-manager cainjector dan log controller. Ulangi hanya fase yang tersendat. Jika `kube-state-metrics` gagal menghubungi apiserver (timeout ke `10.128.0.1:443`), pastikan NetworkPolicy `kube-state-metrics` di `platform/policies/runtime.yaml` sudah ter-apply.
 
    ~~~zsh
    source scripts/lab-env.sh

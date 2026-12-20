@@ -20,9 +20,13 @@ Domain edge: `lab.jai-dev.work` (NS `jai-dev.work` di Porkbun). Sertifikat inter
 
 ## Menerbitkan dan verifikasi
 
-1. Terapkan manifest:
+1. Pastikan Secret Porkbun ada di namespace `cert-manager`, lalu terapkan manifest:
    ```zsh
    source scripts/lab-env.sh
+   rk -n cert-manager create secret generic porkbun-api-credentials --dry-run=client -o yaml \
+     --from-file=api-key=<(tr -d '\n' < "$LAB_HOME/porkbun-api-key") \
+     --from-file=secret-key=<(tr -d '\n' < "$LAB_HOME/porkbun-secret-key") |
+     rk apply --server-side --field-manager=rabbitlab-platform -f -
    rk apply --server-side --field-manager=rabbitlab-platform -k platform/lke/certificates
    rk -n rabbitlab get certificate,challenge,order
    ```
