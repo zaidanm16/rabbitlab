@@ -1,0 +1,67 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1120 575" width="1120" height="575" role="img" aria-labelledby="title description">
+  <title id="title">Vault dan Vault Secrets Operator</title>
+  <desc id="description">VSO mendapatkan token ServiceAccount melalui Kubernetes, lalu login ke Vault. Vault memeriksa token dan mengizinkan pembacaan satu path KV. VSO menyinkronkan nilainya ke Secret Kubernetes.</desc>
+  <defs>
+    <pattern id="hatch" width="6" height="6" patternUnits="userSpaceOnUse" patternTransform="rotate(38)"><path d="M0 0v6" stroke="#483c33" stroke-opacity=".12"/></pattern>
+    <marker id="arrow" markerWidth="10" markerHeight="9" refX="8" refY="4.5" orient="auto" markerUnits="userSpaceOnUse"><path d="m0 0 9 4.5-9 4.5 2-4.5Z" fill="#292520"/></marker>
+  </defs>
+  <style>
+    text {fill:#292520;font-family:"Comic Sans MS","Trebuchet MS",sans-serif}
+    .title {font-size:36px;font-weight:700}
+    .heading {font-size:20px;font-weight:700}
+    .body {font-size:16px}
+    .note {font-size:15px;fill:#534a42}
+    .code {font:15px ui-monospace,"DejaVu Sans Mono",monospace}
+    .ink {stroke:#292520;stroke-width:1.7;stroke-linecap:round;stroke-linejoin:round}
+    .arrow {fill:none;stroke:#292520;stroke-width:1.65;stroke-linecap:round;stroke-linejoin:round;marker-end:url(#arrow)}
+  </style>
+  <rect width="1120" height="575" fill="#f8f6f1"/>
+  <path d="M17 13 Q560.0 11 1104 13 Q1109 13 1108 19 L1107 557 Q1107 563 1102 563 L17 562 Q12 562 12 557 L13 19 Q13 13 17 13Z" fill="#fffdf8" class="ink"/>
+  <path d="M35 85q195 2 383-2" fill="none" stroke="#f8c689" stroke-width="5" stroke-linecap="round"/>
+  <text x="36" y="66" class="title" text-anchor="start">Vault dan Vault Secrets Operator</text>
+  <path d="M39 116 Q560.0 114 1082 116 Q1087 116 1086 122 L1085 263 Q1085 269 1080 269 L39 268 Q34 268 34 263 L35 122 Q35 116 39 116Z" fill="#fffdf8" class="ink" stroke-dasharray="7 5"/>
+  <path d="M53 102 Q144.5 100 237 102 Q242 102 241 108 L240 125 Q240 131 235 131 L53 130 Q48 130 48 125 L49 108 Q49 102 53 102Z" fill="#ffd7ab" class="ink"/>
+  <text x="61" y="122" class="heading" text-anchor="start">Kubernetes Auth</text>
+  <path d="M52 143 Q211.0 141 371 143 Q376 143 375 149 L374 236 Q374 242 369 242 L52 241 Q47 241 47 236 L48 149 Q48 143 52 143Z" fill="#cce6fc" class="ink"/>
+  <g transform="translate(60 155) rotate(-4 17 16)" class="ink" fill="#cce6fc"><path d="M17 1 32 8v11L17 31 2 19V8Z"/><path d="M8 15h17m-5-5 5 5-5 5M8 21h8"/></g>
+  <g transform="translate(60 155) rotate(-4 17 16)" fill="url(#hatch)" stroke="none"><path d="M17 1 32 8v11L17 31 2 19V8Z"/><path d="M8 15h17m-5-5 5 5-5 5M8 21h8"/></g>
+  <text x="104" y="173" class="heading" text-anchor="start">Kubernetes API</text>
+  <text x="61" y="201" class="body" text-anchor="start">TokenRequest · audience vault</text>
+  <text x="61" y="223" class="body" text-anchor="start">TokenReview untuk Vault</text>
+  <path d="M375 189H394" class="arrow"/>
+  <path d="M401 143 Q560.0 141 720 143 Q725 143 724 149 L723 236 Q723 242 718 242 L401 241 Q396 241 396 236 L397 149 Q397 143 401 143Z" fill="#e7daf9" class="ink"/>
+  <g transform="translate(409 155) rotate(-4 17 16)" class="ink" fill="#e7daf9"><path d="M5 2h15l9 9v20H5Z M20 2v9h9M10 17h13m-13 5h13m-13 5h8"/></g>
+  <g transform="translate(409 155) rotate(-4 17 16)" fill="url(#hatch)" stroke="none"><path d="M5 2h15l9 9v20H5Z M20 2v9h9M10 17h13m-13 5h13m-13 5h8"/></g>
+  <text x="453" y="173" class="heading" text-anchor="start">Vault Secrets Operator</text>
+  <text x="410" y="201" class="body" text-anchor="start">VaultAuth · vault-sync</text>
+  <path d="M724 189H743" class="arrow"/>
+  <path d="M750 143 Q909.0 141 1069 143 Q1074 143 1073 149 L1072 236 Q1072 242 1067 242 L750 241 Q745 241 745 236 L746 149 Q746 143 750 143Z" fill="#ffd7ab" class="ink"/>
+  <g transform="translate(758 155) rotate(-4 17 16)" class="ink" fill="#ffd7ab"><rect x="4" y="13" width="26" height="18" rx="4"/><path d="M10 13V9a7 7 0 0 1 14 0v4m-7 7v5"/></g>
+  <g transform="translate(758 155) rotate(-4 17 16)" fill="url(#hatch)" stroke="none"><rect x="4" y="13" width="26" height="18" rx="4"/><path d="M10 13V9a7 7 0 0 1 14 0v4m-7 7v5"/></g>
+  <text x="802" y="173" class="heading" text-anchor="start">Vault active :8200</text>
+  <text x="759" y="201" class="body" text-anchor="start">TLS CA lab · 3 anggota Raft</text>
+  <path d="M39 306 Q560.0 304 1082 306 Q1087 306 1086 312 L1085 469 Q1085 475 1080 475 L39 474 Q34 474 34 469 L35 312 Q35 306 39 306Z" fill="#fffdf8" class="ink" stroke-dasharray="7 5"/>
+  <path d="M53 292 Q161.0 290 270 292 Q275 292 274 298 L273 315 Q273 321 268 321 L53 320 Q48 320 48 315 L49 298 Q49 292 53 292Z" fill="#d3efcb" class="ink"/>
+  <text x="61" y="312" class="heading" text-anchor="start">Sinkronisasi KV v2</text>
+  <path d="M52 336 Q211.0 334 371 336 Q376 336 375 342 L374 429 Q374 435 369 435 L52 434 Q47 434 47 429 L48 342 Q48 336 52 336Z" fill="#d3efcb" class="ink"/>
+  <g transform="translate(60 348) rotate(-4 17 16)" class="ink" fill="#d3efcb"><path d="m17 2 14 7v15l-14 8-14-8V9Z M3 9l14 8 14-8M17 17v15M10 5l14 8"/></g>
+  <g transform="translate(60 348) rotate(-4 17 16)" fill="url(#hatch)" stroke="none"><path d="m17 2 14 7v15l-14 8-14-8V9Z M3 9l14 8 14-8M17 17v15M10 5l14 8"/></g>
+  <text x="104" y="366" class="heading" text-anchor="start">Pod dan operator</text>
+  <text x="61" y="394" class="body" text-anchor="start">Membaca Secret sesuai peran</text>
+  <path d="M401 336 Q560.0 334 720 336 Q725 336 724 342 L723 429 Q723 435 718 435 L401 434 Q396 434 396 429 L397 342 Q397 336 401 336Z" fill="#cce6fc" class="ink"/>
+  <g transform="translate(409 348) rotate(-4 17 16)" class="ink" fill="#cce6fc"><rect x="4" y="13" width="26" height="18" rx="4"/><path d="M10 13V9a7 7 0 0 1 14 0v4m-7 7v5"/></g>
+  <g transform="translate(409 348) rotate(-4 17 16)" fill="url(#hatch)" stroke="none"><rect x="4" y="13" width="26" height="18" rx="4"/><path d="M10 13V9a7 7 0 0 1 14 0v4m-7 7v5"/></g>
+  <text x="453" y="366" class="heading" text-anchor="start">Secret Kubernetes</text>
+  <text x="410" y="394" class="body" text-anchor="start">Tujuan VaultStaticSecret</text>
+  <path d="M750 336 Q909.0 334 1069 336 Q1074 336 1073 342 L1072 429 Q1072 435 1067 435 L750 434 Q745 434 745 429 L746 342 Q746 336 750 336Z" fill="#e7daf9" class="ink"/>
+  <g transform="translate(758 348) rotate(-4 17 16)" class="ink" fill="#e7daf9"><path d="M3 8v18c0 8 28 8 28 0V8" /><ellipse cx="17" cy="8" rx="14" ry="6" fill="#fffdf8"/><path d="M3 17c0 8 28 8 28 0M25 23h1"/></g>
+  <g transform="translate(758 348) rotate(-4 17 16)" fill="url(#hatch)" stroke="none"><path d="M3 8v18c0 8 28 8 28 0V8" /><ellipse cx="17" cy="8" rx="14" ry="6" fill="#fffdf8"/><path d="M3 17c0 8 28 8 28 0M25 23h1"/></g>
+  <text x="802" y="366" class="heading" text-anchor="start">KV v2 · kv/rabbitlab</text>
+  <text x="759" y="394" class="body" text-anchor="start">Policy baca per path</text>
+  <text x="759" y="416" class="body" text-anchor="start">Refresh 60 detik oleh VSO</text>
+  <path d="M909 242V333" class="arrow"/>
+  <path d="M745 382H726" class="arrow"/>
+  <path d="M396 382H377" class="arrow"/>
+  <path d="M52 496 Q560.0 494 1069 496 Q1074 496 1073 502 L1072 533 Q1072 539 1067 539 L52 538 Q47 538 47 533 L48 502 Q48 496 52 496Z" fill="#fff0b6" class="ink"/>
+  <text x="64" y="523" class="body" text-anchor="start">Contoh Secret tujuan: order-auth, db-order, amqp-keda.</text>
+</svg>

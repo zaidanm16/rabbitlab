@@ -1,0 +1,78 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1120 680" width="1120" height="680" role="img" aria-labelledby="title description">
+  <title id="title">Observability RabbitLab</title>
+  <desc id="description">Alloy mengumpulkan metrik, log, dan trace lalu mengirimkannya ke VictoriaMetrics, VictoriaLogs, dan Tempo. Grafana membaca ketiga backend. vmalert membaca metrik dan mengevaluasi aturan.</desc>
+  <defs>
+    <pattern id="hatch" width="6" height="6" patternUnits="userSpaceOnUse" patternTransform="rotate(38)"><path d="M0 0v6" stroke="#483c33" stroke-opacity=".12"/></pattern>
+    <marker id="arrow" markerWidth="10" markerHeight="9" refX="8" refY="4.5" orient="auto" markerUnits="userSpaceOnUse"><path d="m0 0 9 4.5-9 4.5 2-4.5Z" fill="#292520"/></marker>
+  </defs>
+  <style>
+    text {fill:#292520;font-family:"Comic Sans MS","Trebuchet MS",sans-serif}
+    .title {font-size:36px;font-weight:700}
+    .heading {font-size:20px;font-weight:700}
+    .body {font-size:16px}
+    .note {font-size:15px;fill:#534a42}
+    .code {font:15px ui-monospace,"DejaVu Sans Mono",monospace}
+    .ink {stroke:#292520;stroke-width:1.7;stroke-linecap:round;stroke-linejoin:round}
+    .arrow {fill:none;stroke:#292520;stroke-width:1.65;stroke-linecap:round;stroke-linejoin:round;marker-end:url(#arrow)}
+  </style>
+  <rect width="1120" height="680" fill="#f8f6f1"/>
+  <path d="M17 13 Q560.0 11 1104 13 Q1109 13 1108 19 L1107 662 Q1107 668 1102 668 L17 667 Q12 667 12 662 L13 19 Q13 13 17 13Z" fill="#fffdf8" class="ink"/>
+  <path d="M35 85q195 2 383-2" fill="none" stroke="#f8c689" stroke-width="5" stroke-linecap="round"/>
+  <text x="36" y="66" class="title" text-anchor="start">Observability RabbitLab</text>
+  <path d="M39 116 Q560.0 114 1082 116 Q1087 116 1086 122 L1085 266 Q1085 272 1080 272 L39 271 Q34 271 34 266 L35 122 Q35 116 39 116Z" fill="#fffdf8" class="ink" stroke-dasharray="7 5"/>
+  <path d="M53 102 Q122.5 100 193 102 Q198 102 197 108 L196 125 Q196 131 191 131 L53 130 Q48 130 48 125 L49 108 Q49 102 53 102Z" fill="#ffd7ab" class="ink"/>
+  <text x="61" y="122" class="heading" text-anchor="start">Pengumpulan</text>
+  <path d="M52 143 Q211.0 141 371 143 Q376 143 375 149 L374 236 Q374 242 369 242 L52 241 Q47 241 47 236 L48 149 Q48 143 52 143Z" fill="#cce6fc" class="ink"/>
+  <g transform="translate(60 155) rotate(-4 17 16)" class="ink" fill="#cce6fc"><path d="m17 2 14 7v15l-14 8-14-8V9Z M3 9l14 8 14-8M17 17v15M10 5l14 8"/></g>
+  <g transform="translate(60 155) rotate(-4 17 16)" fill="url(#hatch)" stroke="none"><path d="m17 2 14 7v15l-14 8-14-8V9Z M3 9l14 8 14-8M17 17v15M10 5l14 8"/></g>
+  <text x="104" y="173" class="heading" text-anchor="start">Sumber telemetry</text>
+  <text x="61" y="201" class="body" text-anchor="start">Pod, controller, RabbitMQ, CNPG</text>
+  <text x="61" y="223" class="body" text-anchor="start">Status objek: kube-state-metrics</text>
+  <path d="M401 143 Q560.0 141 720 143 Q725 143 724 149 L723 236 Q723 242 718 242 L401 241 Q396 241 396 236 L397 149 Q397 143 401 143Z" fill="#ffd7ab" class="ink"/>
+  <g transform="translate(409 155) rotate(-4 17 16)" class="ink" fill="#ffd7ab"><path d="M17 1 32 8v11L17 31 2 19V8Z"/><path d="M8 15h17m-5-5 5 5-5 5M8 21h8"/></g>
+  <g transform="translate(409 155) rotate(-4 17 16)" fill="url(#hatch)" stroke="none"><path d="M17 1 32 8v11L17 31 2 19V8Z"/><path d="M8 15h17m-5-5 5 5-5 5M8 21h8"/></g>
+  <text x="453" y="173" class="heading" text-anchor="start">Grafana Alloy</text>
+  <text x="410" y="201" class="body" text-anchor="start">Scrape metrik · log Kubernetes</text>
+  <text x="410" y="223" class="body" text-anchor="start">OTLP HTTP :4318 untuk trace</text>
+  <path d="M750 143 Q909.0 141 1069 143 Q1074 143 1073 149 L1072 236 Q1072 242 1067 242 L750 241 Q745 241 745 236 L746 149 Q746 143 750 143Z" fill="#d3efcb" class="ink"/>
+  <g transform="translate(758 155) rotate(-4 17 16)" class="ink" fill="#d3efcb"><rect x="1" y="3" width="32" height="25" rx="3"/><path d="M1 10h32M5 7h2m3 0h2m3 0h2m-5 10-4 3 4 3m10-6 4 3-4 3"/></g>
+  <g transform="translate(758 155) rotate(-4 17 16)" fill="url(#hatch)" stroke="none"><rect x="1" y="3" width="32" height="25" rx="3"/><path d="M1 10h32M5 7h2m3 0h2m3 0h2m-5 10-4 3 4 3m10-6 4 3-4 3"/></g>
+  <text x="802" y="173" class="heading" text-anchor="start">Grafana</text>
+  <text x="759" y="201" class="body" text-anchor="start">Dashboard rabbitlab</text>
+  <text x="759" y="223" class="body" text-anchor="start">Query 3 datasource</text>
+  <path d="M375 189H393" class="arrow"/>
+  <path d="M39 353 Q560.0 351 1082 353 Q1087 353 1086 359 L1085 500 Q1085 506 1080 506 L39 505 Q34 505 34 500 L35 359 Q35 353 39 353Z" fill="#fffdf8" class="ink" stroke-dasharray="7 5"/>
+  <path d="M53 339 Q128.0 337 204 339 Q209 339 208 345 L207 362 Q207 368 202 368 L53 367 Q48 367 48 362 L49 345 Q49 339 53 339Z" fill="#d3efcb" class="ink"/>
+  <text x="61" y="359" class="heading" text-anchor="start">Backend data</text>
+  <path d="M52 381 Q211.0 379 371 381 Q376 381 375 387 L374 474 Q374 480 369 480 L52 479 Q47 479 47 474 L48 387 Q48 381 52 381Z" fill="#cce6fc" class="ink"/>
+  <g transform="translate(60 393) rotate(-4 17 16)" class="ink" fill="#cce6fc"><path d="M3 8v18c0 8 28 8 28 0V8" /><ellipse cx="17" cy="8" rx="14" ry="6" fill="#fffdf8"/><path d="M3 17c0 8 28 8 28 0M25 23h1"/></g>
+  <g transform="translate(60 393) rotate(-4 17 16)" fill="url(#hatch)" stroke="none"><path d="M3 8v18c0 8 28 8 28 0V8" /><ellipse cx="17" cy="8" rx="14" ry="6" fill="#fffdf8"/><path d="M3 17c0 8 28 8 28 0M25 23h1"/></g>
+  <text x="104" y="411" class="heading" text-anchor="start">VictoriaMetrics</text>
+  <text x="61" y="439" class="body" text-anchor="start">Prometheus remote write :8428</text>
+  <path d="M401 381 Q560.0 379 720 381 Q725 381 724 387 L723 474 Q723 480 718 480 L401 479 Q396 479 396 474 L397 387 Q397 381 401 381Z" fill="#e7daf9" class="ink"/>
+  <g transform="translate(409 393) rotate(-4 17 16)" class="ink" fill="#e7daf9"><path d="M3 8v18c0 8 28 8 28 0V8" /><ellipse cx="17" cy="8" rx="14" ry="6" fill="#fffdf8"/><path d="M3 17c0 8 28 8 28 0M25 23h1"/></g>
+  <g transform="translate(409 393) rotate(-4 17 16)" fill="url(#hatch)" stroke="none"><path d="M3 8v18c0 8 28 8 28 0V8" /><ellipse cx="17" cy="8" rx="14" ry="6" fill="#fffdf8"/><path d="M3 17c0 8 28 8 28 0M25 23h1"/></g>
+  <text x="453" y="411" class="heading" text-anchor="start">VictoriaLogs</text>
+  <text x="410" y="439" class="body" text-anchor="start">Loki push :9428</text>
+  <path d="M750 381 Q909.0 379 1069 381 Q1074 381 1073 387 L1072 474 Q1072 480 1067 480 L750 479 Q745 479 745 474 L746 387 Q746 381 750 381Z" fill="#ffd7ab" class="ink"/>
+  <g transform="translate(758 393) rotate(-4 17 16)" class="ink" fill="#ffd7ab"><path d="M3 8v18c0 8 28 8 28 0V8" /><ellipse cx="17" cy="8" rx="14" ry="6" fill="#fffdf8"/><path d="M3 17c0 8 28 8 28 0M25 23h1"/></g>
+  <g transform="translate(758 393) rotate(-4 17 16)" fill="url(#hatch)" stroke="none"><path d="M3 8v18c0 8 28 8 28 0V8" /><ellipse cx="17" cy="8" rx="14" ry="6" fill="#fffdf8"/><path d="M3 17c0 8 28 8 28 0M25 23h1"/></g>
+  <text x="802" y="411" class="heading" text-anchor="start">Tempo</text>
+  <text x="759" y="439" class="body" text-anchor="start">OTLP gRPC :4317</text>
+  <path d="M559 242V321H211M559 321H909" class="ink" fill="none"/>
+  <path d="M211 321V378" class="arrow"/>
+  <path d="M559 321V378" class="arrow"/>
+  <path d="M909 321V378" class="arrow"/>
+  <path d="M1073 189H1080V493H211" class="ink" fill="none" stroke-dasharray="6 5"/>
+  <path d="M211 493V482" class="arrow" stroke-dasharray="6 5"/>
+  <path d="M559 493V482" class="arrow" stroke-dasharray="6 5"/>
+  <path d="M909 493V482" class="arrow" stroke-dasharray="6 5"/>
+  <path d="M52 542 Q261.0 540 471 542 Q476 542 475 548 L474 635 Q474 641 469 641 L52 640 Q47 640 47 635 L48 548 Q48 542 52 542Z" fill="#fff0b6" class="ink"/>
+  <g transform="translate(60 554) rotate(-4 17 16)" class="ink" fill="#fff0b6"><circle cx="17" cy="16" r="14"/><path d="M17 7v10l6 4"/></g>
+  <g transform="translate(60 554) rotate(-4 17 16)" fill="url(#hatch)" stroke="none"><circle cx="17" cy="16" r="14"/><path d="M17 7v10l6 4"/></g>
+  <text x="104" y="572" class="heading" text-anchor="start">vmalert</text>
+  <text x="61" y="600" class="body" text-anchor="start">Query VictoriaMetrics · evaluasi 15 detik</text>
+  <text x="61" y="622" class="body" text-anchor="start">Notifier blackhole</text>
+  <path d="M110 480V538" class="arrow"/>
+  <text x="511" y="579" class="note" text-anchor="start">Setiap backend: 10 GiB · retensi 3 hari.</text>
+</svg>

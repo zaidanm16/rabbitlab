@@ -1,0 +1,85 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1120 720" width="1120" height="720" role="img" aria-labelledby="title description">
+  <title id="title">RabbitMQ dan quorum queues</title>
+  <desc id="description">Cluster Operator membentuk tiga broker. Topology Operator mengelola exchange dan queue. Publish bisnis melalui topic exchange, retry dan DLQ terarah per subscriber.</desc>
+  <defs>
+    <pattern id="hatch" width="6" height="6" patternUnits="userSpaceOnUse" patternTransform="rotate(38)"><path d="M0 0v6" stroke="#483c33" stroke-opacity=".12"/></pattern>
+    <marker id="arrow" markerWidth="10" markerHeight="9" refX="8" refY="4.5" orient="auto" markerUnits="userSpaceOnUse"><path d="m0 0 9 4.5-9 4.5 2-4.5Z" fill="#292520"/></marker>
+  </defs>
+  <style>
+    text {fill:#292520;font-family:"Comic Sans MS","Trebuchet MS",sans-serif}
+    .title {font-size:36px;font-weight:700}
+    .heading {font-size:20px;font-weight:700}
+    .body {font-size:16px}
+    .note {font-size:15px;fill:#534a42}
+    .code {font:15px ui-monospace,"DejaVu Sans Mono",monospace}
+    .ink {stroke:#292520;stroke-width:1.7;stroke-linecap:round;stroke-linejoin:round}
+    .arrow {fill:none;stroke:#292520;stroke-width:1.65;stroke-linecap:round;stroke-linejoin:round;marker-end:url(#arrow)}
+  </style>
+  <rect width="1120" height="720" fill="#f8f6f1"/>
+  <path d="M17 13 Q560.0 11 1104 13 Q1109 13 1108 19 L1107 702 Q1107 708 1102 708 L17 707 Q12 707 12 702 L13 19 Q13 13 17 13Z" fill="#fffdf8" class="ink"/>
+  <path d="M35 85q195 2 383-2" fill="none" stroke="#f8c689" stroke-width="5" stroke-linecap="round"/>
+  <text x="36" y="66" class="title" text-anchor="start">RabbitMQ dan quorum queues</text>
+  <path d="M39 115 Q560.0 113 1082 115 Q1087 115 1086 121 L1085 262 Q1085 268 1080 268 L39 267 Q34 267 34 262 L35 121 Q35 115 39 115Z" fill="#fffdf8" class="ink" stroke-dasharray="7 5"/>
+  <path d="M53 101 Q133.5 99 215 101 Q220 101 219 107 L218 124 Q218 130 213 130 L53 129 Q48 129 48 124 L49 107 Q49 101 53 101Z" fill="#ffd7ab" class="ink"/>
+  <text x="61" y="121" class="heading" text-anchor="start">Control plane</text>
+  <path d="M52 142 Q211.0 140 371 142 Q376 142 375 148 L374 235 Q374 241 369 241 L52 240 Q47 240 47 235 L48 148 Q48 142 52 142Z" fill="#ffd7ab" class="ink"/>
+  <g transform="translate(60 154) rotate(-4 17 16)" class="ink" fill="#ffd7ab"><path d="M5 2h15l9 9v20H5Z M20 2v9h9M10 17h13m-13 5h13m-13 5h8"/></g>
+  <g transform="translate(60 154) rotate(-4 17 16)" fill="url(#hatch)" stroke="none"><path d="M5 2h15l9 9v20H5Z M20 2v9h9M10 17h13m-13 5h13m-13 5h8"/></g>
+  <text x="104" y="172" class="heading" text-anchor="start">Cluster Operator</text>
+  <text x="61" y="200" class="body" text-anchor="start">RabbitmqCluster broker</text>
+  <path d="M401 142 Q560.0 140 720 142 Q725 142 724 148 L723 235 Q723 241 718 241 L401 240 Q396 240 396 235 L397 148 Q397 142 401 142Z" fill="#cce6fc" class="ink"/>
+  <g transform="translate(409 154) rotate(-4 17 16)" class="ink" fill="#cce6fc"><rect x="1" y="6" width="32" height="22" rx="3"/><path d="M8 12v10m6-10v10m6-10v10m6-10v10"/></g>
+  <g transform="translate(409 154) rotate(-4 17 16)" fill="url(#hatch)" stroke="none"><rect x="1" y="6" width="32" height="22" rx="3"/><path d="M8 12v10m6-10v10m6-10v10m6-10v10"/></g>
+  <text x="453" y="172" class="heading" text-anchor="start">Tiga broker</text>
+  <text x="410" y="200" class="body" text-anchor="start">Quorum queues · 20 GiB per broker</text>
+  <path d="M750 142 Q909.0 140 1069 142 Q1074 142 1073 148 L1072 235 Q1072 241 1067 241 L750 240 Q745 240 745 235 L746 148 Q746 142 750 142Z" fill="#e7daf9" class="ink"/>
+  <g transform="translate(758 154) rotate(-4 17 16)" class="ink" fill="#e7daf9"><path d="M5 2h15l9 9v20H5Z M20 2v9h9M10 17h13m-13 5h13m-13 5h8"/></g>
+  <g transform="translate(758 154) rotate(-4 17 16)" fill="url(#hatch)" stroke="none"><path d="M5 2h15l9 9v20H5Z M20 2v9h9M10 17h13m-13 5h13m-13 5h8"/></g>
+  <text x="802" y="172" class="heading" text-anchor="start">Topology Operator</text>
+  <text x="759" y="200" class="body" text-anchor="start">Vhost · binding · akun · policy</text>
+  <path d="M375 189H393" class="arrow"/>
+  <path d="M745 189H726" class="arrow"/>
+  <path d="M39 295 Q560.0 293 1082 295 Q1087 295 1086 301 L1085 442 Q1085 448 1080 448 L39 447 Q34 447 34 442 L35 301 Q35 295 39 295Z" fill="#fffdf8" class="ink" stroke-dasharray="7 5"/>
+  <path d="M53 281 Q210.5 279 369 281 Q374 281 373 287 L372 304 Q372 310 367 310 L53 309 Q48 309 48 304 L49 287 Q49 281 53 281Z" fill="#d3efcb" class="ink"/>
+  <text x="61" y="301" class="heading" text-anchor="start">Vhost commerce · AMQPS 5671</text>
+  <path d="M52 323 Q211.0 321 371 323 Q376 323 375 329 L374 416 Q374 422 369 422 L52 421 Q47 421 47 416 L48 329 Q48 323 52 323Z" fill="#e7daf9" class="ink"/>
+  <g transform="translate(60 335) rotate(-4 17 16)" class="ink" fill="#e7daf9"><path d="M5 2h15l9 9v20H5Z M20 2v9h9M10 17h13m-13 5h13m-13 5h8"/></g>
+  <g transform="translate(60 335) rotate(-4 17 16)" fill="url(#hatch)" stroke="none"><path d="M5 2h15l9 9v20H5Z M20 2v9h9M10 17h13m-13 5h13m-13 5h8"/></g>
+  <text x="104" y="353" class="heading" text-anchor="start">Publisher</text>
+  <text x="61" y="381" class="body" text-anchor="start">Relay outbox · publisher confirm</text>
+  <path d="M375 369H394" class="arrow"/>
+  <path d="M401 323 Q560.0 321 720 323 Q725 323 724 329 L723 416 Q723 422 718 422 L401 421 Q396 421 396 416 L397 329 Q397 323 401 323Z" fill="#ffd7ab" class="ink"/>
+  <g transform="translate(409 335) rotate(-4 17 16)" class="ink" fill="#ffd7ab"><path d="M17 1 32 8v11L17 31 2 19V8Z"/><path d="M8 15h17m-5-5 5 5-5 5M8 21h8"/></g>
+  <g transform="translate(409 335) rotate(-4 17 16)" fill="url(#hatch)" stroke="none"><path d="M17 1 32 8v11L17 31 2 19V8Z"/><path d="M8 15h17m-5-5 5 5-5 5M8 21h8"/></g>
+  <text x="453" y="353" class="heading" text-anchor="start">commerce.events</text>
+  <text x="410" y="381" class="body" text-anchor="start">Durable topic exchange</text>
+  <path d="M724 369H743" class="arrow"/>
+  <path d="M750 323 Q909.0 321 1069 323 Q1074 323 1073 329 L1072 416 Q1072 422 1067 422 L750 421 Q745 421 745 416 L746 329 Q746 323 750 323Z" fill="#cce6fc" class="ink"/>
+  <g transform="translate(758 335) rotate(-4 17 16)" class="ink" fill="#cce6fc"><rect x="1" y="6" width="32" height="22" rx="3"/><path d="M8 12v10m6-10v10m6-10v10m6-10v10"/></g>
+  <g transform="translate(758 335) rotate(-4 17 16)" fill="url(#hatch)" stroke="none"><rect x="1" y="6" width="32" height="22" rx="3"/><path d="M8 12v10m6-10v10m6-10v10m6-10v10"/></g>
+  <text x="802" y="353" class="heading" text-anchor="start">Queue utama</text>
+  <text x="759" y="381" class="body" text-anchor="start">Satu quorum queue per subscriber</text>
+  <path d="M909 422V463H379V504H211V514" class="arrow"/>
+  <path d="M39 487 Q560.0 485 1082 487 Q1087 487 1086 493 L1085 645 Q1085 651 1080 651 L39 650 Q34 650 34 645 L35 493 Q35 487 39 487Z" fill="#fffdf8" class="ink" stroke-dasharray="7 5"/>
+  <path d="M53 473 Q194.0 471 336 473 Q341 473 340 479 L339 496 Q339 502 334 502 L53 501 Q48 501 48 496 L49 479 Q49 473 53 473Z" fill="#f9d8d9" class="ink"/>
+  <text x="61" y="493" class="heading" text-anchor="start">Contoh retry · Inventory</text>
+  <path d="M52 518 Q211.0 516 371 518 Q376 518 375 524 L374 611 Q374 617 369 617 L52 616 Q47 616 47 611 L48 524 Q48 518 52 518Z" fill="#d3efcb" class="ink"/>
+  <g transform="translate(60 530) rotate(-4 17 16)" class="ink" fill="#d3efcb"><path d="m17 2 14 7v15l-14 8-14-8V9Z M3 9l14 8 14-8M17 17v15M10 5l14 8"/></g>
+  <g transform="translate(60 530) rotate(-4 17 16)" fill="url(#hatch)" stroke="none"><path d="m17 2 14 7v15l-14 8-14-8V9Z M3 9l14 8 14-8M17 17v15M10 5l14 8"/></g>
+  <text x="104" y="548" class="heading" text-anchor="start">Inventory worker</text>
+  <text x="61" y="576" class="body" text-anchor="start">SQL handoff + outbox</text>
+  <path d="M375 564H394" class="arrow"/>
+  <path d="M401 518 Q560.0 516 720 518 Q725 518 724 524 L723 611 Q723 617 718 617 L401 616 Q396 616 396 611 L397 524 Q397 518 401 518Z" fill="#fff0b6" class="ink"/>
+  <g transform="translate(409 530) rotate(-4 17 16)" class="ink" fill="#fff0b6"><circle cx="17" cy="16" r="14"/><path d="M17 7v10l6 4"/></g>
+  <g transform="translate(409 530) rotate(-4 17 16)" fill="url(#hatch)" stroke="none"><circle cx="17" cy="16" r="14"/><path d="M17 7v10l6 4"/></g>
+  <text x="453" y="548" class="heading" text-anchor="start">Exchange kontrol</text>
+  <text x="410" y="576" class="body" text-anchor="start">Retry TTL 5 / 30 / 120 detik</text>
+  <path d="M724 564H743" class="arrow"/>
+  <path d="M750 518 Q909.0 516 1069 518 Q1074 518 1073 524 L1072 611 Q1072 617 1067 617 L750 616 Q745 616 745 611 L746 524 Q746 518 750 518Z" fill="#f9d8d9" class="ink"/>
+  <g transform="translate(758 530) rotate(-4 17 16)" class="ink" fill="#f9d8d9"><rect x="1" y="6" width="32" height="22" rx="3"/><path d="M8 12v10m6-10v10m6-10v10m6-10v10"/></g>
+  <g transform="translate(758 530) rotate(-4 17 16)" fill="url(#hatch)" stroke="none"><rect x="1" y="6" width="32" height="22" rx="3"/><path d="M8 12v10m6-10v10m6-10v10m6-10v10"/></g>
+  <text x="802" y="548" class="heading" text-anchor="start">Kembali atau DLQ</text>
+  <text x="759" y="576" class="body" text-anchor="start">deliver → queue utama</text>
+  <text x="759" y="598" class="body" text-anchor="start">dead → DLQ Inventory</text>
+  <text x="48" y="686" class="note" text-anchor="start">Payload rusak masuk DLQ via dead-letter policy. Handoff retry hanya kembali ke subscriber asal.</text>
+</svg>

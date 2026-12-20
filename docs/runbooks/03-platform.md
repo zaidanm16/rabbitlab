@@ -4,7 +4,7 @@ Mulai dengan kubeconfig lab, tiga node Ready, CSI sehat, dan hasil render lengka
 
 ![Bootstrap LKE dari preflight, base, dan Vault hingga controller. Telemetry bercabang dari controller. Secret aplikasi dan state mendahului topologi, migrasi, worker, dan Gateway.](../diagrams/bootstrap-platform.svg)
 
-Garis putus-putus menunjukkan cabang telemetry. Ikuti gerbang readiness pada setiap fase sebelum menyinkronkan fase aplikasi berikutnya.
+Garis putus-putus menunjukkan cabang telemetry. Ikuti gerbang readiness pada setiap fase sebelum menyinkronkan fase aplikasi berikutnya. Diagram per komponen dan nilai konfigurasinya ada di [platform pendukung](../platform.md).
 
 1. Paket upstream dimiliki oleh server-side apply rabbitlab-platform. Argo mengelola AppProject dan fase aplikasi dari Git. Render memakai [pin chart](../../platform/packages.json) dan [lock](../../platform/upstream.lock.json).
 
@@ -20,7 +20,7 @@ Garis putus-putus menunjukkan cabang telemetry. Ikuti gerbang readiness pada set
      printf 'export LAB_NAMESPACE_UID="%s"\n' "$LAB_NAMESPACE_UID" >> "$LAB_HOME/cluster.env"
    ~~~
 
-   Semua fase `task bootstrap -- <fase> --dry-run` menampilkan namespace dan objek yang akan di-apply tanpa mengubah cluster dan tanpa syarat `RABBITLAB_APPLY`. Fase `base` membuat namespace, Argo CD, dan cert-manager. Setelah Argo CD sehat, terapkan manifest GitOps root sekali: `rk apply -f gitops/bootstrap.yaml`; root Application `rabbitlab-root` lalu mengelola AppProject `rabbitlab` dan enam Application fase dari `gitops/argocd/`.
+   Semua fase `task bootstrap -- <fase> --dry-run` menampilkan namespace dan objek yang akan di-apply tanpa mengubah cluster dan tanpa syarat `RABBITLAB_APPLY`. Fase `base` membuat namespace, Argo CD, dan cert-manager. Setelah Argo CD sehat, terapkan manifest GitOps root sekali: `rk apply -f gitops/bootstrap.yaml`; root Application `rabbitlab-root` lalu mengelola AppProject `rabbitlab` dan tujuh Application fase dari `gitops/argocd/`.
 
 2. Siapkan CA sekali. Pada resume gunakan file yang sama dan bandingkan fingerprint. Kunci di luar checkout.
 

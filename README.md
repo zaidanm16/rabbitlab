@@ -2,7 +2,7 @@
 
 **Lab RabbitMQ berbentuk toko periferal simulasi.** Buat pesanan dari storefront React, ikuti jejaknya dari HTTP `202 Accepted` hingga notifikasi di kotak uji, lalu ulangi dengan stok habis, pembayaran ditolak, atau respons provider terputus.
 
-[Jalankan lokal](#jalankan-lokal) · [Arsitektur](#arsitektur) · [Pengujian](#pengujian) · [Deploy ke LKE](#deploy-ke-lke)
+[Jalankan lokal](#jalankan-lokal) · [Arsitektur](#arsitektur) · [Platform pendukung](docs/platform.md) · [Pengujian](#pengujian) · [Deploy ke LKE](#deploy-ke-lke)
 
 ![Storefront RabbitLab dengan katalog periferal meja kerja](evidence/local/posters/cards-1440.png)
 

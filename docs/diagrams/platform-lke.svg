@@ -1,0 +1,65 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1120 555" width="1120" height="555" role="img" aria-labelledby="title description">
+  <title id="title">LKE dan penyimpanan</title>
+  <desc id="description">Terraform mengatur control plane dan pool tiga worker di Jakarta. Operator menjadwalkan workload dan Linode Block Storage CSI melayani volume.</desc>
+  <defs>
+    <pattern id="hatch" width="6" height="6" patternUnits="userSpaceOnUse" patternTransform="rotate(38)"><path d="M0 0v6" stroke="#483c33" stroke-opacity=".12"/></pattern>
+    <marker id="arrow" markerWidth="10" markerHeight="9" refX="8" refY="4.5" orient="auto" markerUnits="userSpaceOnUse"><path d="m0 0 9 4.5-9 4.5 2-4.5Z" fill="#292520"/></marker>
+  </defs>
+  <style>
+    text {fill:#292520;font-family:"Comic Sans MS","Trebuchet MS",sans-serif}
+    .title {font-size:36px;font-weight:700}
+    .heading {font-size:20px;font-weight:700}
+    .body {font-size:16px}
+    .note {font-size:15px;fill:#534a42}
+    .code {font:15px ui-monospace,"DejaVu Sans Mono",monospace}
+    .ink {stroke:#292520;stroke-width:1.7;stroke-linecap:round;stroke-linejoin:round}
+    .arrow {fill:none;stroke:#292520;stroke-width:1.65;stroke-linecap:round;stroke-linejoin:round;marker-end:url(#arrow)}
+  </style>
+  <rect width="1120" height="555" fill="#f8f6f1"/>
+  <path d="M17 13 Q560.0 11 1104 13 Q1109 13 1108 19 L1107 537 Q1107 543 1102 543 L17 542 Q12 542 12 537 L13 19 Q13 13 17 13Z" fill="#fffdf8" class="ink"/>
+  <path d="M35 85q195 2 383-2" fill="none" stroke="#f8c689" stroke-width="5" stroke-linecap="round"/>
+  <text x="36" y="66" class="title" text-anchor="start">LKE dan penyimpanan</text>
+  <path d="M39 116 Q560.0 114 1082 116 Q1087 116 1086 122 L1085 263 Q1085 269 1080 269 L39 268 Q34 268 34 263 L35 122 Q35 116 39 116Z" fill="#fffdf8" class="ink" stroke-dasharray="7 5"/>
+  <path d="M53 102 Q128.0 100 204 102 Q209 102 208 108 L207 125 Q207 131 202 131 L53 130 Q48 130 48 125 L49 108 Q49 102 53 102Z" fill="#ffd7ab" class="ink"/>
+  <text x="61" y="122" class="heading" text-anchor="start">Provisioning</text>
+  <path d="M52 145 Q211.0 143 371 145 Q376 145 375 151 L374 238 Q374 244 369 244 L52 243 Q47 243 47 238 L48 151 Q48 145 52 145Z" fill="#fff0b6" class="ink"/>
+  <g transform="translate(60 157) rotate(-4 17 16)" class="ink" fill="#fff0b6"><path d="M5 2h15l9 9v20H5Z M20 2v9h9M10 17h13m-13 5h13m-13 5h8"/></g>
+  <g transform="translate(60 157) rotate(-4 17 16)" fill="url(#hatch)" stroke="none"><path d="M5 2h15l9 9v20H5Z M20 2v9h9M10 17h13m-13 5h13m-13 5h8"/></g>
+  <text x="104" y="175" class="heading" text-anchor="start">Terraform</text>
+  <text x="61" y="203" class="body" text-anchor="start">Linode provider · state lokal</text>
+  <path d="M375 191H394" class="arrow"/>
+  <path d="M401 145 Q560.0 143 720 145 Q725 145 724 151 L723 238 Q723 244 718 244 L401 243 Q396 243 396 238 L397 151 Q397 145 401 145Z" fill="#cce6fc" class="ink"/>
+  <g transform="translate(409 157) rotate(-4 17 16)" class="ink" fill="#cce6fc"><path d="M17 1 32 8v11L17 31 2 19V8Z"/><path d="M8 15h17m-5-5 5 5-5 5M8 21h8"/></g>
+  <g transform="translate(409 157) rotate(-4 17 16)" fill="url(#hatch)" stroke="none"><path d="M17 1 32 8v11L17 31 2 19V8Z"/><path d="M8 15h17m-5-5 5 5-5 5M8 21h8"/></g>
+  <text x="453" y="175" class="heading" text-anchor="start">Control plane LKE</text>
+  <text x="410" y="203" class="body" text-anchor="start">API Kubernetes terkelola</text>
+  <path d="M724 191H743" class="arrow"/>
+  <path d="M750 145 Q909.0 143 1069 145 Q1074 145 1073 151 L1072 238 Q1072 244 1067 244 L750 243 Q745 243 745 238 L746 151 Q746 145 750 145Z" fill="#d3efcb" class="ink"/>
+  <g transform="translate(758 157) rotate(-4 17 16)" class="ink" fill="#d3efcb"><path d="m17 2 14 7v15l-14 8-14-8V9Z M3 9l14 8 14-8M17 17v15M10 5l14 8"/></g>
+  <g transform="translate(758 157) rotate(-4 17 16)" fill="url(#hatch)" stroke="none"><path d="m17 2 14 7v15l-14 8-14-8V9Z M3 9l14 8 14-8M17 17v15M10 5l14 8"/></g>
+  <text x="802" y="175" class="heading" text-anchor="start">Satu pool worker</text>
+  <text x="759" y="203" class="body" text-anchor="start">3 node Dedicated · Jakarta</text>
+  <path d="M909 244V304" class="arrow"/>
+  <path d="M39 304 Q560.0 302 1082 304 Q1087 304 1086 310 L1085 451 Q1085 457 1080 457 L39 456 Q34 456 34 451 L35 310 Q35 304 39 304Z" fill="#fffdf8" class="ink" stroke-dasharray="7 5"/>
+  <path d="M53 290 Q183.0 288 314 290 Q319 290 318 296 L317 313 Q317 319 312 319 L53 318 Q48 318 48 313 L49 296 Q49 290 53 290Z" fill="#d3efcb" class="ink"/>
+  <text x="61" y="310" class="heading" text-anchor="start">Penempatan dan storage</text>
+  <path d="M52 331 Q211.0 329 371 331 Q376 331 375 337 L374 424 Q374 430 369 430 L52 429 Q47 429 47 424 L48 337 Q48 331 52 331Z" fill="#cce6fc" class="ink"/>
+  <g transform="translate(60 343) rotate(-4 17 16)" class="ink" fill="#cce6fc"><path d="M3 8v18c0 8 28 8 28 0V8" /><ellipse cx="17" cy="8" rx="14" ry="6" fill="#fffdf8"/><path d="M3 17c0 8 28 8 28 0M25 23h1"/></g>
+  <g transform="translate(60 343) rotate(-4 17 16)" fill="url(#hatch)" stroke="none"><path d="M3 8v18c0 8 28 8 28 0V8" /><ellipse cx="17" cy="8" rx="14" ry="6" fill="#fffdf8"/><path d="M3 17c0 8 28 8 28 0M25 23h1"/></g>
+  <text x="104" y="361" class="heading" text-anchor="start">Linode Block Storage</text>
+  <text x="61" y="389" class="body" text-anchor="start">Volume dari CSI</text>
+  <path d="M401 331 Q560.0 329 720 331 Q725 331 724 337 L723 424 Q723 430 718 430 L401 429 Q396 429 396 424 L397 337 Q397 331 401 331Z" fill="#e7daf9" class="ink"/>
+  <g transform="translate(409 343) rotate(-4 17 16)" class="ink" fill="#e7daf9"><path d="M5 2h15l9 9v20H5Z M20 2v9h9M10 17h13m-13 5h13m-13 5h8"/></g>
+  <g transform="translate(409 343) rotate(-4 17 16)" fill="url(#hatch)" stroke="none"><path d="M5 2h15l9 9v20H5Z M20 2v9h9M10 17h13m-13 5h13m-13 5h8"/></g>
+  <text x="453" y="361" class="heading" text-anchor="start">PVC workload</text>
+  <text x="410" y="389" class="body" text-anchor="start">Stateful, telemetry, dan backup</text>
+  <path d="M750 331 Q909.0 329 1069 331 Q1074 331 1073 337 L1072 424 Q1072 430 1067 430 L750 429 Q745 429 745 424 L746 337 Q746 331 750 331Z" fill="#ffd7ab" class="ink"/>
+  <g transform="translate(758 343) rotate(-4 17 16)" class="ink" fill="#ffd7ab"><rect x="1" y="6" width="32" height="22" rx="3"/><path d="M8 12v10m6-10v10m6-10v10m6-10v10"/></g>
+  <g transform="translate(758 343) rotate(-4 17 16)" fill="url(#hatch)" stroke="none"><rect x="1" y="6" width="32" height="22" rx="3"/><path d="M8 12v10m6-10v10m6-10v10m6-10v10"/></g>
+  <text x="802" y="361" class="heading" text-anchor="start">RabbitMQ, CNPG, Vault</text>
+  <text x="759" y="389" class="body" text-anchor="start">3 anggota per sistem</text>
+  <path d="M745 379H726" class="arrow"/>
+  <path d="M396 379H377" class="arrow"/>
+  <path d="M52 482 Q560.0 480 1069 482 Q1074 482 1073 488 L1072 519 Q1072 525 1067 525 L52 524 Q47 524 47 519 L48 488 Q48 482 52 482Z" fill="#fff0b6" class="ink"/>
+  <text x="64" y="509" class="body" text-anchor="start">Anti-affinity hostname broker dan CNPG meminta tiga node yang berbeda.</text>
+</svg>

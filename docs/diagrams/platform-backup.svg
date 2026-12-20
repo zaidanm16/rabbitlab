@@ -1,0 +1,52 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1120 515" width="1120" height="515" role="img" aria-labelledby="title description">
+  <title id="title">Backup platform</title>
+  <desc id="description">Tiga CronJob mengambil dump logis PostgreSQL, export definisi RabbitMQ, dan snapshot Vault Raft. Semua artefak disimpan pada PVC backup-data yang menggunakan StorageClass Retain.</desc>
+  <defs>
+    <pattern id="hatch" width="6" height="6" patternUnits="userSpaceOnUse" patternTransform="rotate(38)"><path d="M0 0v6" stroke="#483c33" stroke-opacity=".12"/></pattern>
+    <marker id="arrow" markerWidth="10" markerHeight="9" refX="8" refY="4.5" orient="auto" markerUnits="userSpaceOnUse"><path d="m0 0 9 4.5-9 4.5 2-4.5Z" fill="#292520"/></marker>
+  </defs>
+  <style>
+    text {fill:#292520;font-family:"Comic Sans MS","Trebuchet MS",sans-serif}
+    .title {font-size:36px;font-weight:700}
+    .heading {font-size:20px;font-weight:700}
+    .body {font-size:16px}
+    .note {font-size:15px;fill:#534a42}
+    .code {font:15px ui-monospace,"DejaVu Sans Mono",monospace}
+    .ink {stroke:#292520;stroke-width:1.7;stroke-linecap:round;stroke-linejoin:round}
+    .arrow {fill:none;stroke:#292520;stroke-width:1.65;stroke-linecap:round;stroke-linejoin:round;marker-end:url(#arrow)}
+  </style>
+  <rect width="1120" height="515" fill="#f8f6f1"/>
+  <path d="M17 13 Q560.0 11 1104 13 Q1109 13 1108 19 L1107 497 Q1107 503 1102 503 L17 502 Q12 502 12 497 L13 19 Q13 13 17 13Z" fill="#fffdf8" class="ink"/>
+  <path d="M35 85q195 2 383-2" fill="none" stroke="#f8c689" stroke-width="5" stroke-linecap="round"/>
+  <text x="36" y="66" class="title" text-anchor="start">Backup platform</text>
+  <path d="M39 114 Q560.0 112 1082 114 Q1087 114 1086 120 L1085 261 Q1085 267 1080 267 L39 266 Q34 266 34 261 L35 120 Q35 114 39 114Z" fill="#fffdf8" class="ink" stroke-dasharray="7 5"/>
+  <path d="M53 100 Q139.0 98 226 100 Q231 100 230 106 L229 123 Q229 129 224 129 L53 128 Q48 128 48 123 L49 106 Q49 100 53 100Z" fill="#ffd7ab" class="ink"/>
+  <text x="61" y="120" class="heading" text-anchor="start">CronJob harian</text>
+  <path d="M52 144 Q211.0 142 371 144 Q376 144 375 150 L374 237 Q374 243 369 243 L52 242 Q47 242 47 237 L48 150 Q48 144 52 144Z" fill="#cce6fc" class="ink"/>
+  <g transform="translate(60 156) rotate(-4 17 16)" class="ink" fill="#cce6fc"><path d="M3 8v18c0 8 28 8 28 0V8" /><ellipse cx="17" cy="8" rx="14" ry="6" fill="#fffdf8"/><path d="M3 17c0 8 28 8 28 0M25 23h1"/></g>
+  <g transform="translate(60 156) rotate(-4 17 16)" fill="url(#hatch)" stroke="none"><path d="M3 8v18c0 8 28 8 28 0V8" /><ellipse cx="17" cy="8" rx="14" ry="6" fill="#fffdf8"/><path d="M3 17c0 8 28 8 28 0M25 23h1"/></g>
+  <text x="104" y="174" class="heading" text-anchor="start">PostgreSQL · 02.00</text>
+  <text x="61" y="202" class="body" text-anchor="start">pg_dump 6 database</text>
+  <text x="61" y="224" class="body" text-anchor="start">Format custom + checksum</text>
+  <path d="M401 144 Q560.0 142 720 144 Q725 144 724 150 L723 237 Q723 243 718 243 L401 242 Q396 242 396 237 L397 150 Q397 144 401 144Z" fill="#ffd7ab" class="ink"/>
+  <g transform="translate(409 156) rotate(-4 17 16)" class="ink" fill="#ffd7ab"><rect x="1" y="6" width="32" height="22" rx="3"/><path d="M8 12v10m6-10v10m6-10v10m6-10v10"/></g>
+  <g transform="translate(409 156) rotate(-4 17 16)" fill="url(#hatch)" stroke="none"><rect x="1" y="6" width="32" height="22" rx="3"/><path d="M8 12v10m6-10v10m6-10v10m6-10v10"/></g>
+  <text x="453" y="174" class="heading" text-anchor="start">RabbitMQ · 02.30</text>
+  <text x="410" y="202" class="code" text-anchor="start">GET /api/definitions</text>
+  <text x="410" y="224" class="body" text-anchor="start">Definisi broker dalam JSON</text>
+  <path d="M750 144 Q909.0 142 1069 144 Q1074 144 1073 150 L1072 237 Q1072 243 1067 243 L750 242 Q745 242 745 237 L746 150 Q746 144 750 144Z" fill="#e7daf9" class="ink"/>
+  <g transform="translate(758 156) rotate(-4 17 16)" class="ink" fill="#e7daf9"><rect x="4" y="13" width="26" height="18" rx="4"/><path d="M10 13V9a7 7 0 0 1 14 0v4m-7 7v5"/></g>
+  <g transform="translate(758 156) rotate(-4 17 16)" fill="url(#hatch)" stroke="none"><rect x="4" y="13" width="26" height="18" rx="4"/><path d="M10 13V9a7 7 0 0 1 14 0v4m-7 7v5"/></g>
+  <text x="802" y="174" class="heading" text-anchor="start">Vault · 03.00</text>
+  <text x="759" y="202" class="body" text-anchor="start">Snapshot Raft</text>
+  <text x="759" y="224" class="body" text-anchor="start">Role backup-snapshot</text>
+  <path d="M211 243V279H909V243" class="ink" fill="none"/>
+  <path d="M560 243V333" class="arrow"/>
+  <path d="M348 336 Q559.5 334 772 336 Q777 336 776 342 L775 432 Q775 438 770 438 L348 437 Q343 437 343 432 L344 342 Q344 336 348 336Z" fill="#d3efcb" class="ink"/>
+  <g transform="translate(356 348) rotate(-4 17 16)" class="ink" fill="#d3efcb"><path d="M3 8v18c0 8 28 8 28 0V8" /><ellipse cx="17" cy="8" rx="14" ry="6" fill="#fffdf8"/><path d="M3 17c0 8 28 8 28 0M25 23h1"/></g>
+  <g transform="translate(356 348) rotate(-4 17 16)" fill="url(#hatch)" stroke="none"><path d="M3 8v18c0 8 28 8 28 0V8" /><ellipse cx="17" cy="8" rx="14" ry="6" fill="#fffdf8"/><path d="M3 17c0 8 28 8 28 0M25 23h1"/></g>
+  <text x="400" y="366" class="heading" text-anchor="start">PVC backup-data</text>
+  <text x="357" y="394" class="body" text-anchor="start">10 GiB · ReadWriteOnce</text>
+  <text x="357" y="416" class="body" text-anchor="start">linode-block-storage-retain</text>
+  <text x="47" y="475" class="note" text-anchor="start">Jadwal memakai zona waktu controller. Retensi file dikelola skrip dengan ambang 7 hari.</text>
+</svg>

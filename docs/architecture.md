@@ -1,8 +1,10 @@
 # Arsitektur RabbitLab
 
+Lihat [arsitektur dan konfigurasi platform pendukung](platform.md) untuk detail broker, database, secrets, gateway, GitOps, autoscaling, telemetry, dan backup.
+
 ![Arsitektur LKE. Browser masuk lewat NGF HTTPS. Kong meneruskan API ke listener mesh. RabbitMQ mengirim event ke lima subscriber dan PostgreSQL menyimpan database tiap service.](diagrams/arsitektur-lke.svg)
 
-Pada profil privat, browser masuk melalui [tunnel loopback `127.0.0.1:18443`](runbooks/05-aplikasi.md) ke listener HTTPS. Gateway `rabbitlab` (NGF) punya dua listener: `https` port 443 untuk `lab.jai-dev.work` (edge north-south: `/api` ke Kong, `/` ke React, sertifikat Let's Encrypt DNS-01 via Porkbun) dan `mesh` HTTP port 80 untuk komunikasi antar-service. HTTPRoute `rabbitlab-mesh` memetakan `/api/v1` ke Order API, `/internal/stock` ke Inventory, `/internal/inbox` ke Notification API, dan `/internal/charges` ke Provider; Order API, Payment, dan Kong memakai base URL `http://rabbitlab-nginx.rabbitlab.svc:80`. NetworkPolicy membatasi pemanggil hanya ke data plane NGF dan NGF hanya ke backend terkait. AMQP, PostgreSQL, dan Redis tetap koneksi langsung karena NGF adalah gateway HTTP L7, bukan sidecar mesh; listener mesh berupa HTTP polos di dalam cluster (tanpa mTLS).
+Pada profil privat, browser masuk melalui [tunnel loopback `127.0.0.1:18443`](runbooks/05-aplikasi.md) ke listener HTTPS. Gateway `rabbitlab` (NGF) punya dua listener: `https` port 443 untuk `lab.jai-dev.work` (edge north-south: `/api` ke Kong, `/` ke React, sertifikat Let's Encrypt DNS-01 via Porkbun) dan `mesh` HTTP port 80 untuk komunikasi antar-service. HTTPRoute `rabbitlab-mesh` memetakan `/api/v1` ke Order API, `/internal/stock` ke Inventory, `/internal/inbox` ke Notification API, dan `/internal/charges` ke Provider; Order API, Payment, dan Kong memakai base URL `http://rabbitlab-nginx.rabbitlab.svc:80`. NetworkPolicy membatasi pemanggil hanya ke data plane NGF dan NGF hanya ke backend terkait. AMQP dan PostgreSQL memakai koneksi langsung. Listener mesh merutekan HTTP di dalam cluster dan belum memakai mTLS.
 
 ## Alur utama
 

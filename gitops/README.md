@@ -1,6 +1,6 @@
 # GitOps RabbitLab
 
-Sumber kebenaran ada di Git. `gitops/bootstrap.yaml` membuat AppProject `rabbitlab-gitops` dan Application root `rabbitlab-root`; root menyinkronkan `gitops/argocd/` yang berisi AppProject `rabbitlab` dan enam Application fase (`access`, `state`, `topology`, `migrations`, `apps`, `edge`). Root memakai automated sync + selfHeal dengan prune mati.
+Sumber kebenaran ada di Git. `gitops/bootstrap.yaml` membuat AppProject `rabbitlab-gitops` dan Application root `rabbitlab-root`; root menyinkronkan `gitops/argocd/` yang berisi AppProject `rabbitlab` dan tujuh Application fase (`access`, `state`, `topology`, `migrations`, `apps`, `edge`, `backup`). Root memakai automated sync + selfHeal dengan prune mati.
 
 | Aplikasi | Path | Sinkronisasi | Gerbang |
 |---|---|---|---|

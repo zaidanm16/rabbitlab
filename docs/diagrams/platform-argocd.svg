@@ -1,0 +1,74 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1120 636" width="1120" height="636" role="img" aria-labelledby="title description">
+  <title id="title">Argo CD dan alur GitOps</title>
+  <desc id="description">Commit di main mendefinisikan root Application dan tujuh child Applications. Pipeline image memperbarui digest di Kustomize. Fase state disinkronkan manual dan aplikasi tertentu self-heal otomatis. Redis menyimpan cache internal Argo CD.</desc>
+  <defs>
+    <pattern id="hatch" width="6" height="6" patternUnits="userSpaceOnUse" patternTransform="rotate(38)"><path d="M0 0v6" stroke="#483c33" stroke-opacity=".12"/></pattern>
+    <marker id="arrow" markerWidth="10" markerHeight="9" refX="8" refY="4.5" orient="auto" markerUnits="userSpaceOnUse"><path d="m0 0 9 4.5-9 4.5 2-4.5Z" fill="#292520"/></marker>
+  </defs>
+  <style>
+    text {fill:#292520;font-family:"Comic Sans MS","Trebuchet MS",sans-serif}
+    .title {font-size:36px;font-weight:700}
+    .heading {font-size:20px;font-weight:700}
+    .body {font-size:16px}
+    .note {font-size:15px;fill:#534a42}
+    .code {font:15px ui-monospace,"DejaVu Sans Mono",monospace}
+    .ink {stroke:#292520;stroke-width:1.7;stroke-linecap:round;stroke-linejoin:round}
+    .arrow {fill:none;stroke:#292520;stroke-width:1.65;stroke-linecap:round;stroke-linejoin:round;marker-end:url(#arrow)}
+  </style>
+  <rect width="1120" height="636" fill="#f8f6f1"/>
+  <path d="M17 13 Q560.0 11 1104 13 Q1109 13 1108 19 L1107 618 Q1107 624 1102 624 L17 623 Q12 623 12 618 L13 19 Q13 13 17 13Z" fill="#fffdf8" class="ink"/>
+  <path d="M35 85q195 2 383-2" fill="none" stroke="#f8c689" stroke-width="5" stroke-linecap="round"/>
+  <text x="36" y="66" class="title" text-anchor="start">Argo CD dan alur GitOps</text>
+  <path d="M39 114 Q560.0 112 1082 114 Q1087 114 1086 120 L1085 261 Q1085 267 1080 267 L39 266 Q34 266 34 261 L35 120 Q35 114 39 114Z" fill="#fffdf8" class="ink" stroke-dasharray="7 5"/>
+  <path d="M53 100 Q155.5 98 259 100 Q264 100 263 106 L262 123 Q262 129 257 129 L53 128 Q48 128 48 123 L49 106 Q49 100 53 100Z" fill="#ffd7ab" class="ink"/>
+  <text x="61" y="120" class="heading" text-anchor="start">Sumber deklaratif</text>
+  <path d="M52 144 Q211.0 142 371 144 Q376 144 375 150 L374 237 Q374 243 369 243 L52 242 Q47 242 47 237 L48 150 Q48 144 52 144Z" fill="#cce6fc" class="ink"/>
+  <g transform="translate(60 156) rotate(-4 17 16)" class="ink" fill="#cce6fc"><path d="M5 2h15l9 9v20H5Z M20 2v9h9M10 17h13m-13 5h13m-13 5h8"/></g>
+  <g transform="translate(60 156) rotate(-4 17 16)" fill="url(#hatch)" stroke="none"><path d="M5 2h15l9 9v20H5Z M20 2v9h9M10 17h13m-13 5h13m-13 5h8"/></g>
+  <text x="104" y="174" class="heading" text-anchor="start">Git · main</text>
+  <text x="61" y="202" class="body" text-anchor="start">gitops/argocd + platform/lke</text>
+  <path d="M375 190H394" class="arrow"/>
+  <path d="M401 144 Q560.0 142 720 144 Q725 144 724 150 L723 237 Q723 243 718 243 L401 242 Q396 242 396 237 L397 150 Q397 144 401 144Z" fill="#e7daf9" class="ink"/>
+  <g transform="translate(409 156) rotate(-4 17 16)" class="ink" fill="#e7daf9"><path d="m17 2 14 7v15l-14 8-14-8V9Z M3 9l14 8 14-8M17 17v15M10 5l14 8"/></g>
+  <g transform="translate(409 156) rotate(-4 17 16)" fill="url(#hatch)" stroke="none"><path d="m17 2 14 7v15l-14 8-14-8V9Z M3 9l14 8 14-8M17 17v15M10 5l14 8"/></g>
+  <text x="453" y="174" class="heading" text-anchor="start">Repo server</text>
+  <text x="410" y="202" class="body" text-anchor="start">Render Kustomize</text>
+  <text x="410" y="224" class="body" text-anchor="start">Image dari digest di Git</text>
+  <path d="M724 190H743" class="arrow"/>
+  <path d="M750 144 Q909.0 142 1069 144 Q1074 144 1073 150 L1072 237 Q1072 243 1067 243 L750 242 Q745 242 745 237 L746 150 Q746 144 750 144Z" fill="#ffd7ab" class="ink"/>
+  <g transform="translate(758 156) rotate(-4 17 16)" class="ink" fill="#ffd7ab"><path d="M17 1 32 8v11L17 31 2 19V8Z"/><path d="M8 15h17m-5-5 5 5-5 5M8 21h8"/></g>
+  <g transform="translate(758 156) rotate(-4 17 16)" fill="url(#hatch)" stroke="none"><path d="M17 1 32 8v11L17 31 2 19V8Z"/><path d="M8 15h17m-5-5 5 5-5 5M8 21h8"/></g>
+  <text x="802" y="174" class="heading" text-anchor="start">rabbitlab-root</text>
+  <text x="759" y="202" class="body" text-anchor="start">AppProject + 7 Applications</text>
+  <path d="M39 302 Q560.0 300 1082 302 Q1087 302 1086 308 L1085 475 Q1085 481 1080 481 L39 480 Q34 480 34 475 L35 308 Q35 302 39 302Z" fill="#fffdf8" class="ink" stroke-dasharray="7 5"/>
+  <path d="M53 288 Q232.5 286 413 288 Q418 288 417 294 L416 311 Q416 317 411 317 L53 316 Q48 316 48 311 L49 294 Q49 288 53 288Z" fill="#d3efcb" class="ink"/>
+  <text x="61" y="308" class="heading" text-anchor="start">Rekonsiliasi child Applications</text>
+  <path d="M52 330 Q211.0 328 371 330 Q376 330 375 336 L374 423 Q374 429 369 429 L52 428 Q47 428 47 423 L48 336 Q48 330 52 330Z" fill="#fff0b6" class="ink"/>
+  <g transform="translate(60 342) rotate(-4 17 16)" class="ink" fill="#fff0b6"><circle cx="17" cy="16" r="14"/><path d="M17 7v10l6 4"/></g>
+  <g transform="translate(60 342) rotate(-4 17 16)" fill="url(#hatch)" stroke="none"><circle cx="17" cy="16" r="14"/><path d="M17 7v10l6 4"/></g>
+  <text x="104" y="360" class="heading" text-anchor="start">Sinkronisasi manual</text>
+  <text x="61" y="388" class="body" text-anchor="start">access → state → topology</text>
+  <text x="61" y="410" class="body" text-anchor="start">→ migrations</text>
+  <path d="M401 330 Q560.0 328 720 330 Q725 330 724 336 L723 423 Q723 429 718 429 L401 428 Q396 428 396 423 L397 336 Q397 330 401 330Z" fill="#d3efcb" class="ink"/>
+  <g transform="translate(409 342) rotate(-4 17 16)" class="ink" fill="#d3efcb"><circle cx="17" cy="16" r="14"/><path d="m9 16 5 5 10-11"/></g>
+  <g transform="translate(409 342) rotate(-4 17 16)" fill="url(#hatch)" stroke="none"><circle cx="17" cy="16" r="14"/><path d="m9 16 5 5 10-11"/></g>
+  <text x="453" y="360" class="heading" text-anchor="start">Otomatis + selfHeal</text>
+  <text x="410" y="388" class="body" text-anchor="start">apps · edge · backup</text>
+  <path d="M750 330 Q909.0 328 1069 330 Q1074 330 1073 336 L1072 423 Q1072 429 1067 429 L750 428 Q745 428 745 423 L746 336 Q746 330 750 330Z" fill="#cce6fc" class="ink"/>
+  <g transform="translate(758 342) rotate(-4 17 16)" class="ink" fill="#cce6fc"><path d="M17 1 32 8v11L17 31 2 19V8Z"/><path d="M8 15h17m-5-5 5 5-5 5M8 21h8"/></g>
+  <g transform="translate(758 342) rotate(-4 17 16)" fill="url(#hatch)" stroke="none"><path d="M17 1 32 8v11L17 31 2 19V8Z"/><path d="M8 15h17m-5-5 5 5-5 5M8 21h8"/></g>
+  <text x="802" y="360" class="heading" text-anchor="start">Kubernetes API</text>
+  <text x="759" y="388" class="body" text-anchor="start">Server-side apply</text>
+  <path d="M909 243V278H457" class="ink" fill="none"/>
+  <path d="M457 278V320H211V326" class="arrow"/>
+  <path d="M558 278V326" class="arrow"/>
+  <path d="M724 377H743" class="arrow"/>
+  <path d="M211 429V455H909V432" class="arrow"/>
+  <path d="M52 503 Q211.0 501 371 503 Q376 503 375 509 L374 579 Q374 585 369 585 L52 584 Q47 584 47 579 L48 509 Q48 503 52 503Z" fill="#e7daf9" class="ink"/>
+  <g transform="translate(60 515) rotate(-4 17 16)" class="ink" fill="#e7daf9"><path d="M3 8v18c0 8 28 8 28 0V8" /><ellipse cx="17" cy="8" rx="14" ry="6" fill="#fffdf8"/><path d="M3 17c0 8 28 8 28 0M25 23h1"/></g>
+  <g transform="translate(60 515) rotate(-4 17 16)" fill="url(#hatch)" stroke="none"><path d="M3 8v18c0 8 28 8 28 0V8" /><ellipse cx="17" cy="8" rx="14" ry="6" fill="#fffdf8"/><path d="M3 17c0 8 28 8 28 0M25 23h1"/></g>
+  <text x="104" y="533" class="heading" text-anchor="start">Redis internal</text>
+  <text x="61" y="561" class="body" text-anchor="start">Cache Argo CD · 1 replika · :6379</text>
+  <text x="410" y="546" class="note" text-anchor="start">Redis melayani komponen Argo CD.</text>
+  <text x="49" y="610" class="note" text-anchor="start">Root dan child otomatis memakai prune: false. Bootstrap chart platform dikerjakan oleh task bootstrap.</text>
+</svg>
